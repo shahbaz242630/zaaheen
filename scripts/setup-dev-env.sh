@@ -51,7 +51,16 @@ MODEL_URL="https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/main/onnx/model
 TOKENIZER_URL="https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/main/tokenizer.json"
 
 ORT_VERSION="1.22.0"  # MUST match ort crate version's bundled ORT (see header). A new version needs new ORT_SHA256 values below.
-ORT_RELEASE_BASE="https://github.com/microsoft/onnxruntime/releases/download"
+# Source: Microsoft's official NuGet package (s131). The GitHub release
+# archives (github.com/microsoft/onnxruntime) have answered 404 since
+# 2026-11-17/18 when Microsoft's repository disappeared. NuGet packages are
+# immutable. s131 proof: the package's win-x64 onnxruntime.dll is
+# byte-identical to the GitHub release archive's DLL, and the package's
+# SHA-512 equals nuget.org's catalog record (published 2025-05-09 by Microsoft).
+# One package holds every platform's library.
+ORT_ASSET="microsoft.ml.onnxruntime.${ORT_VERSION}.nupkg"
+ORT_URL="https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/${ORT_VERSION}/${ORT_ASSET}"
+ORT_SHA256="d571e63a2329baacb713f441e65ad75284de354db6e1ac435fe4bebbb417986a"
 
 mkdir -p "${FIXTURE_DIR}"
 cd "${FIXTURE_DIR}"
@@ -124,16 +133,14 @@ echo
 echo "ONNX Runtime native lib (v${ORT_VERSION}):"
 case "$(uname -s)" in
     Linux*)
-        ORT_ASSET="onnxruntime-linux-x64-${ORT_VERSION}.tgz"
         ORT_LIB_NAME="libonnxruntime.so"
-        ORT_INNER_PATH="onnxruntime-linux-x64-${ORT_VERSION}/lib/libonnxruntime.so.${ORT_VERSION}"
-        ORT_SHA256="8344d55f93d5bc5021ce342db50f62079daf39aaafb5d311a451846228be49b3"
+        ORT_INNER_PATH="runtimes/linux-x64/native/libonnxruntime.so"
+        ORT_LIB_SHA256="3da6146e14e7b8aaec625dde11d6114c7457c87a5f93d744897da8781e35c673"
         ;;
     Darwin*)
-        ORT_ASSET="onnxruntime-osx-arm64-${ORT_VERSION}.tgz"
         ORT_LIB_NAME="libonnxruntime.dylib"
-        ORT_INNER_PATH="onnxruntime-osx-arm64-${ORT_VERSION}/lib/libonnxruntime.${ORT_VERSION}.dylib"
-        ORT_SHA256="cab6dcbd77e7ec775390e7b73a8939d45fec3379b017c7cb74f5b204c1a1cc07"
+        ORT_INNER_PATH="runtimes/osx-arm64/native/libonnxruntime.dylib"
+        ORT_LIB_SHA256="6c2f8af5def6e533f17383a4f07dc4eabbd4807d242a478b69f62fcfbe3c1dd3"
         ;;
     *)
         echo "ERROR: unsupported platform $(uname -s) — use scripts/setup-dev-env.ps1 on Windows"
@@ -144,7 +151,6 @@ esac
 if [[ -f "${ORT_LIB_NAME}" ]]; then
     echo "  OK ${ORT_LIB_NAME} (already present)"
 else
-    ORT_URL="${ORT_RELEASE_BASE}/v${ORT_VERSION}/${ORT_ASSET}"
     echo "  -> downloading ${ORT_ASSET} from ${ORT_URL}"
     curl --fail --location --silent --show-error -o "${ORT_ASSET}" "${ORT_URL}"
     # The runtime ships inside the installer, so the archive is checked like
@@ -159,10 +165,18 @@ else
         exit 1
     fi
     echo "  OK ${ORT_ASSET} (SHA-256 verified)"
-    tar -xzf "${ORT_ASSET}"
-    cp "${ORT_INNER_PATH}" "${ORT_LIB_NAME}"
-    rm -rf "${ORT_ASSET}" "$(dirname "$(dirname "${ORT_INNER_PATH}")")"
-    echo "  OK ${ORT_LIB_NAME} (downloaded + extracted)"
+    # A .nupkg is a zip; -p writes the one entry to stdout.
+    unzip -p "${ORT_ASSET}" "${ORT_INNER_PATH}" > "${ORT_LIB_NAME}"
+    rm -f "${ORT_ASSET}"
+    lib_actual="$(sha256_of "${ORT_LIB_NAME}")"
+    if [[ "${lib_actual}" != "${ORT_LIB_SHA256}" ]]; then
+        rm -f "${ORT_LIB_NAME}"
+        echo "ERROR: SHA-256 mismatch for ${ORT_LIB_NAME}" >&2
+        echo "       expected: ${ORT_LIB_SHA256}" >&2
+        echo "       actual:   ${lib_actual}" >&2
+        exit 1
+    fi
+    echo "  OK ${ORT_LIB_NAME} (downloaded + extracted, SHA-256 verified)"
 fi
 
 echo

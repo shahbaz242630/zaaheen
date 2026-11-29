@@ -41,10 +41,19 @@ $ModelUrl = "https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/main/onnx/mod
 $TokenizerUrl = "https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/main/tokenizer.json"
 
 $OrtVersion = "1.22.0"  # MUST match ort crate version's bundled ORT (see header above).
-$OrtAsset = "onnxruntime-win-x64-${OrtVersion}.zip"
-$OrtUrl = "https://github.com/microsoft/onnxruntime/releases/download/v${OrtVersion}/${OrtAsset}"
-# SHA-256 of $OrtAsset for v1.22.0, recorded 2026-10-06 (security audit s89).
-$ExpectedOrtSha256 = "174c616efc0271194488642a72f1a514e01487da4dfe84c49296d66e40ebe0da"
+# Source: Microsoft's official NuGet package (s131). The GitHub release
+# archives (github.com/microsoft/onnxruntime) have answered 404 since
+# 2026-11-17/18 when Microsoft's repository disappeared. NuGet packages are
+# immutable. s131 proof: this package's win-x64 onnxruntime.dll is
+# byte-identical to the DLL from the GitHub release archive (SHA-256 below,
+# the same as the founder's May 2025 fixture), and the package's SHA-512
+# equals nuget.org's catalog record (published 2025-05-09 by Microsoft).
+$OrtAsset = "microsoft.ml.onnxruntime.${OrtVersion}.nupkg"
+$OrtUrl = "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/${OrtVersion}/${OrtAsset}"
+$ExpectedOrtSha256 = "d571e63a2329baacb713f441e65ad75284de354db6e1ac435fe4bebbb417986a"
+$OrtInnerPath = "runtimes/win-x64/native/onnxruntime.dll"
+# SHA-256 of the DLL itself, checked again after extraction.
+$ExpectedOrtLibSha256 = "579b636403983254346a5c1d80bd28f1519cd1e284cd204f8d4ff41f8d711559"
 
 New-Item -ItemType Directory -Path $FixtureDir -Force | Out-Null
 Set-Location $FixtureDir
@@ -112,12 +121,27 @@ if (Test-Path "onnxruntime.dll") {
         exit 1
     }
     Write-Host "  OK $OrtAsset (SHA-256 verified)"
-    Expand-Archive -Path $OrtAsset -DestinationPath . -Force
-    $InnerDll = Join-Path "onnxruntime-win-x64-${OrtVersion}\lib" "onnxruntime.dll"
-    Copy-Item $InnerDll "onnxruntime.dll"
+    # A .nupkg is a zip; Expand-Archive refuses the extension, so read the one entry directly.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $Zip = [System.IO.Compression.ZipFile]::OpenRead((Join-Path (Get-Location) $OrtAsset))
+    try {
+        $Entry = $Zip.GetEntry($OrtInnerPath)
+        if ($null -eq $Entry) {
+            Write-Error "$OrtInnerPath not found inside $OrtAsset"
+            exit 1
+        }
+        [System.IO.Compression.ZipFileExtensions]::ExtractToFile($Entry, (Join-Path (Get-Location) "onnxruntime.dll"), $true)
+    } finally {
+        $Zip.Dispose()
+    }
     Remove-Item $OrtAsset
-    Remove-Item -Recurse "onnxruntime-win-x64-${OrtVersion}"
-    Write-Host "  OK onnxruntime.dll (downloaded + extracted)"
+    $OrtLibActual = Sha256OfFile "onnxruntime.dll"
+    if ($OrtLibActual -ne $ExpectedOrtLibSha256) {
+        Remove-Item "onnxruntime.dll"
+        Write-Error "SHA-256 mismatch for onnxruntime.dll`n       expected: $ExpectedOrtLibSha256`n       actual:   $OrtLibActual"
+        exit 1
+    }
+    Write-Host "  OK onnxruntime.dll (downloaded + extracted, SHA-256 verified)"
 }
 
 Write-Host ""
