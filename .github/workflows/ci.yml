@@ -129,7 +129,7 @@ jobs:
       # blocking pull-request gate is the difference between a report and a
       # control. The monthly job keeps its version-pin verification value.
       - name: cargo-deny (advisories, licences, bans, sources)
-        uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2
+        uses: EmbarkStudios/cargo-deny-action@81891abc19297b21343b15ef67dc61e4aea74fda # v2
         with:
           # Bare `check` runs all four checks; deny.toml decides the policy.
           command: check
@@ -809,7 +809,7 @@ jobs:
       - name: Provision vault-embedding test fixtures (macOS)
         # macOS provisioning invokes the existing setup-dev-env.sh — the
         # Darwin branch at scripts/setup-dev-env.sh:131-135 was already
-        # written at T0.1.7 (sets ORT_ASSET=onnxruntime-osx-arm64-${ORT_VERSION}.tgz,
+        # written at T0.1.7 (since s131 it takes runtimes/osx-arm64 from the NuGet package,
         # ORT_LIB_NAME=libonnxruntime.dylib). No script change needed; CI
         # just invokes the same script as Linux (uname -s routes the case).
         if: steps.vault-embedding-fixtures.outputs.cache-hit != 'true' && runner.os == 'macOS'
