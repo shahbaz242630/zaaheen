@@ -428,6 +428,15 @@ export const PAGES: PageEntry[] = [
     sources: ['src/pages/licences.astro', 'src/layouts/Policy.astro', 'src/data/site.ts'],
   },
   {
+    path: '/website-terms/',
+    parent: '/docs/',
+    crumb: 'Website Terms',
+    title: 'Website Terms · Zaaheen',
+    description:
+      'The rules for using the Zaaheen website, Learn guides and Ask Zaaheen: general information, not advice; AI answers can be wrong; no scraping.',
+    sources: ['src/pages/website-terms.astro', 'src/layouts/Policy.astro', 'src/data/site.ts'],
+  },
+  {
     path: '/knowledge-centre/terms/',
     crumb: 'Coaching Terms',
     title: 'Coaching Terms · Zaaheen Knowledge Centre',
@@ -933,6 +942,7 @@ export const POLICIES = [
   { path: '/security/', label: 'Security' },
   { path: '/company/', label: 'Company Information' },
   { path: '/licences/', label: 'Open-source licences' },
+  { path: '/website-terms/', label: 'Website Terms' },
 ] as const;
 
 // The coaching documents (founder, session 70: the Knowledge Centre shows
