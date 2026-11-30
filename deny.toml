@@ -148,6 +148,19 @@ ignore = [
     # (HANDOFF). Any new dryoc advisory arrives under a new ID and still fails.
     "RUSTSEC-2026-0602", # dryoc Ed25519 key-pair import -- API not used
     "RUSTSEC-2026-0603", # dryoc X25519 low-order keys -- no X25519 used
+
+    # -- curve25519-dalek 4.1.3: AVX-512 backend bug (triaged 2026-11-30, s132)
+    # Scalar multiplication on an attacker-chosen point can give wrong results,
+    # but only in the AVX-512 backend. For 4.0.0-4.1.3 that backend exists
+    # only when the crate is compiled with a NIGHTLY compiler (and the CPU has
+    # avx512ifma + avx512vl). We build with stable 1.92.0 (rust-toolchain.toml)
+    # and set no curve25519_dalek_backend cfg and no target-cpu / target-feature
+    # flags (.cargo/config.toml, ci.yml, release-build.yml), so the serial /
+    # AVX2 backends are what ships. It arrives only through dryoc 0.7.2.
+    # Resolved by the dryoc 2.0.1 upgrade (curve25519-dalek 5): drop this then,
+    # with 0602 and 0603 above. Re-triage at once if we ever build on nightly
+    # or add target-cpu=native / avx512 flags.
+    "RUSTSEC-2026-0620", # curve25519-dalek AVX-512 backend -- nightly-only on 4.x
 ]
 
 [licenses]
