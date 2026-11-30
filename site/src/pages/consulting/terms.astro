@@ -104,11 +104,16 @@ const lede = `These terms apply when a business engages ${SITE.name} for an ${CO
         first payment is refunded in full.</strong></li>
     <li>We sign a <strong>confidentiality agreement before the first visit</strong>, record roles
         rather than names, and delete our notes 90 days after the report.</li>
+    <li><strong>We use AI tools on your assessment, and you choose the plan</strong> when you sign:
+        Personal plan (included), where <strong>we cannot guarantee what Anthropic or OpenAI do with
+        data on their own systems</strong>, or Business plan (AED 1,200, invoiced separately), a Claude Team account
+        whose terms say it does not use your data for training.</li>
     <li><strong>Once the fee is paid in full, you may use the report inside your business</strong>
         and share it with your advisers and the providers you brief. We keep our methods,
         templates and know-how. We correct factual errors free within 30 days.</li>
-    <li>The report is advice, not a guarantee. <strong>Our liability for how we did the work is
-        capped at the fees paid</strong> for that engagement, except where UAE law forbids a limit.</li>
+    <li>The report is advice, not a guarantee. <strong>Our liability, including for confidentiality
+        and data claims, is capped at the fees paid or payable</strong> for that engagement, except where UAE law
+        forbids a limit.</li>
     <li>UAE law applies. We talk first, then the courts of Dubai. There is no arbitration.</li>
   </ul>
 
@@ -131,8 +136,9 @@ const lede = `These terms apply when a business engages ${SITE.name} for an ${CO
     </Row>
 
     <Row id="documents" title={topic('documents')} where="Engagement letter">
-      <p>Each engagement has three documents: the engagement letter, which sets out the scope,
-         fee and dates; these terms; and the confidentiality agreement. The engagement letter wins
+      <p>Each engagement has four documents: the engagement letter, which sets out the scope,
+         fee and dates; these terms; the confidentiality agreement, where you also choose your AI
+         plan; and the Data Processing Schedule, which forms part of the engagement letter. The engagement letter wins
          only where it expressly changes these terms. Otherwise these terms apply.</p>
       <p>Each engagement letter names the date of the version of these terms that applies and
          attaches a copy, so we both know exactly what was agreed. Your own purchase order terms
@@ -242,7 +248,10 @@ const lede = `These terms apply when a business engages ${SITE.name} for an ${CO
     <Row id="fees" title={topic('fees')} where="AED">
       <p>Our fees are fixed in the quote and engagement letter, in UAE dirhams (AED), plus VAT
          where it applies. Travel and accommodation outside Dubai are always a fixed line in the
-         quote, so there are no hidden costs.</p>
+         quote, so there are no hidden costs. If you choose the Business plan for AI tools (see Our
+         use of AI tools), we invoice AED 1,200 separately when you choose it, payable within 14
+         days. It is refunded in full if you cancel before we open the account, which we do just
+         before the first visit, and it is not counted in any cancellation percentages.</p>
     </Row>
 
     <Row id="schedule" title={topic('schedule')} where="Two payments">
@@ -341,9 +350,32 @@ const lede = `These terms apply when a business engages ${SITE.name} for an ${CO
     </Row>
 
     <Row id="ai-tools" title={topic('ai-tools')} where="Reviewed by a person">
-      <p>We may use AI tools to help analyse our notes and draft the report. We do this under our
-         confidentiality duties, and only with settings that do not use your information to train
-         the tools. A person on our team reviews everything before it reaches you.</p>
+      <p><strong>We use AI tools to help analyse the interview notes and documents from your
+         assessment and to draft the report. You choose one of two plans in the confidentiality
+         agreement you sign before the first visit.</strong> We offer the choice because AI
+         companies treat data differently on personal and business accounts.</p>
+      <ul>
+        <li><strong>Personal plan (included in the quoted fee):</strong> Claude (made by
+            Anthropic) and ChatGPT (made by OpenAI), on our founder's own paid personal accounts,
+            with the setting that lets the provider train its models on our conversations
+            switched off. These accounts run on the providers' consumer terms, so <strong>we
+            cannot guarantee what Anthropic or OpenAI do with data on their own systems</strong>.</li>
+        <li><strong>Business plan (AED 1,200, invoiced separately):</strong> Claude only, on a
+            Claude Team business account that we open, own and use only for your engagement
+            (only our founder signs in), and close after our notes are deleted. Anthropic's business
+            terms say it does not use the data to train its models.</li>
+      </ul>
+      <p>Under both plans we remove names and personal details first, and views from a role held
+         by only one person go in only as combined themes; business figures such as volumes, costs
+         and prices may go in. We never send or publish your information to any provider for
+         training, and our founder reviews everything before it reaches you. Nothing goes in
+         before the agreement is signed. If you tick neither box, or both, the Personal plan
+         applies until you tell us otherwise in writing; you can move to the Business plan before
+         the first visit. Deleting a conversation removes it from our account; the provider may
+         keep copies for a period under its own terms. The people, the method and the report are
+         the same under both.</p>
+      <p>Using AI tools this way is part of how we work. If neither plan suits you, please
+         decline our services.</p>
     </Row>
   </section>
 
@@ -386,8 +418,10 @@ const lede = `These terms apply when a business engages ${SITE.name} for an ${CO
     <h2 class="docs-title">Responsibility</h2>
 
     <Row id="cap" title={topic('cap')} where="Fees paid">
-      <p>For any claim about how we performed an engagement, such as a late or poor report, our
-         total liability is limited to the fees you paid us for that engagement.</p>
+      <p>For any claim about an engagement, such as a late or poor report, or a breach of
+         confidentiality or data protection (including through a provider or AI tool), our total
+         liability is limited to the fees paid or payable for that engagement, except where UAE law
+         does not allow such a limit.</p>
     </Row>
 
     <Row id="excluded" title={topic('excluded')} where="Indirect loss">
@@ -427,14 +461,16 @@ const lede = `These terms apply when a business engages ${SITE.name} for an ${CO
     <Row id="subcontractors" title={topic('subcontractors')} where="With your agreement">
       <p>We use a subcontractor on your engagement only if you agree in writing first. Anyone we
          bring in is bound by the same confidentiality duties as we are, and we remain responsible
-         for their work. This does not cover the service providers and types of tools listed in
-         our <a href={privacy}>Consulting Privacy Policy</a>, which act only on our
-         instructions.</p>
+         for their work. This does not cover the service providers and
+         AI tools listed in our <a href={privacy}>Consulting Privacy Policy</a> and the Data Processing
+         Schedule. Hosting and email act only on our instructions and we remain responsible to you for
+         them; the AI tools are sub-processors used on their providers' own standard terms, as
+         explained in Our use of AI tools.</p>
     </Row>
 
     <Row id="disputes" title={topic('disputes')} where="Talk first">
       <p>If you are unhappy with anything, email <a href={mail}>{CONSULTING.email}</a> and tell us
-         what happened. We reply within 5 working days, and a senior member of our team reviews
+         what happened. We reply within 5 working days, and our founder reviews
          it. Both of us will try in good faith to resolve it within 30 days, including meeting if
          that helps, before either takes any legal step.</p>
     </Row>
