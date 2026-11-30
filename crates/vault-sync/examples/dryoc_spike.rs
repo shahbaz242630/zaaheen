@@ -58,8 +58,8 @@ fn main() {
 
     // 1. Generate the symmetric key. In T0.2.9 this is the per-envelope
     //    key derived from the master key via HKDF (BRD §11.3.1).
-    let key = Key::gen();
-    println!("\n[encrypt] generated 32-byte key (Key::gen)");
+    let key = Key::generate();
+    println!("\n[encrypt] generated 32-byte key (Key::generate)");
 
     // 2. Initialise the push side. The header (24 bytes) is generated
     //    here and must be sent alongside the ciphertext so the receiver
@@ -67,12 +67,12 @@ fn main() {
     let (mut push_stream, header): (DryocStream<Push>, Header) = DryocStream::init_push(&key);
     println!("[encrypt] init_push -> header = {} bytes", header.len());
 
-    // 3. One push with Tag::FINAL = a single-message envelope. AAD (the
+    // 3. One push with Tag::Final = a single-message envelope. AAD (the
     //    second argument) can carry our memory id + boundary for AEAD
     //    binding (BRD §11.3.2 "AAD includes memory ID and boundary"); we
     //    pass None here for the spike but T0.2.9 will populate it.
     let ciphertext = push_stream
-        .push_to_vec(&plaintext, None, Tag::FINAL)
+        .push_to_vec(&plaintext, None, Tag::Final)
         .expect("push_to_vec failed");
     println!(
         "[encrypt] push_to_vec(FINAL) -> ciphertext = {} bytes \
@@ -116,7 +116,7 @@ fn main() {
     println!("\n[decrypt] init_pull (same key + recovered header)");
 
     // 3. One pull. Returns (plaintext, tag) so the receiver can verify
-    //    the message ended with Tag::FINAL — for single-shot envelopes
+    //    the message ended with Tag::Final — for single-shot envelopes
     //    we always assert FINAL and reject anything else.
     let (recovered_plaintext, tag) = pull_stream
         .pull_to_vec(&recovered_ciphertext, None)
@@ -141,18 +141,18 @@ fn main() {
         "plaintext length mismatch"
     );
     assert!(
-        matches!(tag, Tag::FINAL),
-        "single-shot envelope must end with Tag::FINAL"
+        matches!(tag, Tag::Final),
+        "single-shot envelope must end with Tag::Final"
     );
 
     println!("\n✓ round-trip identity OK");
-    println!("✓ tag is Tag::FINAL");
+    println!("✓ tag is Tag::Final");
 
     // ----------------------------------------------------------------
     // Adversarial: wrong key fails closed.
     // ----------------------------------------------------------------
 
-    let wrong_key = Key::gen();
+    let wrong_key = Key::generate();
     let mut wrong_pull: DryocStream<Pull> = DryocStream::init_pull(&wrong_key, &recovered_header);
     let wrong_result = wrong_pull.pull_to_vec(&recovered_ciphertext, None);
     assert!(

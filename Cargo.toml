@@ -178,8 +178,9 @@ llama-cpp-2 = "=0.1.146"
 # Sync (BRD §4.4) — yrs (the CRDT) removed 2026-10-20 (unused-dependency audit):
 # sync is deferred until there are paying users; re-add it from BRD §4.4 at the
 # sync engine's first use. dryoc consumed today as dev-dependency in vault-sync
-# (dryoc spike).
-dryoc = "=0.7.2"
+# (dryoc spike). 0.7.2 -> 2.0.1 at s132 (ADR-SEC-058): RUSTSEC-2026-0602,
+# -0603 (dryoc) and -0620 (curve25519-dalek 4.x via dryoc 0.7); same wire format.
+dryoc = "=2.0.1"
 reqwest = { version = "=0.12.28", features = ["json", "rustls-tls", "stream"] }
 
 # MCP (BRD §4.5) — exact-pinned at T0.1.9 (vault-mcp first use) per BRD §2.9 /
@@ -259,7 +260,7 @@ tauri-plugin-updater = { version = "=2.14.1", default-features = false, features
 minisign-verify = "=0.3.0"
 
 # Security primitives (BRD §11.5.3)
-zeroize = { version = "=1.8.2", features = ["derive"] }
+zeroize = { version = "=1.9.2", features = ["derive"] }
 
 # OS keychain (T0.2.0 Phase 1, ADR-040 + ADR-040 amendment).
 # `keyring-core` is the library crate (the previous `keyring` crate at v4

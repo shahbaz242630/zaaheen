@@ -74,7 +74,7 @@
 //! - **KDF** (K3): `blake3::derive_key("vault memory at-rest sealing v1", &master_key)`.
 //! - **Sealing shape**: `version_byte(0x01) || granularity(0x00) || dryoc_header(24) || ciphertext`.
 //! - **Granularity**: per-file, V0.2 unconditional.
-//! - **Cipher** (ADR-008 path #1): DryocStream-as-single-message + `Tag::FINAL`.
+//! - **Cipher** (ADR-008 path #1): DryocStream-as-single-message + `Tag::Final`.
 //!
 //! ## Run
 //!
@@ -159,7 +159,7 @@ fn seal_file_bytes(plaintext: &[u8], key: &[u8; 32], aad: &[u8; 32]) -> Vec<u8> 
     let plaintext_vec = plaintext.to_vec();
     let aad_vec = aad.to_vec();
     let ciphertext = push
-        .push_to_vec(&plaintext_vec, Some(&aad_vec), Tag::FINAL)
+        .push_to_vec(&plaintext_vec, Some(aad_vec.as_slice()), Tag::Final)
         .expect("dryoc push_to_vec");
 
     let mut sealed = Vec::with_capacity(TOTAL_FRAMING_LEN + ciphertext.len());
@@ -198,10 +198,10 @@ fn unseal_file_bytes(sealed: &[u8], key: &[u8; 32], aad: &[u8; 32]) -> Result<Ve
 
     let aad_vec = aad.to_vec();
     let (plaintext, tag) = pull
-        .pull_to_vec(&ciphertext, Some(&aad_vec))
+        .pull_to_vec(&ciphertext, Some(aad_vec.as_slice()))
         .map_err(|e| format!("dryoc pull_to_vec: {e}"))?;
 
-    if !matches!(tag, Tag::FINAL) {
+    if !matches!(tag, Tag::Final) {
         return Err(format!("unexpected tag: {tag:?}"));
     }
 

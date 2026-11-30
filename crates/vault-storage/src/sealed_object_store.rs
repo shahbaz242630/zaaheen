@@ -26,9 +26,12 @@
 //!
 //! ## Locked decisions (consumed verbatim from V1 + V2 spikes; ADR-008 amendment text at Phase 0e)
 //!
-//! - **Cipher (path #1, ADR-008 archive line 681):** dryoc 0.7.2's
-//!   DryocStream-as-single-message + `Tag::FINAL`. Same envelope as
-//!   T0.2.9 sync. No new crypto crate.
+//! - **Cipher (path #1, ADR-008 archive line 681):** dryoc's
+//!   DryocStream-as-single-message + `Tag::Final`. Same envelope as
+//!   T0.2.9 sync. No new crypto crate. Sealed with dryoc 0.7.2 until
+//!   s132; dryoc 2.0.1 since (ADR-SEC-058) — same libsodium secretstream
+//!   wire format, pinned by `tests/dryoc_wire_compat.rs` against
+//!   envelopes 0.7.2 wrote.
 //! - **KDF (K3) — derived by the CALLER, not this module.** The K3
 //!   contract is `at_rest_key = blake3::derive_key("vault memory at-rest sealing v1", &master_key)`,
 //!   but the canonical production derivation site lives in
@@ -48,9 +51,10 @@
 //!   total per-file overhead.
 //! - **Granularity (iter-3 §3.1):** per-file, V0.2 unconditional.
 //!   Revisit at V1.0 if column-projection latency surfaces.
-//! - **Sized-input quirk (extends ADR-008 line 684):** `dryoc::DryocStream`
-//!   `push_to_vec` and `pull_to_vec` require `Option<&Vec<u8>>` for the
-//!   AAD too — not just plaintext. Documented at the call sites.
+//! - **Sized-input quirk (ADR-008 line 684) — gone in dryoc 2.0:**
+//!   0.7.2's `push_to_vec` / `pull_to_vec` needed `&Vec<u8>` for message
+//!   and AAD, forcing an extra plaintext copy. 2.0 takes slices and
+//!   `Option<&[u8]>` AAD, so the call sites now pass borrowed bytes.
 //!
 //! ## Multipart writes intentionally `NotSupported`
 //!
@@ -156,16 +160,14 @@ fn compute_aad(relative_path: &str) -> [u8; 32] {
 /// Seal `plaintext` into the at-rest envelope:
 /// `version_byte || granularity_marker || dryoc_header (24) || ciphertext`.
 ///
-/// dryoc's `push_to_vec` requires `&Vec<u8>` (not `&[u8]`) for both
-/// plaintext and AAD — sized-input quirk per ADR-008 archive line 684.
+/// dryoc 2.0 borrows plaintext and AAD as slices (0.7.2 needed owned
+/// `Vec`s, which left an extra unzeroized plaintext copy per seal).
 pub(crate) fn seal_file_bytes(plaintext: &[u8], key: &[u8; 32], aad: &[u8; 32]) -> Vec<u8> {
     let dryoc_key: Key = (*key).into();
     let (mut push, header): (DryocStream<Push>, Header) = DryocStream::init_push(&dryoc_key);
 
-    let plaintext_vec = plaintext.to_vec();
-    let aad_vec = aad.to_vec();
     let ciphertext = push
-        .push_to_vec(&plaintext_vec, Some(&aad_vec), Tag::FINAL)
+        .push_to_vec(plaintext, Some(aad.as_slice()), Tag::Final)
         .expect("dryoc push_to_vec is infallible for in-memory plaintext");
 
     let mut sealed = Vec::with_capacity(TOTAL_FRAMING_LEN + ciphertext.len());
@@ -203,17 +205,16 @@ pub(crate) fn unseal_file_bytes(
         .try_into()
         .map_err(|e: dryoc::Error| format!("header recovery: {e}"))?;
 
-    let ciphertext: Vec<u8> = sealed[TOTAL_FRAMING_LEN..].to_vec();
+    let ciphertext: &[u8] = &sealed[TOTAL_FRAMING_LEN..];
 
     let dryoc_key: Key = (*key).into();
     let mut pull: DryocStream<Pull> = DryocStream::init_pull(&dryoc_key, &header);
 
-    let aad_vec = aad.to_vec();
     let (plaintext, tag) = pull
-        .pull_to_vec(&ciphertext, Some(&aad_vec))
+        .pull_to_vec(ciphertext, Some(aad.as_slice()))
         .map_err(|e| format!("AEAD authentication failed: {e}"))?;
 
-    if !matches!(tag, Tag::FINAL) {
+    if tag != Tag::Final {
         return Err(format!("unexpected tag: {tag:?}"));
     }
 
