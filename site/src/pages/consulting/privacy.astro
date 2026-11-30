@@ -30,6 +30,7 @@ const OUTLINE: Outline[] = [
   ] },
   { id: 'share', title: 'Who helps us', topics: [
     { id: 'providers', title: 'Our service providers' },
+    { id: 'ai-tools', title: 'AI tools: two plans' },
     { id: 'transfers', title: 'Data outside your country' },
     { id: 'security', title: 'How we protect it' },
   ] },
@@ -49,6 +50,12 @@ const lede = `How ${SITE.name} handles personal information when you enquire abo
 ---
 <Policy path="/consulting/privacy/" heading="Privacy Policy" lede={lede} outline={OUTLINE} consulting>
   <ul slot="summary">
+    <li><strong>We use AI tools on what we collect in your assessment, and you choose the plan.</strong>
+        Personal plan (included): Claude and ChatGPT on our founder's paid accounts, training
+        switched off, and <strong>we cannot guarantee what Anthropic or OpenAI do with data on their own
+        systems</strong>. Business plan (AED 1,200, invoiced separately): a Claude Team business account
+        whose terms say your data is not used for training. We remove names first; business
+        figures may go in.</li>
     <li>We collect only what we need to <strong>answer your enquiry</strong> and, if you hire us,
         to <strong>run the assessment</strong>.</li>
     <li>We contact you only because you ticked <strong>"Please contact me"</strong>. Updates
@@ -220,34 +227,71 @@ const lede = `How ${SITE.name} handles personal information when you enquire abo
     <h2 class="docs-title">Who helps us</h2>
 
     <Row id="providers" title={topic('providers')} where="Under contract">
-      <p>These companies process information for us, only on our instructions:</p>
+      <p>These companies process information for us, only on our instructions, under their
+         data processing terms. We remain responsible to you for them:</p>
       <ul>
         <li><strong>Cloudflare</strong>: runs our website, the enquiry form, the bot check and the
             database that holds enquiries.</li>
         <li><strong>Microsoft</strong>: our email. Each enquiry is emailed to our own mailbox,
             <a href={mail}>{CONSULTING.email}</a>.</li>
         <li><strong>Hostinger</strong>: hosts the private, encrypted app we use to record interview
-            notes.</li>
+            notes. Its database is in the United Kingdom.</li>
       </ul>
-      <p>We also use AI tools that help us analyse notes and draft reports, used only with
-         settings that do not use your information to train them.</p>
       <p>We may also share information where the law requires it, or to deal with a legal
          claim.</p>
     </Row>
 
+    <Row id="ai-tools" title={topic('ai-tools')} where="Your choice">
+      <p><strong>We use AI tools to help analyse the interview notes and documents from your
+         assessment and to draft the report. You choose one of two plans when you sign.</strong>
+         We offer the choice because AI companies treat data differently on personal and
+         business accounts.</p>
+      <ul>
+        <li><strong>Personal plan (included in the quoted fee):</strong> Claude (made by
+            Anthropic) and ChatGPT (made by OpenAI), on our founder's own paid personal accounts,
+            with the setting that lets the provider train its models on our conversations
+            switched off. These accounts run on the providers' consumer terms, which we cannot
+            change, so <strong>we cannot guarantee what Anthropic or OpenAI do with data on their
+            own systems</strong>.</li>
+        <li><strong>Business plan (AED 1,200, invoiced separately):</strong> Claude only, on a
+            Claude Team business account that we open, own and use only for your engagement
+            (only our founder signs in), and close after our notes are deleted. Anthropic's
+            business terms say it does not use the data to train its models. The charge is
+            refunded in full if you cancel before we open the account, just before the first
+            visit.</li>
+      </ul>
+      <p>Under both plans we remove names and personal details before anything goes in, and
+         views from a role held by only one person go in only as combined themes;
+         <strong>business figures such as volumes, costs and prices may go in</strong>. We never
+         send or publish your information to any provider for training, our founder reviews
+         everything the tools produce, and nothing goes in before you sign. Deleting a
+         conversation removes it from our account; the provider may keep copies for a period
+         under its own terms. The people, the method and the report are the same under both
+         plans. If you tick neither box, or both, the Personal plan applies until you tell us
+         otherwise in writing. If neither plan suits you, please decline our services.</p>
+      <p>We do not use AI tools on enquiries sent through our form.</p>
+    </Row>
+
     <Row id="transfers" title={topic('transfers')} where="Safeguards">
       <p>We are based in the United Arab Emirates. Our providers may store your information
-         outside your country. We choose providers that are bound by contract to protect it. When
-         we work in Saudi Arabia or Oman, we follow their rules for sending personal information
-         abroad.</p>
+         outside your country: our notes app's database is in the United Kingdom, and our email
+         stays in the UAE. Our hosting and email providers protect it under their data
+         processing terms. Our AI tools may process data outside the UAE, including in the United
+         States, on their providers' own terms, which we cannot change, so we remove names and
+         personal details before anything goes into them. Before any work outside mainland UAE,
+         for example in Saudi Arabia, another Gulf country, the DIFC or ADGM, we add a country
+         annex to our agreement with the rules there.</p>
     </Row>
 
     <Row id="security" title={topic('security')} where="Safeguards">
       <p>Everything travels over encrypted connections. Interview notes are encrypted in our
-         private app. Access is limited to the people at {SITE.name} who work on your assessment.</p>
+         private app. Within {SITE.name}, only our founder handles assessment information, and
+         anyone who joins this work later signs a confidentiality undertaking first; the
+         providers and AI tools above also handle it as described there.</p>
       <p>We keep as little as we need: the form asks only for what helps us answer you, and
          interview notes hold roles, not names. If something went wrong that put your information
-         at risk, we would tell you, and the authorities where the law requires it.</p>
+         at risk, we would tell you, and for interview information we tell your company within 48
+         hours of finding out; we tell the authorities where the law requires it.</p>
     </Row>
   </section>
 
@@ -264,7 +308,9 @@ const lede = `How ${SITE.name} handles personal information when you enquire abo
             deleted, whichever comes first.</li>
         <li><strong>Interview notes</strong>: 90 days after we deliver the report, unless you ask
             us in writing to keep them for follow-on work. Notes kept that way are deleted 90 days
-            after the follow-on work ends.</li>
+            after the follow-on work ends. The AI tool conversations that held them are deleted from
+            our accounts at the same time; the provider may keep copies for a period under its
+            own terms.</li>
         <li><strong>One copy of the final report, engagement documents and invoices</strong>: 7
             years, for our legal and accounting records.</li>
       </ul>
