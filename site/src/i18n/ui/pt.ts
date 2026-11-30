@@ -31,6 +31,7 @@ export default {
   'Privacy Policy': 'Política de Privacidade',
   'Refund Policy': 'Política de Reembolso',
   'Open-source licences': 'Licenças de código aberto',
+  'Website Terms': 'Termos do site',
   'A private memory for your AI apps. Your memories stay encrypted on your own computer and never reach us.':
     'Uma memória privada para seus apps de IA. Suas memórias ficam criptografadas no seu próprio computador e nunca chegam até nós.',
   'All rights reserved.': 'Todos os direitos reservados.',

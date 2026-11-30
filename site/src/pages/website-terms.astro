@@ -1,0 +1,187 @@
+---
+import Policy, { type Outline } from '../layouts/Policy.astro';
+import Row from '../components/Row.astro';
+import { COMPANY, SITE } from '../data/site';
+
+// Website Terms (founder, session 132): the rules for everyone who visits
+// zaaheen.com, reads Learn or asks Ask Zaaheen without an account. The app,
+// coaching and consulting each keep their own terms; where they apply, they
+// win. Wording matches the "Our websites" row of /terms/ (non-commercial
+// reading and sharing, rights complaints answered within 14 days) and its
+// disputes row (UAE law as applied in Dubai, consumer protections kept).
+const OUTLINE: Outline[] = [
+  { id: 'about', title: 'About these terms', topics: [
+    { id: 'covers', title: 'What they cover' },
+    { id: 'other-terms', title: 'Our other terms' },
+  ] },
+  { id: 'content', title: 'Our content', topics: [
+    { id: 'not-advice', title: 'Information, not advice' },
+    { id: 'ask', title: 'Ask Zaaheen, the question box' },
+    { id: 'comparisons', title: 'Comparisons and other companies' },
+  ] },
+  { id: 'use', title: 'Using the website', topics: [
+    { id: 'allowed', title: 'What you can do' },
+    { id: 'not-allowed', title: 'What you must not do' },
+    { id: 'ours', title: 'Our name and content' },
+    { id: 'links', title: 'Links to other websites' },
+  ] },
+  { id: 'legal', title: 'Legal', topics: [
+    { id: 'availability', title: 'Availability and changes' },
+    { id: 'responsibility', title: 'What we are responsible for' },
+    { id: 'privacy', title: 'Your privacy' },
+    { id: 'law', title: 'Law and disputes' },
+    { id: 'contact', title: 'Contact us' },
+  ] },
+];
+const topic = (id: string) =>
+  OUTLINE.flatMap((s) => s.topics).find((t) => t.id === id)?.title ?? id;
+const mail = `mailto:${COMPANY.email}`;
+const lede = `The rules for visiting ${SITE.name}'s websites, reading our guides and using Ask ${SITE.name}, whether or not you have an account. We have kept them short and plain.`;
+---
+<Policy path="/website-terms/" heading="Website Terms" lede={lede} outline={OUTLINE}>
+  <ul slot="summary">
+    <li>Our guides, comparisons and Ask {SITE.name} answers are <strong>general information,
+        not professional advice</strong>. Check anything important before you rely on it.</li>
+    <li><strong>Ask {SITE.name} is an AI chat and can be wrong.</strong> Do not type personal or
+        sensitive details into it.</li>
+    <li>You can read and share our pages for your own use. <strong>Do not copy large parts of
+        them, scrape the site or try to break or overload it.</strong></li>
+    <li>The {SITE.name} app, coaching and the AI Readiness Assessment each have their own terms,
+        which apply when you use them.</li>
+    <li>UAE law applies, as applied in Dubai. If you live elsewhere, you keep the consumer rights
+        your own law gives you.</li>
+  </ul>
+
+  <section id="about" class="docs-section">
+    <h2 class="docs-title">About these terms</h2>
+
+    <Row id="covers" title={topic('covers')} where="Every visitor">
+      <p>These terms apply when you visit zaaheen.com and its other addresses, read our Learn
+         guides and comparisons, or use Ask {SITE.name}. They are an agreement between you and
+         {COMPANY.legalName}, licensed in Dubai under {COMPANY.licence} ("{SITE.name}", "we").
+         By using the website you accept them. If you do not accept them, please do not use
+         it.</p>
+    </Row>
+
+    <Row id="other-terms" title={topic('other-terms')} where="When you buy">
+      <p>When you use one of our products or services, its own terms apply as well, and they win
+         where they say something different:</p>
+      <ul>
+        <li>the {SITE.name} app and your account: our <a href="/terms/">Terms of Service</a>;</li>
+        <li>coaching from the Knowledge Centre: the
+            <a href="/knowledge-centre/terms/">Coaching Terms</a>;</li>
+        <li>the AI Readiness Assessment: the
+            <a href="/consulting/terms/">consulting Terms of Service</a>.</li>
+      </ul>
+    </Row>
+  </section>
+
+  <section id="content" class="docs-section">
+    <h2 class="docs-title">Our content</h2>
+
+    <Row id="not-advice" title={topic('not-advice')} where="Check before you rely">
+      <p>Our guides, articles, comparisons, charts and examples are general information written
+         to help you understand AI and our products. They are not legal, financial, tax,
+         technical or other professional advice, and they do not take your situation into
+         account. Facts, prices and rules change, so a page may be out of date after the date it
+         shows. Check anything important with the source or a qualified adviser before you act on
+         it.</p>
+    </Row>
+
+    <Row id="ask" title={topic('ask')} where="AI answers">
+      <p>Ask {SITE.name} answers questions about {SITE.name} using an AI model and the
+         information on our website. <strong>Its answers are written by AI and can be wrong,
+         incomplete or out of date.</strong> They are not advice and are not a promise from us:
+         where an answer differs from our pages or terms, the pages and terms are right. For
+         anything important, email us.</p>
+      <p>Do not type passwords, card numbers, health information or other personal or sensitive
+         details into it. How we handle what you type is explained in our
+         <a href="/privacy/#ask-zaaheen">Privacy Policy</a>.</p>
+      <p>Do not use Ask {SITE.name} for anything other than questions about {SITE.name}, and do
+         not use it automatically or in bulk.</p>
+    </Row>
+
+    <Row id="comparisons" title={topic('comparisons')} where="Public information">
+      <p>Our comparison pages describe other companies' products from their public information at
+         the date shown on each page. Their names and trademarks belong to them, and naming them
+         does not mean they endorse us or we endorse them. If you think something we say about a
+         product is wrong, email us with what is wrong and where it is stated, and we will check
+         it and correct it if needed.</p>
+    </Row>
+  </section>
+
+  <section id="use" class="docs-section">
+    <h2 class="docs-title">Using the website</h2>
+
+    <Row id="allowed" title={topic('allowed')} where="Your own use">
+      <p>You can read our pages, print or save single copies, and share links to them, for your
+         own personal or internal business use. You can quote short parts with a link back to the
+         page.</p>
+    </Row>
+
+    <Row id="not-allowed" title={topic('not-allowed')} where="Keep it fair">
+      <p>You must not:</p>
+      <ul>
+        <li>copy large parts of the website into another website, product, course or dataset;</li>
+        <li>scrape, crawl or download the website in bulk with automated tools, except search
+            engines and services that follow our robots.txt;</li>
+        <li>try to break into, overload, disrupt or test the security of the website or Ask
+            {SITE.name}, or get around any limit we set;</li>
+        <li>use the website to break the law or to harm anyone.</li>
+      </ul>
+      <p>We may block access from anyone who breaks these rules.</p>
+    </Row>
+
+    <Row id="ours" title={topic('ours')} where="Ours">
+      <p>We own the {SITE.name} name and logo and the content we create for the website. Some
+         parts use open-source software and fonts under their own licences, as our
+         <a href="/licences/">Open-source licences</a> page explains.</p>
+      <p>If you believe something on our website breaks your copyright or other rights, email
+         <a href={mail}>{COMPANY.email}</a> with "Rights complaint" in the subject, the content
+         concerned and why. We reply within 14 days.</p>
+    </Row>
+
+    <Row id="links" title={topic('links')} where="Other websites">
+      <p>Links to other companies' websites are there for convenience. We do not control those
+         websites and are not responsible for them or for what they do with your
+         information.</p>
+    </Row>
+  </section>
+
+  <section id="legal" class="docs-section">
+    <h2 class="docs-title">Legal</h2>
+
+    <Row id="availability" title={topic('availability')} where="As it is">
+      <p>The website and Ask {SITE.name} are free to use. We provide them as they are and may
+         change, pause or remove any part at any time. We may update these terms; the date at the
+         top shows the latest version, and the version on the website when you use it is the one
+         that applies.</p>
+    </Row>
+
+    <Row id="responsibility" title={topic('responsibility')} where="Free content">
+      <p>Because the website and Ask {SITE.name} are free and general, we are not responsible for
+         loss caused by relying on their content, or by the website being unavailable, except
+         where the law does not allow us to limit our responsibility. Nothing in these terms
+         limits a right the law gives you that cannot be set aside by agreement.</p>
+    </Row>
+
+    <Row id="privacy" title={topic('privacy')} where="Your information">
+      <p>How we handle personal information is explained in our <a href="/privacy/">Privacy
+         Policy</a>, and for the AI Readiness Assessment in the
+         <a href="/consulting/privacy/">consulting Privacy Policy</a>.</p>
+    </Row>
+
+    <Row id="law" title={topic('law')} where="Dubai">
+      <p>If something goes wrong, please email us first at <a href={mail}>{COMPANY.email}</a>. We
+         reply within 5 working days.</p>
+      <p>These terms are governed by the laws of the United Arab Emirates as applied in the
+         Emirate of Dubai, and the courts of Dubai can hear any dispute. If you are a consumer
+         living elsewhere, you keep the protection of the laws where you live that cannot be set
+         aside by agreement, and you can bring a claim in the courts where you live.</p>
+    </Row>
+
+    <Row id="contact" title={topic('contact')} where="Email">
+      <p>Questions about these terms: <a href={mail}>{COMPANY.email}</a>.</p>
+    </Row>
+  </section>
+</Policy>

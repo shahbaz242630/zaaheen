@@ -51,7 +51,7 @@ const SITE_CSP =
 // Privacy pages clearly reachable, and Google and Clerk link to them directly.
 const POLICIES = { '/terms/': 'Terms of Service', '/privacy/': 'Privacy Policy', '/refunds/': 'Refund Policy',
   '/ai-and-your-data/': 'AI and Your Data', '/security/': 'Security page', '/company/': 'Company Information',
-  '/licences/': 'Open-source licences' };
+  '/licences/': 'Open-source licences', '/website-terms/': 'Website Terms' };
 // The Knowledge Centre (founder, session 70: coaching is "a completely separate
 // thing") carries its own footer (data-footer="coaching", components/Footer.astro)
 // on every page under COACHING_ROOT, and only there. That footer links Company
