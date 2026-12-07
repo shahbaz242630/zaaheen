@@ -291,6 +291,20 @@ impl VaultAdapter {
     pub async fn purge_recently_deleted(&self) -> VaultResult<usize> {
         self.storage.purge_recently_deleted(Utc::now()).await
     }
+
+    /// Stamp every fact a read returned as just used (ADR-122), so a fact
+    /// the user's AI reads keeps its place and never archives as "idle".
+    /// Every returned fact counts, weak matches included: stamping too much
+    /// only archives less, which is the recall-safe side. Best effort: a
+    /// failure is logged and never fails the read the user is waiting on.
+    async fn record_reads(&self, ids: Vec<MemoryId>) {
+        if ids.is_empty() {
+            return;
+        }
+        if let Err(e) = self.storage.record_access(ids, Utc::now()).await {
+            tracing::warn!(error = %e, "could not record read access; read unaffected");
+        }
+    }
 }
 
 #[async_trait]
@@ -298,7 +312,10 @@ impl Adapter for VaultAdapter {
     async fn search(&self, query: RetrievalQuery) -> VaultResult<Vec<RetrievedMemory>> {
         // Trust-boundary auth-gating already done at the StdioServer
         // layer (Step 4). Pass through to the Retriever.
-        self.retriever.retrieve(query).await
+        let found = self.retriever.retrieve(query).await?;
+        self.record_reads(found.iter().map(|r| r.memory.id).collect())
+            .await;
+        Ok(found)
     }
 
     async fn read(&self, query: ReadQuery) -> VaultResult<StructuredReadResponse> {
@@ -307,7 +324,14 @@ impl Adapter for VaultAdapter {
         // boundaries from the trusted slice). Pass through to the
         // wired StructuredReadPipeline; Commit 6 (ADR-052) removed the
         // Option wrapper — pipeline is always present.
-        self.read_pipeline.read(query).await
+        let response = self.read_pipeline.read(query).await?;
+        let ids = response
+            .relevant_facts
+            .iter()
+            .filter_map(|f| f.memory_id.parse::<MemoryId>().ok())
+            .collect();
+        self.record_reads(ids).await;
+        Ok(response)
     }
 
     async fn write(&self, mut new_memory: NewMemory) -> VaultResult<MemoryId> {
@@ -926,6 +950,62 @@ mod tests {
             recorded[0].authorized_boundaries, q.authorized_boundaries,
             "trusted boundary slice passed through verbatim"
         );
+    }
+
+    /// ADR-122: a fact a search returns is stamped as just used, so a fact
+    /// the user's AI reads every day never archives as "idle".
+    #[tokio::test]
+    async fn search_records_access_on_returned_facts() {
+        let m = Memory::try_new(sample_new_memory("Lives in Dubai.", "work")).unwrap();
+        let hit = RetrievedMemory {
+            memory: m.clone(),
+            score: 0.9,
+            explanation: String::new(),
+        };
+        let f = make_fixture(vec![hit]).await;
+        let mut emb = vec![0.0_f32; EMBEDDING_DIM];
+        emb[0] = 1.0;
+        f.adapter.storage.write_memory(&m, &emb).await.unwrap();
+        let before = f
+            .metadata_for_assert
+            .get_memory(&m.id)
+            .await
+            .unwrap()
+            .unwrap();
+
+        let results = f.adapter.search(sample_query("work")).await.unwrap();
+        assert_eq!(results.len(), 1);
+
+        let after = f
+            .metadata_for_assert
+            .get_memory(&m.id)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(after.access_count, before.access_count + 1, "a read counts");
+        assert!(
+            after.last_accessed >= before.last_accessed,
+            "read time stamped"
+        );
+        assert_eq!(
+            after.created_at, before.created_at,
+            "watermark column untouched"
+        );
+    }
+
+    /// A read must still succeed when the returned fact no longer exists
+    /// (deleted between retrieval and stamping): stamping is best effort.
+    #[tokio::test]
+    async fn search_succeeds_when_returned_fact_is_gone() {
+        let m = Memory::try_new(sample_new_memory("Never stored.", "work")).unwrap();
+        let hit = RetrievedMemory {
+            memory: m,
+            score: 0.5,
+            explanation: String::new(),
+        };
+        let f = make_fixture(vec![hit]).await;
+        let results = f.adapter.search(sample_query("work")).await.unwrap();
+        assert_eq!(results.len(), 1, "the read is unaffected");
     }
 
     // ==================================================================

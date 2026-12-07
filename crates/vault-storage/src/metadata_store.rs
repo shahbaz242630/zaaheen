@@ -822,6 +822,28 @@ pub(crate) fn tx_update_memory(tx: &Transaction<'_>, m: &Memory) -> VaultResult<
     .map_err(|e| VaultError::Storage(format!("update memory {}: {e}", m.id)))
 }
 
+/// Stamp a read (ADR-122): `last_accessed = at`, `access_count += 1` for
+/// each id that exists. Touches no other column. Returns rows updated.
+pub(crate) fn tx_record_access(
+    tx: &Transaction<'_>,
+    ids: &[MemoryId],
+    at: DateTime<Utc>,
+) -> VaultResult<usize> {
+    let at = at.to_rfc3339();
+    let mut updated = 0usize;
+    for id in ids {
+        updated += tx
+            .execute(
+                "UPDATE memories
+                 SET last_accessed = ?2, access_count = access_count + 1
+                 WHERE id = ?1",
+                params![id.to_string(), at],
+            )
+            .map_err(|e| VaultError::Storage(format!("record access {id}: {e}")))?;
+    }
+    Ok(updated)
+}
+
 fn tx_list_memories(
     tx: &Transaction<'_>,
     filter: &MemoryFilter,
