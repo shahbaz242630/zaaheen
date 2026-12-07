@@ -14,10 +14,10 @@
     "types:check": "wrangler types --check"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.10.0",
+    "@cloudflare/vitest-plugin": "1.10.3",
     "typescript": "7.0.2",
     "vitest": "5.0.5",
-    "wrangler": "4.169.0"
+    "wrangler": "4.171.0"
   },
   "overrides": {
     "sharp": "0.35.5",
