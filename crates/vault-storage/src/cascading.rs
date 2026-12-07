@@ -71,7 +71,8 @@ use crate::dead_letter::DeadLetter;
 use crate::graph_store::{DuckDbGraphStore, GraphStore};
 use crate::key::SqlCipherKey;
 use crate::metadata_store::{
-    tx_append_audit, tx_get_memory, tx_insert_memory, tx_update_memory, MemoryFilter, MetadataStore,
+    tx_append_audit, tx_get_memory, tx_insert_memory, tx_record_access, tx_update_memory,
+    MemoryFilter, MetadataStore,
 };
 use crate::pending_sync::PendingSync;
 use crate::recently_deleted::{tx_check_app_limit, tx_insert_bin, BinBy, BinKind};
@@ -975,6 +976,38 @@ impl StorageBackend {
             memory_id,
             sqlite_committed_at: committed_at,
         })
+    }
+
+    /// Record that these memories were just returned by a read (ADR-122):
+    /// `last_accessed = at` and `access_count += 1`, in one transaction.
+    ///
+    /// `last_accessed` is retrieval recency (its design meaning); before
+    /// ADR-122 only an edit moved it, so a fact read every day but never
+    /// edited went cold and archived after `archive_after_days`. This is a
+    /// metadata-only write: content, dates, embedding and `created_at` (the
+    /// incremental-consolidation watermark column) are untouched, so a read
+    /// never makes the nightly run re-examine a fact. No audit event: the
+    /// read itself is already audited as a tool invocation, and one event
+    /// per returned fact would bloat the chain.
+    ///
+    /// Unknown ids are skipped (a fact deleted between the read and this
+    /// call). Returns how many rows were updated.
+    ///
+    /// # Errors
+    /// - [`VaultError::Storage`] on a transaction-side failure.
+    #[instrument(skip(self, memory_ids), fields(count = memory_ids.len()))]
+    pub async fn record_access(
+        &self,
+        memory_ids: Vec<MemoryId>,
+        at: DateTime<Utc>,
+    ) -> VaultResult<usize> {
+        if memory_ids.is_empty() {
+            return Ok(0);
+        }
+        let store = self.metadata.clone();
+        store
+            .with_transaction(move |tx| tx_record_access(tx, &memory_ids, at))
+            .await
     }
 
     /// Drain `pending_sync` back into `retry_queue` (the cap-overflow recovery
@@ -2226,6 +2259,85 @@ mod tests {
     // ------------------------------------------------------------------
     // apply_archive — Phase 4 cold archive (ADR-084)
     // ------------------------------------------------------------------
+
+    /// ADR-122: a read stamps last_accessed + access_count and touches
+    /// nothing else (above all not created_at, the watermark column).
+    #[tokio::test]
+    async fn record_access_stamps_read_time_and_count_only() {
+        let (_tmp, backend) = make_backend().await;
+        let read_a = sample_memory("personal", "a fact the agent reads daily");
+        let unread = sample_memory("personal", "a fact nobody reads");
+        backend
+            .write_memory(&read_a, &embedding(0.3))
+            .await
+            .unwrap();
+        backend
+            .write_memory(&unread, &embedding(0.4))
+            .await
+            .unwrap();
+        let before = backend
+            .metadata
+            .get_memory(&read_a.id)
+            .await
+            .unwrap()
+            .unwrap();
+        let unread_before = backend
+            .metadata
+            .get_memory(&unread.id)
+            .await
+            .unwrap()
+            .unwrap();
+
+        let at = before.last_accessed + chrono::Duration::days(400);
+        let gone = MemoryId::new();
+        let n = backend
+            .record_access(vec![read_a.id, gone], at)
+            .await
+            .unwrap();
+        assert_eq!(
+            n, 1,
+            "only the existing id is updated; an unknown id is skipped"
+        );
+
+        let after = backend
+            .metadata
+            .get_memory(&read_a.id)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(after.last_accessed.to_rfc3339(), at.to_rfc3339());
+        assert_eq!(after.access_count, before.access_count + 1);
+        assert_eq!(
+            after.created_at, before.created_at,
+            "watermark column untouched"
+        );
+        assert_eq!(after.valid_from, before.valid_from);
+        assert_eq!(after.content, before.content);
+        assert_eq!(after.confidence, before.confidence);
+        assert_eq!(after.metadata, before.metadata);
+
+        let unread_after = backend
+            .metadata
+            .get_memory(&unread.id)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(unread_after.last_accessed, unread_before.last_accessed);
+        assert_eq!(unread_after.access_count, unread_before.access_count);
+
+        // A second read counts again.
+        backend.record_access(vec![read_a.id], at).await.unwrap();
+        let twice = backend
+            .metadata
+            .get_memory(&read_a.id)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(twice.access_count, before.access_count + 2);
+
+        // Empty input is a no-op.
+        assert_eq!(backend.record_access(Vec::new(), at).await.unwrap(), 0);
+    }
 
     #[tokio::test]
     async fn apply_archive_sets_marker_metadata_only_and_excludes_from_default_list() {
