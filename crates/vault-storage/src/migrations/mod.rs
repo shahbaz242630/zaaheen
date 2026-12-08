@@ -81,6 +81,11 @@ const MIGRATIONS: &[Migration] = &[
         description: "ADR-123 nightly tidy-up in slices: consolidation_state saved cursor",
         up: include_str!("0011_consolidation_cursor.sql"),
     },
+    Migration {
+        version: 12,
+        description: "ADR-125 import step 1: import_batches + import_items fingerprints",
+        up: include_str!("0012_import.sql"),
+    },
 ];
 
 /// Apply any pending migrations to the open connection. Uses the

@@ -24,6 +24,7 @@ pub mod divergence;
 #[cfg(test)]
 pub(crate) mod fault_injection;
 pub mod graph_store;
+pub mod import_store;
 pub mod key;
 pub mod metadata_store;
 pub(crate) mod migrations;
@@ -42,7 +43,7 @@ pub use audit::{
     AUDIT_GENESIS_HASH,
 };
 pub use boundary_store::{BoundaryInfo, MAX_BOUNDARY_DESCRIPTION_LEN};
-pub use cascading::{Ack, DegradedMode, StorageBackend, MAX_RETRY_QUEUE_DEPTH};
+pub use cascading::{Ack, DegradedMode, StorageBackend, MAX_RETRY_QUEUE_DEPTH, RETIRED_BY_KEY};
 pub use checkpoint::{
     ChangeType, CheckpointEntry, CheckpointId, CheckpointStatus, CheckpointSummary, RollbackReport,
     CHECKPOINT_PAYLOAD_FORMAT_VERSION, CHECKPOINT_RETENTION, CHECKPOINT_RETENTION_WINDOW_DAYS,
@@ -54,6 +55,7 @@ pub use divergence::{DivergenceDetector, DivergenceReport, RECENT_WINDOW, SAMPLE
 pub use graph_store::{
     DuckDbGraphStore, GraphStore, TraversalOptions, CROSS_BOUNDARY_RELATION_TYPES,
 };
+pub use import_store::{ImportBatch, MAX_IMPORT_BATCHES_LISTED};
 pub use key::SqlCipherKey;
 pub use metadata_store::{
     rekey_in_place, verify_sqlcipher_passphrase, MemoryFilter, MetadataStore,

@@ -522,7 +522,12 @@ impl Consolidator {
                                     );
                                     match self
                                         .storage
-                                        .invalidate(loser, now, invalidate_reason)
+                                        .invalidate_with_winners(
+                                            loser,
+                                            now,
+                                            invalidate_reason,
+                                            vec![winner_id],
+                                        )
                                         .await
                                     {
                                         Ok(_) => invalidated += 1,
@@ -741,7 +746,16 @@ impl Consolidator {
                     "auto-invalidated by consolidator (boundary '{boundary}'): {}",
                     verdict.reasoning
                 );
-                match self.storage.invalidate(stale_id, now, reason).await {
+                let winners = verdict
+                    .retired_by
+                    .get(&stale_id)
+                    .cloned()
+                    .unwrap_or_default();
+                match self
+                    .storage
+                    .invalidate_with_winners(stale_id, now, reason, winners)
+                    .await
+                {
                     Ok(_) => invalidated += 1,
                     Err(e) => tracing::warn!(
                         target: "vault_consolidator::contradiction",

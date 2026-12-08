@@ -386,6 +386,7 @@ impl StorageBackend {
                     .map_err(|e| VaultError::Storage(format!("erase recently_deleted: {e}")))?;
                 if n > 0 {
                     tx_erased_audit(tx, "user", n)?;
+                    crate::import_store::tx_sweep_orphan_import_items(tx)?;
                 }
                 Ok(n > 0)
             })
@@ -402,6 +403,7 @@ impl StorageBackend {
                     .map_err(|e| VaultError::Storage(format!("empty recently_deleted: {e}")))?;
                 if n > 0 {
                     tx_erased_audit(tx, "user", n)?;
+                    crate::import_store::tx_sweep_orphan_import_items(tx)?;
                 }
                 Ok(n)
             })
@@ -431,6 +433,7 @@ pub async fn purge_expired(metadata: &MetadataStore, now: DateTime<Utc>) -> Vaul
                 .map_err(|e| VaultError::Storage(format!("purge recently_deleted: {e}")))?;
             if n > 0 {
                 tx_erased_audit(tx, "expired", n)?;
+                crate::import_store::tx_sweep_orphan_import_items(tx)?;
             }
             Ok(n)
         })

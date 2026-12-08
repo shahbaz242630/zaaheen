@@ -262,6 +262,12 @@ async fn nearest_neighbor_contradiction_retires_stale_employment_fact() {
         atlas_row.valid_until.is_none(),
         "A5: the current Atlas fact MUST stay valid (valid_until None) — only the loser is retired"
     );
+    // ADR-125 D-12: the retired fact records what retired it, for undo.
+    assert_eq!(
+        vega_row.metadata[vault_storage::RETIRED_BY_KEY],
+        serde_json::json!([atlas_id.to_string()]),
+        "the stale fact must name the fact that retired it"
+    );
 }
 
 /// R2 (ADR-082) — incremental cross-corpus contradiction. The NEW fact (Atlas,
