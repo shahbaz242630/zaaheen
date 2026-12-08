@@ -56,6 +56,8 @@ use vault_core::{Boundary, Memory, MemoryId, VaultError, VaultResult};
 use vault_embedding::EmbeddingProvider;
 use vault_storage::{MemoryFilter, StorageBackend};
 
+use crate::seed_scope::{seed_facts, SeedScope};
+
 /// Number of top vector neighbours queried per memory.
 ///
 /// BRD §5.6 line 936 locks "top-5 vector neighbors above `merge_similarity_threshold`".
@@ -160,7 +162,6 @@ impl Cluster {
 /// - `VaultError::Storage` — propagated from memory enumeration or NN search.
 /// - `VaultError::Embedding` — propagated from re-embedding any memory's
 ///   content.
-#[instrument(skip(storage, embeddings), fields(boundary = %boundary.as_str(), threshold, since = ?since))]
 pub async fn find_candidate_clusters(
     storage: &StorageBackend,
     embeddings: &dyn EmbeddingProvider,
@@ -168,33 +169,38 @@ pub async fn find_candidate_clusters(
     threshold: f32,
     since: Option<DateTime<Utc>>,
 ) -> VaultResult<Vec<Cluster>> {
+    find_candidate_clusters_scoped(
+        storage,
+        embeddings,
+        boundary,
+        threshold,
+        &SeedScope::from(since),
+    )
+    .await
+}
+
+/// [`find_candidate_clusters`] with an explicit [`SeedScope`] (ADR-123): the
+/// nightly backlog passes [`SeedScope::Only`] with one slice's facts. Same
+/// algorithm, errors and cross-corpus guarantee; only the seed set differs.
+#[instrument(skip(storage, embeddings, scope), fields(boundary = %boundary.as_str(), threshold, incremental = scope.is_incremental()))]
+pub async fn find_candidate_clusters_scoped(
+    storage: &StorageBackend,
+    embeddings: &dyn EmbeddingProvider,
+    boundary: &Boundary,
+    threshold: f32,
+    scope: &SeedScope,
+) -> VaultResult<Vec<Cluster>> {
     if !(0.0..=1.0).contains(&threshold) {
         return Err(VaultError::InvalidInput(format!(
             "merge_similarity_threshold must be in [0.0, 1.0], got {threshold}"
         )));
     }
 
-    // Step 1a: enumerate the SEEDS — the facts to re-examine this run. With
-    // `since = Some(watermark)` (ADR-082 incremental nightly / catch-up) this is
-    // only facts created at/after the last successful run; with `since = None`
-    // (full sweep / cold start) it is every active fact in the boundary.
-    // `list_memories` with the default filter drops superseded rows but KEEPS
-    // `valid_until`-invalidated (retired) rows; a retired fact must never be
-    // re-seeded for clustering (it has been removed from the current truth).
-    // Mirror the Phase 2b / enrich active-set definition (Finding C).
-    let seeds: Vec<Memory> = storage
-        .list_memories(
-            MemoryFilter {
-                boundary: Some(boundary.clone()),
-                since,
-                ..Default::default()
-            },
-            None,
-        )
-        .await?
-        .into_iter()
-        .filter(|m| m.valid_until.is_none())
-        .collect();
+    // Step 1a: enumerate the SEEDS — the facts to re-examine this run, per
+    // the scope (full sweep, since the watermark, or one backlog slice). A
+    // retired (`valid_until`) fact never seeds (Finding C); `seed_facts`
+    // applies the Phase 2b / enrich active-set definition.
+    let seeds: Vec<Memory> = seed_facts(storage, boundary, scope).await?;
 
     if seeds.is_empty() {
         // Nothing new to examine this run (steady state of an idle vault).
@@ -206,9 +212,9 @@ pub async fn find_candidate_clusters(
     // watermark; that new-vs-old pair MUST still cluster + merge (the cross-corpus
     // invariant, ADR-082 §D4 — incremental scopes WHICH facts seed comparisons,
     // not WHICH facts are eligible to be compared against). So edges are validated
-    // against the whole active set, not the seed set. When `since` is None the
+    // against the whole active set, not the seed set. In a full sweep the
     // seeds already ARE the active set, so we reuse them rather than re-scan.
-    let active_ids: HashSet<MemoryId> = if since.is_some() {
+    let active_ids: HashSet<MemoryId> = if scope.is_incremental() {
         storage
             .list_memories(
                 MemoryFilter {
@@ -226,7 +232,7 @@ pub async fn find_candidate_clusters(
             .map(|m| m.id)
             .collect()
     } else {
-        // `since = None`: seeds already ARE the (now valid_until-filtered)
+        // Full sweep: seeds already ARE the (now valid_until-filtered)
         // active set, so reuse them.
         seeds.iter().map(|m| m.id).collect()
     };
@@ -234,7 +240,7 @@ pub async fn find_candidate_clusters(
     info!(
         seed_count = seeds.len(),
         active_count = active_ids.len(),
-        incremental = since.is_some(),
+        incremental = scope.is_incremental(),
         "starting Phase 1 clustering"
     );
 
