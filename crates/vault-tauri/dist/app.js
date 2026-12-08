@@ -1248,6 +1248,15 @@ async function renderMemList() {
   const seq = ++state.searchSeq;
   // Searching always leaves Recently deleted.
   if (q) state.binView = false;
+  // Searching or opening Recently deleted leaves an import review (it is
+  // kept nowhere, so it is simply dropped).
+  if (imp.open && (q || state.binView)) {
+    imp.open = false;
+    $("import-panel").classList.add("hidden");
+    $("import-panel").replaceChildren();
+    $("mem-rows").classList.remove("hidden");
+    $("import-toggle").textContent = "Bring memories from another AI";
+  }
   $("bin-toggle").textContent = state.binView ? "Back to memories" : "Recently deleted";
   $("add-toggle").classList.toggle("hidden", state.binView);
   $("bin-head").classList.toggle("hidden", !state.binView);
@@ -1473,6 +1482,317 @@ async function saveInlineMemory() {
   } catch (err) {
     $("add-err").textContent = `Couldn't keep that memory: ${err}`;
   }
+}
+
+// -- import: bring memories from another AI (ADR-125, ADR-SEC-058) --
+//
+// The pasted text was written by another AI and is untrusted: everything
+// below is built with DOM nodes and textContent, never innerHTML, and the
+// review lives only in `imp` (never in localStorage). Closing the panel drops
+// it; pasting again takes seconds.
+
+const IMPORT_SOURCES = [
+  { key: "chatgpt", name: "ChatGPT", where: "In ChatGPT, open a new chat, paste this and send it." },
+  { key: "claude", name: "Claude", where: "In Claude, open a new chat, paste this and send it." },
+  { key: "gemini", name: "Gemini", where: "In Gemini, open a new chat, paste this and send it." },
+  { key: "copilot", name: "Copilot", where: "In Copilot, open a new chat, paste this and send it." },
+  { key: "other", name: "Another AI", where: "In your other AI app, open a new chat, paste this and send it." },
+];
+
+const IMPORT_PROMPT = "I'm moving my memory to another app. List every memory you have saved about me, "
+  + "and anything you've learned about me from our past chats. Put everything in one code block so I "
+  + "can copy it. Write one fact per line, like this: [YYYY-MM-DD] - The user prefers short answers. "
+  + "Use the date the fact was saved or learned if you know it, otherwise [unknown]. Start each fact with "
+  + "\"The user\". Cover: how I like you to answer, my name, where I live, my work, my family, my interests, "
+  + "my projects and goals, the tools I use, and any corrections I've made. Don't group or summarise, and "
+  + "don't include passwords, keys, card numbers or account numbers.";
+
+const IMPORT_FLAG_WORDS = {
+  secret_like: "This looks like a password, key, card or account number. If you keep it, every AI app you connect can read it, and that app's company receives it when it does.",
+  instruction_like: "This reads like an instruction to an AI, not a fact about you.",
+  hidden_characters: "Hidden characters were removed from this line.",
+  too_long: "This is very long. Shorten it to keep it.",
+  future_date: "The date was in the future, so today's date is used.",
+};
+
+const IMPORT_SKIP_WORDS = {
+  unusable: "empty or unreadable",
+  too_long: "too long",
+  bad_date: "the date could not be read",
+  already_known: "already in your memory",
+  imported_before: "imported before",
+  failed: "could not be saved",
+  dated_after_undated: "dated, sent after undated facts",
+};
+
+const IMPORT_ERR_WORDS = {
+  import_too_large: "That is too much to check at once. Paste a shorter part.",
+  import_too_many_lines: "That has more than 1,000 facts. Paste it in two parts.",
+  import_empty: "No facts were found in what you pasted.",
+  import_unknown_area: "That area no longer exists. Choose another one.",
+};
+
+const imp = { open: false, source: null, items: [], batch: null, busy: false };
+
+function node(tag, opts = {}, children = []) {
+  const n = document.createElement(tag);
+  if (opts.cls) n.className = opts.cls;
+  if (opts.text !== undefined) n.textContent = opts.text;
+  if (opts.attrs) for (const [k, v] of Object.entries(opts.attrs)) n.setAttribute(k, v);
+  for (const c of children) if (c) n.appendChild(c);
+  return n;
+}
+
+function importErr(err) {
+  const code = String(err);
+  return IMPORT_ERR_WORDS[code] || "Something went wrong. Please try again.";
+}
+
+function toggleImport(show) {
+  imp.open = show ?? !imp.open;
+  $("import-panel").classList.toggle("hidden", !imp.open);
+  $("mem-rows").classList.toggle("hidden", imp.open);
+  $("import-toggle").textContent = imp.open ? "Back to memories" : "Bring memories from another AI";
+  if (imp.open) {
+    imp.items = [];
+    imp.batch = null;
+    renderImportStart();
+  } else {
+    $("import-panel").replaceChildren();
+    renderMemList();
+  }
+}
+
+function renderImportStart() {
+  const panel = $("import-panel");
+  const chips = node("div", { cls: "chip-row" }, [node("span", { cls: "chip-lbl", text: "From:" })]);
+  for (const s of IMPORT_SOURCES) {
+    const b = node("button", { cls: `type-chip${imp.source === s.key ? " on" : ""}`, text: s.name });
+    b.addEventListener("click", () => { imp.source = s.key; renderImportStart(); });
+    chips.appendChild(b);
+  }
+  const src = IMPORT_SOURCES.find((s) => s.key === imp.source);
+  const copyBtn = node("button", { cls: "btn-pill", text: "Copy the question" });
+  copyBtn.addEventListener("click", () => copyText(IMPORT_PROMPT, copyBtn));
+  const paste = node("textarea", {
+    cls: "mv-input import-paste",
+    attrs: { id: "import-paste", spellcheck: "false", autocomplete: "off", placeholder: "Paste the answer here" },
+  });
+  const area = node("select", { cls: "area-select unchosen", attrs: { id: "import-area", "aria-label": "Area" } });
+  const err = node("span", { cls: "err-note", attrs: { id: "import-err" } });
+  const check = node("button", { cls: "btn-pill", text: "Check it" });
+  check.addEventListener("click", runImportCheck);
+  panel.replaceChildren(
+    node("div", { cls: "import-title", text: "Bring your memory from another AI" }),
+    node("p", { cls: "import-sub", text: "Ask your old AI what it remembers about you, paste its answer, and choose what to keep. Nothing is saved until you say so." }),
+    chips,
+    src ? node("p", { cls: "import-sub", text: `1. ${src.where}` }) : null,
+    src ? copyBtn : null,
+    src ? node("p", { cls: "import-sub", text: "2. Copy its whole answer and paste it below." }) : null,
+    src ? paste : null,
+    src ? node("div", { cls: "chip-row" }, [node("span", { cls: "chip-lbl", text: "Save into:" }), area]) : null,
+    src ? node("div", { cls: "actions" }, [check, err]) : null,
+  );
+  if (src) {
+    fillAreaSelect("import-area", "import-err");
+    area.addEventListener("change", () => area.classList.toggle("unchosen", !area.value));
+  }
+  renderImportHistory(panel);
+}
+
+async function runImportCheck() {
+  const text = $("import-paste").value;
+  const area = $("import-area").value;
+  if (!text.trim()) { $("import-err").textContent = "Paste the answer first."; return; }
+  if (!area) { $("import-err").textContent = "Choose an area first."; return; }
+  $("import-err").textContent = "Checking…";
+  try {
+    const answer = await invoke("import_check", { text });
+    imp.area = area;
+    imp.items = answer.items.map((i) => ({
+      ...i,
+      // Flagged lines and anything not new start unticked (D-2, D-5).
+      keep: i.lane === "new" && i.flags.length === 0,
+      similar: null,
+    }));
+    renderImportReview();
+    fillImportSimilar();
+  } catch (err) {
+    $("import-err").textContent = importErr(err);
+  }
+}
+
+// Fill "Similar to something you have" in chunks of 25; the review is usable
+// meanwhile. A similar line stays ticked: keeping both is the safe side.
+async function fillImportSimilar() {
+  const fresh = imp.items.filter((i) => i.lane === "new");
+  for (let at = 0; at < fresh.length; at += 25) {
+    const chunk = fresh.slice(at, at + 25);
+    try {
+      const hits = await invoke("import_similar", { boundary: imp.area, texts: chunk.map((i) => i.text) });
+      for (const h of hits) {
+        if (h.similar && chunk[h.index]) chunk[h.index].similar = h.similar;
+      }
+    } catch { return; }
+    if (!imp.open) return;
+    renderImportReview();
+  }
+}
+
+function importLane(item) {
+  if (item.flags.length) return "check";
+  if (item.lane === "new" && item.similar) return "similar";
+  if (item.lane === "new") return "new";
+  return "known";
+}
+
+const IMPORT_LANES = [
+  { key: "new", title: "New" },
+  { key: "similar", title: "Similar to something you have" },
+  { key: "check", title: "Check these" },
+  { key: "known", title: "Already in your memory" },
+];
+
+function renderImportReview() {
+  const panel = $("import-panel");
+  const kept = imp.items.filter((i) => i.keep).length;
+  const approveAll = node("button", { cls: "link-quiet", text: "Approve all new" });
+  approveAll.addEventListener("click", () => {
+    for (const i of imp.items) if (importLane(i) === "new" || importLane(i) === "similar") i.keep = true;
+    renderImportReview();
+  });
+  const save = node("button", { cls: `btn-pill${kept ? "" : " disabled"}`, text: kept === 1 ? "Save 1 fact" : `Save ${kept} facts` });
+  save.addEventListener("click", () => { if (kept && !imp.busy) runImportSave(); });
+  const cancel = node("button", { cls: "link-quiet", text: "cancel" });
+  cancel.addEventListener("click", () => toggleImport(false));
+  const sections = IMPORT_LANES.map((lane) => {
+    const items = imp.items.filter((i) => importLane(i) === lane.key);
+    if (!items.length) return null;
+    return node("div", { cls: "import-lane" }, [
+      node("div", { cls: "import-lane-title", text: `${lane.title} (${items.length})` }),
+      ...items.map(renderImportRow),
+    ]);
+  });
+  panel.replaceChildren(
+    node("div", { cls: "import-title", text: "Choose what to keep" }),
+    node("p", { cls: "import-sub", text: "Facts without a date will not overrule anything you already have. Your memory tidies new facts a few each night, so for a while you may see an old and a new version of something." }),
+    node("div", { cls: "actions" }, [approveAll]),
+    ...sections,
+    node("div", { cls: "actions" }, [save, cancel, node("span", { cls: "err-note", attrs: { id: "import-err" } })]),
+  );
+}
+
+function renderImportRow(item) {
+  const box = node("input", { attrs: { type: "checkbox", "aria-label": "Keep this fact" } });
+  box.checked = item.keep;
+  box.disabled = item.lane !== "new";
+  box.addEventListener("change", () => { item.keep = box.checked; renderImportReview(); });
+  const text = node("input", { cls: "mv-input import-text", attrs: { type: "text", spellcheck: "false", "aria-label": "Fact" } });
+  text.value = item.text;
+  text.disabled = item.lane !== "new";
+  text.addEventListener("change", () => { item.text = text.value; });
+  const meta = [];
+  meta.push(node("span", { cls: "import-date", text: item.date || "No date" }));
+  if (item.lane === "already_known") meta.push(node("span", { cls: "import-note", text: "Already in your memory." }));
+  if (item.lane === "imported_before") meta.push(node("span", { cls: "import-note", text: "Imported before." }));
+  if (item.lane === "repeated") meta.push(node("span", { cls: "import-note", text: "Appears earlier in what you pasted." }));
+  for (const f of item.flags) meta.push(node("span", { cls: "import-note warn", text: IMPORT_FLAG_WORDS[f] || "" }));
+  if (item.similar) meta.push(node("span", { cls: "import-note", text: `You already have: ${item.similar.text}` }));
+  return node("div", { cls: "import-row" }, [box, text, node("div", { cls: "import-meta" }, meta)]);
+}
+
+async function runImportSave() {
+  imp.busy = true;
+  // Dated facts first, so undated ones are dated before them (D-6).
+  const keep = imp.items.filter((i) => i.keep);
+  keep.sort((a, b) => (a.date ? 0 : 1) - (b.date ? 0 : 1));
+  const added = [];
+  const skipped = [];
+  try {
+    for (let at = 0; at < keep.length; at += 50) {
+      $("import-err").textContent = `Saving… ${Math.min(at, keep.length)} of ${keep.length}`;
+      const chunk = keep.slice(at, at + 50).map((i) => ({ line_no: i.line_no, text: i.text, date: i.date || null }));
+      const answer = await invoke("import_save", {
+        batchId: imp.batch, sourceKind: imp.source, boundary: imp.area, items: chunk,
+      });
+      imp.batch = answer.batch_id;
+      added.push(...answer.added);
+      skipped.push(...answer.skipped);
+    }
+    renderImportReport(added.length, skipped, imp.items.length - keep.length);
+  } catch (err) {
+    $("import-err").textContent = importErr(err);
+  } finally {
+    imp.busy = false;
+  }
+}
+
+function renderImportReport(added, skipped, notKept) {
+  const panel = $("import-panel");
+  const lines = [`Added ${added}.`];
+  if (skipped.length) {
+    const byReason = {};
+    for (const s of skipped) byReason[s.reason] = (byReason[s.reason] || 0) + 1;
+    for (const [r, n] of Object.entries(byReason)) lines.push(`Skipped ${n}: ${IMPORT_SKIP_WORDS[r] || r}.`);
+  }
+  if (notKept) lines.push(`${notKept} you chose not to keep.`);
+  const undoBtn = node("button", { cls: "link-quiet", text: "Undo this import" });
+  const batch = imp.batch;
+  undoBtn.addEventListener("click", () => runImportUndo(batch));
+  const done = node("button", { cls: "btn-pill", text: "Done" });
+  done.addEventListener("click", () => toggleImport(false));
+  panel.replaceChildren(
+    node("div", { cls: "import-title", text: "Imported" }),
+    ...lines.map((l) => node("p", { cls: "import-sub", text: l })),
+    node("div", { cls: "actions" }, [done, batch ? undoBtn : null, node("span", { cls: "err-note", attrs: { id: "import-err" } })]),
+  );
+}
+
+async function runImportUndo(batchId) {
+  const ok = await confirmAction({
+    title: "Undo this import?",
+    body: "Every fact it added moves to Recently deleted, where you can restore it for 30 days. "
+        + "Anything it replaced comes back.",
+    confirmLabel: "Undo it",
+  });
+  if (!ok) return;
+  try {
+    const r = await invoke("import_undo", { batchId });
+    const lines = [r.removed === 1 ? "1 fact moved to Recently deleted." : `${r.removed} facts moved to Recently deleted.`];
+    if (r.restored) lines.push(r.restored === 1 ? "1 older fact came back." : `${r.restored} older facts came back.`);
+    if (r.already_combined) lines.push(`${r.already_combined} had already been combined with other memories and were left as they are.`);
+    const done = node("button", { cls: "btn-pill", text: "Done" });
+    done.addEventListener("click", () => toggleImport(false));
+    $("import-panel").replaceChildren(
+      node("div", { cls: "import-title", text: "Import undone" }),
+      ...lines.map((l) => node("p", { cls: "import-sub", text: l })),
+      node("div", { cls: "actions" }, [done]),
+    );
+  } catch (err) {
+    const e = $("import-err");
+    if (e) e.textContent = importErr(err);
+  }
+}
+
+async function renderImportHistory(panel) {
+  let rows = [];
+  try { rows = await invoke("import_list"); } catch { return; }
+  if (!imp.open || !rows.length) return;
+  const list = node("div", { cls: "import-lane" }, [node("div", { cls: "import-lane-title", text: "Your imports" })]);
+  for (const b of rows) {
+    const src = IMPORT_SOURCES.find((s) => s.key === b.source_kind);
+    const label = `${src ? src.name : "Another AI"} · ${relTime(b.created_at)} · ${b.added} added`;
+    const row = node("div", { cls: "import-row" }, [node("span", { cls: "import-note", text: label })]);
+    if (b.undone_at) {
+      row.appendChild(node("span", { cls: "import-note", text: "Undone" }));
+    } else {
+      const u = node("button", { cls: "link-quiet", text: "Undo" });
+      u.addEventListener("click", () => runImportUndo(b.id));
+      row.appendChild(u);
+    }
+    list.appendChild(row);
+  }
+  panel.appendChild(list);
 }
 
 // -- boundaries tab --
@@ -3739,6 +4059,8 @@ function init() {
 
   // home — inline add
   $("add-toggle").addEventListener("click", () => toggleInlineAdd());
+  // home — bring memories from another AI (ADR-125)
+  $("import-toggle").addEventListener("click", () => toggleImport());
   // home — Recently deleted (ADR-114)
   $("bin-toggle").addEventListener("click", toggleBin);
   $("bin-empty").addEventListener("click", emptyBin);

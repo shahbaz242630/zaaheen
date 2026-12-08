@@ -557,6 +557,47 @@ textarea.mv-input { resize: none; }
 .inline-add .btn-pill { padding: 9px 24px; font-size: 13px; }
 .inline-add .err-note { text-align: left; min-height: 0; }
 
+/* import: bring memories from another AI (ADR-125) */
+.import-panel {
+  margin: 14px 0 6px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-y: auto;
+  max-height: calc(100vh - 260px);
+  animation: mvFade .3s ease both;
+}
+.import-title { font: 500 15px var(--sans); color: var(--ink); margin-bottom: 6px; }
+.import-sub { font: 400 13px var(--sans); color: var(--muted); margin: 6px 0; }
+.import-panel .chip-row { margin-top: 12px; }
+.import-panel .actions { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
+.import-panel .btn-pill { padding: 9px 24px; font-size: 13px; }
+.import-panel .err-note { text-align: left; min-height: 0; }
+.import-paste {
+  width: 100%; height: 140px;
+  border-radius: 8px;
+  padding: 12px 14px;
+  box-shadow: none;
+  font: 400 12px var(--sans);
+}
+.import-lane { margin-top: 16px; }
+.import-lane-title { font: 500 12px var(--sans); color: var(--faint-2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.import-row {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.import-row .import-meta { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.import-text { width: 100%; padding: 6px 10px; border-radius: 6px; box-shadow: none; font: 400 13px var(--sans); }
+.import-text:disabled { color: var(--muted); background: transparent; border-color: transparent; }
+.import-date { font: 400 11px var(--sans); color: var(--faint); }
+.import-note { font: 400 12px var(--sans); color: var(--muted); }
+.import-note.warn { color: var(--red); }
+
 /* boundaries / agents shared */
 .tab-body {
   padding: 44px 90px 0;
