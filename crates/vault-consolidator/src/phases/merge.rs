@@ -426,22 +426,26 @@ pub(crate) const MERGED_FROM_METADATA_KEY: &str = "merged_from";
 /// fingerprint, decay marker), and carrying them would make the merged fact
 /// look already enriched or already decayed.
 fn merged_metadata(members: &[vault_core::Memory]) -> serde_json::Value {
-    let entries: Vec<serde_json::Value> = members
-        .iter()
-        .map(|m| {
-            let mut own = m.metadata.as_object().cloned().unwrap_or_default();
-            own.remove(crate::phases::enrich::ENRICHMENT_METADATA_KEY);
-            own.remove(crate::phases::decay::DECAY_METADATA_KEY);
-            let mut entry = serde_json::json!({
-                "id": m.id.to_string(),
-                "valid_from": m.valid_from.to_rfc3339(),
-            });
-            if !own.is_empty() {
-                entry["metadata"] = serde_json::Value::Object(own);
-            }
-            entry
-        })
-        .collect();
+    let mut entries: Vec<serde_json::Value> = Vec::new();
+    for m in members {
+        let mut own = m.metadata.as_object().cloned().unwrap_or_default();
+        own.remove(crate::phases::enrich::ENRICHMENT_METADATA_KEY);
+        own.remove(crate::phases::decay::DECAY_METADATA_KEY);
+        // A member that is itself a merge result: splice its history in
+        // flat rather than nesting it, so repeated merges grow the list by
+        // the facts actually merged, never by copying whole trees.
+        if let Some(serde_json::Value::Array(earlier)) = own.remove(MERGED_FROM_METADATA_KEY) {
+            entries.extend(earlier);
+        }
+        let mut entry = serde_json::json!({
+            "id": m.id.to_string(),
+            "valid_from": m.valid_from.to_rfc3339(),
+        });
+        if !own.is_empty() {
+            entry["metadata"] = serde_json::Value::Object(own);
+        }
+        entries.push(entry);
+    }
     serde_json::json!({ MERGED_FROM_METADATA_KEY: entries })
 }
 
@@ -919,6 +923,47 @@ mod tests {
         }
         assert!(merged.metadata.get("enrichment").is_none());
         assert!(merged.metadata.get("decay").is_none());
+    }
+
+    /// ADR-124: merging a merge result keeps one flat history list (no
+    /// nesting), so repeated merges cannot balloon the metadata.
+    #[test]
+    fn merged_metadata_flattens_an_earlier_merge() {
+        let boundary = Boundary::new("test").unwrap();
+        let fact = |content: &str, metadata: serde_json::Value| {
+            Memory::try_new(NewMemory {
+                content: content.into(),
+                memory_type: MemoryType::Semantic,
+                boundary: boundary.clone(),
+                source_agent: None,
+                confidence: 0.8,
+                valid_from: None,
+                valid_until: None,
+                metadata,
+            })
+            .expect("valid memory")
+        };
+        let a = fact("a", serde_json::json!({ "source": "a" }));
+        let b = fact("b", serde_json::json!({ "source": "b" }));
+        let m1 = fact("m1", merged_metadata(&[a, b]));
+        let c = fact("c", serde_json::json!({ "source": "c" }));
+        let m2 = merged_metadata(&[m1.clone(), c]);
+
+        let entries = m2[MERGED_FROM_METADATA_KEY].as_array().unwrap();
+        assert_eq!(entries.len(), 4, "a, b, m1 and c, flat: {m2}");
+        for e in entries {
+            assert!(
+                e.get("metadata")
+                    .and_then(|md| md.get(MERGED_FROM_METADATA_KEY))
+                    .is_none(),
+                "no nested history: {e}"
+            );
+        }
+        let m1_entry = entries
+            .iter()
+            .find(|e| e["id"] == m1.id.to_string())
+            .expect("m1 listed");
+        assert!(m1_entry.get("metadata").is_none());
     }
 
     // ─── floor 2: sums_access_count_across_members ────────────────────
