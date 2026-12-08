@@ -1505,11 +1505,12 @@ const IMPORT_PROMPT = "I'm moving my memory to another app. List every memory yo
   + "Use the date the fact was saved or learned if you know it, otherwise [unknown]. Start each fact with "
   + "\"The user\". Cover: how I like you to answer, my name, where I live, my work, my family, my interests, "
   + "my projects and goals, the tools I use, and any corrections I've made. Don't group or summarise, and "
-  + "don't include passwords, keys, card numbers or account numbers.";
+  + "don't include passwords, keys, card numbers or account numbers, or this request itself.";
 
 const IMPORT_FLAG_WORDS = {
   secret_like: "This looks like a password, key, card or account number. If you keep it, every AI app you connect can read it, and that app's company receives it when it does.",
   instruction_like: "This reads like an instruction to an AI, not a fact about you.",
+  health_like: "This looks like health information. If you keep it, every AI app you connect can read it, and that app's company receives it when it does.",
   hidden_characters: "Hidden characters were removed from this line.",
   too_long: "This is very long. Shorten it to keep it.",
   future_date: "The date was in the future, so today's date is used.",

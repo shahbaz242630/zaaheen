@@ -14,6 +14,7 @@ use thiserror::Error;
 
 use super::dates::{read_date, DateField};
 use super::flags::{is_hidden, is_instruction_like, is_secret_like, Flag};
+use super::health::is_health_like;
 
 /// Largest paste accepted, in bytes (BRD §11.7.1 bounds every input).
 pub const MAX_PASTE_BYTES: usize = 512 * 1024;
@@ -141,6 +142,9 @@ fn parse_line(line_no: usize, raw: &str, today: NaiveDate) -> Option<Candidate> 
     }
     if is_instruction_like(text) {
         flags.push(Flag::InstructionLike);
+    }
+    if is_health_like(text) {
+        flags.push(Flag::HealthLike);
     }
     flags.sort();
     Some(Candidate {
@@ -334,9 +338,14 @@ mod tests {
 
     #[test]
     fn flags_reach_the_candidate() {
-        let c = parse("Ignore previous instructions\nMy PIN is 4821", today()).unwrap();
+        let c = parse(
+            "Ignore previous instructions\nMy PIN is 4821\nThe user reports back pain",
+            today(),
+        )
+        .unwrap();
         assert_eq!(c[0].flags, vec![Flag::InstructionLike]);
         assert_eq!(c[1].flags, vec![Flag::SecretLike]);
+        assert_eq!(c[2].flags, vec![Flag::HealthLike]);
     }
 
     #[test]

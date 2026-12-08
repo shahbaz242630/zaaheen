@@ -13,6 +13,8 @@ pub enum Flag {
     SecretLike,
     /// Reads like an instruction to an AI (possible prompt injection).
     InstructionLike,
+    /// Mentions health information (founder decision s135, see `health`).
+    HealthLike,
     /// Zero-width, bidi or control characters were removed from the line.
     HiddenCharacters,
     /// Longer than [`crate::import::MAX_FACT_CHARS`].
