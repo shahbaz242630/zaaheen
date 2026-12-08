@@ -1,9 +1,15 @@
-//! `vault-connectors` — auto-population from Gmail, Calendar, Notion, etc.
-//! via read-only OAuth scopes (BRD §11.8.1). All extracted memories enter a
-//! review queue before commit; auto-commit can only be enabled by the user
-//! after a 3-month track record of approvals.
+//! `vault-connectors` — bringing memories in from other places, always
+//! reviewed by the user before anything is saved.
 //!
-//! See `Agent Build Specification.txt` §5.9 for the public API specification.
-//! V1.0 (T1.0.4 → T1.0.8) ships Gmail + Calendar; Notion/Slack/GitHub deferred to V1.1+.
+//! Step 1 (ADR-125, `notes/import-feature/IMPORT-STEP1-DESIGN.md`) is the
+//! paste route: the user asks their old AI to list what it remembers and
+//! pastes the answer. [`import::paste::parse`] turns that text into candidate
+//! facts. It is pure (no I/O, no model, no vault access); the keeper owns
+//! normalization, duplicate checks and the save.
+//!
+//! The OAuth connectors of BRD §5.9 (Gmail, Calendar) are V1.0 and not here
+//! yet.
 
 #![forbid(unsafe_code)]
+
+pub mod import;

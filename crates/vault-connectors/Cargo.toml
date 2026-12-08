@@ -1,6 +1,6 @@
 [package]
 name = "vault-connectors"
-description = "Importing memories from other services, reviewed by the user first (not yet in use)."
+description = "Importing memories from other services, reviewed by the user first."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,3 +10,9 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+chrono = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
