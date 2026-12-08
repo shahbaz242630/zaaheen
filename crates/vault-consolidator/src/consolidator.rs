@@ -46,7 +46,7 @@ use crate::phases::archive::plan_archive;
 use crate::phases::candidates::{
     contradiction_candidate_neighbours, nearest_neighbor_candidate_pairs,
 };
-use crate::phases::cluster::{find_candidate_clusters, Cluster};
+use crate::phases::cluster::{find_candidate_clusters_scoped, Cluster};
 use crate::phases::contradiction::judge_candidate_pairs;
 use crate::phases::decay::{self, plan_decay};
 use crate::phases::dedup;
@@ -54,6 +54,7 @@ use crate::phases::enrich::{enrich_one, EnrichedFact};
 use crate::phases::extract;
 use crate::phases::merge::{apply_merge, decide_merge, AppliedMerge, MergeOutcome};
 use crate::report::{generate_report, Report};
+use crate::seed_scope::{seed_facts, SeedScope};
 use crate::summary::generate_summary_markdown;
 use crate::topics::discover_topics;
 
@@ -109,10 +110,10 @@ fn resolve_stale_ids(verdict_ids: &[MemoryId], group_ids: &HashSet<MemoryId>) ->
 /// at application startup; reuse across nightly runs.
 #[derive(Clone)]
 pub struct Consolidator {
-    storage: Arc<StorageBackend>,
-    llm: Arc<dyn LlmProvider>,
-    embeddings: Arc<dyn EmbeddingProvider>,
-    config: ConsolidatorConfig,
+    pub(crate) storage: Arc<StorageBackend>,
+    pub(crate) llm: Arc<dyn LlmProvider>,
+    pub(crate) embeddings: Arc<dyn EmbeddingProvider>,
+    pub(crate) config: ConsolidatorConfig,
 }
 
 /// Consolidator configuration knobs per BRD §5.6 lines 902-908 verbatim.
@@ -298,10 +299,21 @@ impl Consolidator {
     /// still compared against the whole active corpus (cross-corpus invariant).
     /// The caller (app safety-wrapper / headless `schedule`) owns reading the
     /// watermark and advancing it on full success.
-    #[instrument(skip(self), fields(incremental = since.is_some()))]
     pub async fn run_consolidation(
         &self,
         since: Option<DateTime<Utc>>,
+    ) -> VaultResult<ConsolidationReport> {
+        self.run_consolidation_scoped(SeedScope::from(since)).await
+    }
+
+    /// [`Self::run_consolidation`] with an explicit [`SeedScope`] (ADR-123).
+    /// The nightly backlog ([`Self::run_backlog`]) calls this once per slice
+    /// with [`SeedScope::Only`]; Phase 4 and the checkpoint run every time and
+    /// are idempotent, so several slices in one night change nothing for them.
+    #[instrument(skip(self, scope), fields(incremental = scope.is_incremental()))]
+    pub async fn run_consolidation_scoped(
+        &self,
+        scope: SeedScope,
     ) -> VaultResult<ConsolidationReport> {
         let started_at = Utc::now();
 
@@ -360,12 +372,12 @@ impl Consolidator {
         for (boundary, memories) in by_boundary {
             run_state.memories_processed += memories.len();
 
-            let clusters = find_candidate_clusters(
+            let clusters = find_candidate_clusters_scoped(
                 self.storage.as_ref(),
                 self.embeddings.as_ref(),
                 &boundary,
                 self.config.merge_similarity_threshold,
-                since, // ADR-082: None = full sweep; Some = incremental seeds.
+                &scope, // ADR-082 / ADR-123: full sweep, since, or one slice.
             )
             .await?;
 
@@ -612,26 +624,14 @@ impl Consolidator {
             //   (`contradiction_candidate_neighbours`), so a NEW fact still pairs
             //   with an OLD same-subject neighbour (cross-corpus invariant) at
             //   O(seeds) embeddings instead of O(N).
-            let pairs: Vec<(&Memory, &Memory)> = if let Some(ts) = since {
+            let pairs: Vec<(&Memory, &Memory)> = if scope.is_incremental() {
                 let active_ids: HashSet<MemoryId> = memories.iter().map(|m| m.id).collect();
                 let by_id: HashMap<MemoryId, &Memory> =
                     memories.iter().map(|m| (m.id, m)).collect();
-                // Seeds: changed-since-watermark active facts in this boundary
-                // (re-query so the created_at filter runs in SQL, as in Phase 1).
-                let seeds: Vec<Memory> = self
-                    .storage
-                    .list_memories(
-                        MemoryFilter {
-                            boundary: Some(boundary.clone()),
-                            since: Some(ts),
-                            ..MemoryFilter::default()
-                        },
-                        None,
-                    )
-                    .await?
-                    .into_iter()
-                    .filter(|m| m.valid_until.is_none())
-                    .collect();
+                // Seeds: this scope's active facts in this boundary (since the
+                // watermark, or one backlog slice), as in Phase 1.
+                let seeds: Vec<Memory> =
+                    seed_facts(self.storage.as_ref(), boundary, &scope).await?;
                 let mut pair_ids: BTreeSet<(MemoryId, MemoryId)> = BTreeSet::new();
                 for seed in &seeds {
                     let embedding = self.embeddings.embed(&seed.content).await?;
@@ -687,7 +687,7 @@ impl Consolidator {
                 boundary = %boundary,
                 active = memories.len(),
                 candidate_pairs = pairs.len(),
-                incremental = since.is_some(),
+                incremental = scope.is_incremental(),
                 "Phase 2b: judging nearest-neighbor contradiction candidates"
             );
 
@@ -1216,8 +1216,22 @@ impl Consolidator {
     /// are counted into [`EnrichmentReport::facts_failed`].
     ///
     /// [`enrich::is_enriched_for_current_content`]: crate::phases::enrich::is_enriched_for_current_content
-    #[instrument(skip(self))]
     pub async fn enrich_facts(&self) -> VaultResult<EnrichmentReport> {
+        self.enrich_facts_until(None).await
+    }
+
+    /// [`Self::enrich_facts`] with a stop time (ADR-123): no new fact is
+    /// started once `deadline` has passed, so the nightly REPORT pass keeps
+    /// its share of the run's 30 minutes. `None` = no stop time.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::enrich_facts`].
+    #[instrument(skip(self))]
+    pub async fn enrich_facts_until(
+        &self,
+        deadline: Option<std::time::Instant>,
+    ) -> VaultResult<EnrichmentReport> {
         // Active set only: default filter drops superseded rows; the
         // `valid_until` filter drops invalidated rows (retired facts are never
         // returned at read, so enriching them is wasted re-embed work). Mirrors
@@ -1232,6 +1246,14 @@ impl Consolidator {
 
         let mut report = EnrichmentReport::default();
         for memory in &active {
+            if deadline.is_some_and(|d| std::time::Instant::now() >= d) {
+                tracing::info!(
+                    target: "vault_consolidator::enrich",
+                    "enrichment stop time reached; the rest continues next night"
+                );
+                report.stopped_at_deadline = true;
+                break;
+            }
             match enrich_one(memory, self.llm.as_ref(), self.embeddings.as_ref()).await {
                 Ok(None) => report.facts_skipped += 1,
                 Ok(Some(EnrichedFact {
@@ -1424,24 +1446,18 @@ impl Consolidator {
             );
             tokio::time::sleep(wait).await;
 
-            // Incremental scope (ADR-082): seed on facts created since the last
-            // successful run. Fail-open to a full sweep if the watermark read
-            // errors — a slow full run beats a missed merge/contradiction.
+            // ADR-123: the same backlog loop as the app wrapper, so the two
+            // paths cannot drift apart. The cursor is saved after every slice;
+            // a failed run keeps the slices it finished. No stop time here:
+            // this headless path has no hard timeout to respect.
             let run_started_at = chrono::Utc::now();
-            let since = match self.storage.get_consolidation_watermark().await {
-                Ok(w) => w,
-                Err(e) => {
-                    tracing::warn!(
-                        target: "vault_consolidator::scheduler",
-                        error = %e,
-                        "could not read consolidation watermark; falling back to a full sweep"
-                    );
-                    None
-                }
+            let budget = crate::backlog::BacklogBudget {
+                slice_size: crate::backlog::DEFAULT_SLICE_SIZE,
+                max_seeds: self.config.max_memories_per_run,
+                stop_new_slices_at: None,
             };
-
-            match self.run_consolidation(since).await {
-                Ok(report) => {
+            match self.run_backlog(run_started_at, budget).await {
+                Ok(run) => {
                     if let Err(e) = self.enrich_facts().await {
                         tracing::warn!(
                             target: "vault_consolidator::scheduler",
@@ -1449,26 +1465,12 @@ impl Consolidator {
                             "post-run enrichment failed; next cycle retries"
                         );
                     }
-                    // Advance the watermark ONLY on a successful cycle, to the
-                    // run's START time (so a fact created mid-run is picked up
-                    // next cycle, never skipped). A failed run leaves it
-                    // unchanged → the next cycle retries the same backlog.
-                    if let Err(e) = self
-                        .storage
-                        .set_consolidation_watermark(run_started_at)
-                        .await
-                    {
-                        tracing::warn!(
-                            target: "vault_consolidator::scheduler",
-                            error = %e,
-                            "consolidation succeeded but advancing the watermark failed; \
-                             next cycle may re-process this window"
-                        );
-                    }
                     tracing::info!(
                         target: "vault_consolidator::scheduler",
-                        processed = report.memories_processed,
-                        merged = report.memories_merged,
+                        processed = run.report.memories_processed,
+                        merged = run.report.memories_merged,
+                        slices = run.slices,
+                        drained = run.drained,
                         "scheduled consolidation cycle complete"
                     );
                 }
@@ -1572,6 +1574,11 @@ pub struct EnrichmentReport {
     /// retired (ADR-SEC-002 Part 2 stale-links fix).
     #[serde(default)]
     pub relationships_retired: usize,
+    /// ADR-123: the pass reached its stop time before the last fact. The
+    /// facts it did not reach are enriched by the next night (each fact's
+    /// fingerprint makes the pass resume where it left off).
+    #[serde(default)]
+    pub stopped_at_deadline: bool,
 }
 
 /// One contradiction flagged by Phase 2 for user review per BRD §5.6

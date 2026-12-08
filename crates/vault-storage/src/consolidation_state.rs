@@ -14,11 +14,13 @@
 //! `last_run_started_at` means "no successful run yet" → full scan (the
 //! cold-start / first-run behaviour).
 
+use std::str::FromStr;
+
 use chrono::{DateTime, Utc};
 use rusqlite::OptionalExtension;
 use tracing::instrument;
 
-use vault_core::{VaultError, VaultResult};
+use vault_core::{MemoryId, VaultError, VaultResult};
 
 use crate::StorageBackend;
 
@@ -97,6 +99,80 @@ impl StorageBackend {
         }
         Ok(())
     }
+
+    /// Read the tidy-up's saved place in the queue (ADR-123): every active
+    /// fact up to and including `(created_at, id)`, oldest first, has been
+    /// examined. `None` = cold start (no run has saved a place yet).
+    ///
+    /// # Errors
+    ///
+    /// [`VaultError::Storage`] on a SQLite read failure or an unparseable
+    /// stored value.
+    #[instrument(skip(self))]
+    pub async fn get_consolidation_cursor(&self) -> VaultResult<Option<(DateTime<Utc>, MemoryId)>> {
+        let raw: Option<(Option<String>, Option<String>)> = self
+            .metadata()
+            .with_conn_blocking(|conn| {
+                conn.query_row(
+                    "SELECT cursor_created_at, cursor_id FROM consolidation_state WHERE id = 1",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .optional()
+                .map_err(|e| VaultError::Storage(format!("read consolidation cursor: {e}")))
+            })
+            .await?;
+
+        match raw {
+            Some((Some(at), Some(id))) => {
+                let at = DateTime::parse_from_rfc3339(&at)
+                    .map_err(|e| {
+                        VaultError::Storage(format!("decode consolidation cursor time {at:?}: {e}"))
+                    })?
+                    .with_timezone(&Utc);
+                let id = MemoryId::from_str(&id).map_err(|e| {
+                    VaultError::Storage(format!("decode consolidation cursor id {id:?}: {e}"))
+                })?;
+                Ok(Some((at, id)))
+            }
+            _ => Ok(None),
+        }
+    }
+
+    /// Save the tidy-up's place in the queue (ADR-123). Called after every
+    /// finished slice, so a run that is stopped mid-way keeps the work of the
+    /// slices it finished.
+    ///
+    /// # Errors
+    ///
+    /// [`VaultError::Storage`] on a SQLite write failure or a missing
+    /// singleton row.
+    #[instrument(skip(self))]
+    pub async fn set_consolidation_cursor(
+        &self,
+        cursor: (DateTime<Utc>, MemoryId),
+    ) -> VaultResult<()> {
+        let at = cursor.0.to_rfc3339();
+        let id = cursor.1.to_string();
+        let rows = self
+            .metadata()
+            .with_conn_blocking(move |conn| {
+                conn.execute(
+                    "UPDATE consolidation_state SET cursor_created_at = ?1, cursor_id = ?2 \
+                     WHERE id = 1",
+                    rusqlite::params![at, id],
+                )
+                .map_err(|e| VaultError::Storage(format!("write consolidation cursor: {e}")))
+            })
+            .await?;
+        if rows != 1 {
+            return Err(VaultError::Storage(format!(
+                "consolidation cursor UPDATE affected {rows} rows (expected 1; \
+                 consolidation_state singleton missing)"
+            )));
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -145,6 +221,28 @@ mod tests {
             storage.get_consolidation_watermark().await.unwrap(),
             Some(ts),
             "the watermark must round-trip exactly"
+        );
+    }
+
+    #[tokio::test]
+    async fn cursor_starts_none_then_round_trips() {
+        let (storage, _dir) = open_test_storage().await;
+        assert_eq!(storage.get_consolidation_cursor().await.unwrap(), None);
+
+        let at = Utc.with_ymd_and_hms(2026, 12, 8, 3, 0, 0).single().unwrap();
+        let first = (at, vault_core::MemoryId::new());
+        storage.set_consolidation_cursor(first).await.unwrap();
+        assert_eq!(
+            storage.get_consolidation_cursor().await.unwrap(),
+            Some(first)
+        );
+
+        let second = (at, vault_core::MemoryId::new());
+        storage.set_consolidation_cursor(second).await.unwrap();
+        assert_eq!(
+            storage.get_consolidation_cursor().await.unwrap(),
+            Some(second),
+            "the latest saved place wins"
         );
     }
 

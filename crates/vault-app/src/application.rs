@@ -44,8 +44,8 @@ use std::time::{Duration, Instant};
 
 use uuid::Uuid;
 use vault_consolidator::{
-    migrate_plaintext_reports, write_report_atomic, ConsolidationReport, Consolidator,
-    ConsolidatorConfig,
+    migrate_plaintext_reports, write_report_atomic, BacklogBudget, ConsolidationReport,
+    Consolidator, ConsolidatorConfig, DEFAULT_SLICE_SIZE,
 };
 use vault_core::{VaultError, VaultResult};
 use vault_embedding::{
@@ -117,6 +117,23 @@ where
         Ok(inner_result) => inner_result,
         Err(_elapsed) => Err(VaultError::ConsolidatorTimeout(timeout_dur.as_secs())),
     }
+}
+
+/// ADR-123: split one run's hard `timeout` into the backlog budget (no new
+/// slice after two thirds of it: minute 20 of 30) and the enrichment stop
+/// time (minute 26 of 30); the rest is the REPORT pass's. An instant past
+/// what the clock can hold (the "no limit" override) means no stop time.
+fn run_budget(
+    start: std::time::Instant,
+    timeout: Duration,
+    consolidator: &Consolidator,
+) -> (BacklogBudget, Option<std::time::Instant>) {
+    let budget = BacklogBudget {
+        slice_size: DEFAULT_SLICE_SIZE,
+        max_seeds: consolidator.max_memories_per_run(),
+        stop_new_slices_at: start.checked_add(timeout / 3 * 2),
+    };
+    (budget, start.checked_add(timeout / 30 * 26))
 }
 
 /// Environment variable that overrides the per-run consolidation hard timeout.
@@ -1139,19 +1156,17 @@ async fn run_consolidation_under_safety(
     // since the watermark; it is advanced to `run_started_at` only after the
     // FULL pipeline below succeeds. A watermark read failure fails open to a
     // full sweep (a slow full run beats a missed merge/contradiction).
+    //
+    // ADR-123: the backlog is worked in slices and the saved place (cursor)
+    // moves after every finished slice, inside `run_backlog`; there is no
+    // separate watermark advance here any more. The time budget below keeps
+    // the slices to the first two thirds of the run, enrichment to minute 26
+    // of 30, and leaves the rest for the REPORT pass.
     let run_started_at = chrono::Utc::now();
-    let since = match consolidator.consolidation_watermark().await {
-        Ok(w) => w,
-        Err(e) => {
-            tracing::warn!(
-                target: "vault_app::consolidator",
-                run_id = %run_id,
-                error = %e,
-                "could not read consolidation watermark; falling back to a full sweep"
-            );
-            None
-        }
-    };
+    let timeout = resolve_consolidator_timeout();
+    let budget = run_budget(std::time::Instant::now(), timeout, &consolidator);
+    let enrich_deadline = budget.1;
+    let budget = budget.0;
 
     // Wrap the consolidator's run_consolidation + per-boundary REPORT
     // generation in one hard timeout — both phases call the LLM and
@@ -1164,25 +1179,34 @@ async fn run_consolidation_under_safety(
     // post-invalidate active set (ADR-058 / ADR-074).
     let consolidator_run = consolidator.clone();
     let inner = async move {
-        let report = consolidator_run.run_consolidation(since).await?;
+        let backlog = consolidator_run.run_backlog(run_started_at, budget).await?;
+        tracing::info!(
+            target: "vault_app::consolidator",
+            run_id = %run_id,
+            slices = backlog.slices,
+            seeds = backlog.seeds,
+            drained = backlog.drained,
+            "backlog pass complete"
+        );
+        let report = backlog.report;
         // ADR-074: document-side alias enrichment of the post-merge active
         // set (Gap-2 vocabulary-gap fix). Per-fact failures are counted
         // inside enrich_facts and never abort the run; only the initial
-        // enumeration can error here.
-        let enrichment = consolidator_run.enrich_facts().await?;
+        // enumeration can error here. ADR-123: it stops at its own deadline.
+        let enrichment = consolidator_run.enrich_facts_until(enrich_deadline).await?;
         tracing::info!(
             target: "vault_app::consolidator",
             run_id = %run_id,
             enriched = enrichment.facts_enriched,
             skipped = enrichment.facts_skipped,
             failed = enrichment.facts_failed,
+            stopped_at_deadline = enrichment.stopped_at_deadline,
             "alias enrichment pass complete"
         );
         let reports = consolidator_run.generate_reports(run_id).await?;
         Ok::<_, VaultError>((report, reports))
     };
-    let (report, reports) =
-        timeout_or_consolidator_timeout(resolve_consolidator_timeout(), inner).await?;
+    let (report, reports) = timeout_or_consolidator_timeout(timeout, inner).await?;
 
     // Persist each per-boundary REPORT atomically to the vault root.
     // The filesystem write lives in this app layer (it owns
@@ -1211,24 +1235,6 @@ async fn run_consolidation_under_safety(
                 "REPORT write failed; REPORT_MISSING will surface at read until the next run succeeds"
             ),
         }
-    }
-
-    // ADR-082: the full pipeline succeeded and REPORTs are persisted — advance
-    // the incremental watermark to this run's START time. A run that timed out
-    // or errored above returned early via `?` and never reaches here, so its
-    // watermark stays put and the next run retries the same backlog. A failed
-    // advance is logged, not fatal (the run's work is already durable).
-    if let Err(e) = consolidator
-        .advance_consolidation_watermark(run_started_at)
-        .await
-    {
-        tracing::warn!(
-            target: "vault_app::consolidator",
-            run_id = %run_id,
-            error = %e,
-            "consolidation succeeded but advancing the watermark failed; \
-             the next run may re-process this window"
-        );
     }
 
     // Report the WHOLE operation's duration, not just `run_consolidation`'s.

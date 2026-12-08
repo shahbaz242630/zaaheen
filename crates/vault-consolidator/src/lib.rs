@@ -41,23 +41,27 @@
 
 #![forbid(unsafe_code)]
 
+pub mod backlog;
 pub(crate) mod checkpoint;
 pub mod consolidator;
 pub mod phases;
 mod prompt_guard;
 pub mod report;
 pub mod scheduler;
+pub mod seed_scope;
 mod summary;
 pub mod topics;
 
+pub use backlog::{BacklogBudget, BacklogRun, DEFAULT_SLICE_SIZE};
 pub use consolidator::{
     ConflictReview, ConsolidationReport, Consolidator, ConsolidatorConfig, EnrichmentReport,
 };
-pub use phases::cluster::{find_candidate_clusters, Cluster};
+pub use phases::cluster::{find_candidate_clusters, find_candidate_clusters_scoped, Cluster};
 pub use phases::merge::{apply_merge, decide_merge, AppliedMerge, MergeOutcome};
 pub use report::{
     generate_report, migrate_plaintext_reports, sealed_report_relative_path, write_report_atomic,
     PlaintextReportMigration, Report, ReportFact, REPORTS_DIRNAME, REPORT_LEGACY_PLAINTEXT_SUFFIX,
     REPORT_SEALED_SUFFIX,
 };
+pub use seed_scope::SeedScope;
 pub use topics::{discover_topics, Topic, TopicMap};
