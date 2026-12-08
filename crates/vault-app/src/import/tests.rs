@@ -370,13 +370,7 @@ async fn a_retry_after_a_lost_fingerprint_adds_nothing_and_undo_still_finds_it()
 
     let undone = undo(&f.adapter, &r.batch_id, now).await.unwrap();
     assert_eq!(undone.removed, 1);
-    assert!(f
-        .storage()
-        .metadata()
-        .get_memory(&id)
-        .await
-        .unwrap()
-        .is_none());
+    assert!(all(&f).await.iter().all(|m| m.id != id), "moved to the bin");
 }
 
 /// D-12: undo moves the import's facts (edited ones too) to Recently
@@ -617,12 +611,10 @@ async fn undo_unfolds_a_typed_fact_merged_into_an_imported_one() {
 
     let undone = undo(&f.adapter, &r.batch_id, now).await.unwrap();
     assert_eq!((undone.removed, undone.restored), (1, 1));
-    let back = f
-        .storage()
-        .metadata()
-        .get_memory(&typed_id)
+    let back = all(&f)
         .await
-        .unwrap()
+        .into_iter()
+        .find(|m| m.id == typed_id)
         .unwrap();
     assert_eq!(back.superseded_by, None, "the typed fact is current again");
 }
