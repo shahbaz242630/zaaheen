@@ -362,15 +362,24 @@ pub async fn apply_merge(
     //    Episodic memories at V0.2 scale; if it ever does, V0.3+ revisits
     //    via a mode-or-most-recent tiebreaker).
     let first = hydrated.first().expect("cluster.size() >= 2 invariant");
+    // ADR-124: the merged fact keeps the NEWEST member's `valid_from`, not
+    // "now". Recency decides contradictions (newest wins), so a merge of two
+    // old facts dated "now" would wrongly beat a genuinely newer fact. Its
+    // metadata carries each member's id, date and own source note.
+    let newest_valid_from = hydrated
+        .iter()
+        .map(|m| m.valid_from)
+        .max()
+        .unwrap_or(first.valid_from);
     let mut merged_memory = vault_core::Memory::try_new(vault_core::NewMemory {
         content: merged_text.to_string(),
         memory_type: first.memory_type,
         boundary: first.boundary.clone(),
         source_agent: None, // Consolidator runs as system per BRD §5.6 line 901.
         confidence: max_confidence,
-        valid_from: None, // Defaults to now in Memory::try_new.
+        valid_from: Some(newest_valid_from),
         valid_until: None,
-        metadata: serde_json::json!({}),
+        metadata: merged_metadata(&hydrated),
     })?;
     // access_count is system-managed and try_new initialises it to 0;
     // override per BRD §5.6 line 947 "summed access_count."
@@ -406,6 +415,38 @@ pub async fn apply_merge(
         summed_access_count,
         max_confidence,
     })
+}
+
+/// Metadata key under which a merged fact records its members (ADR-124).
+pub(crate) const MERGED_FROM_METADATA_KEY: &str = "merged_from";
+
+/// The merged fact's metadata (ADR-124): one entry per member with its id,
+/// its `valid_from` and its own metadata (where it came from), minus the
+/// consolidator's working keys. Those describe the OLD content (alias
+/// fingerprint, decay marker), and carrying them would make the merged fact
+/// look already enriched or already decayed.
+fn merged_metadata(members: &[vault_core::Memory]) -> serde_json::Value {
+    let mut entries: Vec<serde_json::Value> = Vec::new();
+    for m in members {
+        let mut own = m.metadata.as_object().cloned().unwrap_or_default();
+        own.remove(crate::phases::enrich::ENRICHMENT_METADATA_KEY);
+        own.remove(crate::phases::decay::DECAY_METADATA_KEY);
+        // A member that is itself a merge result: splice its history in
+        // flat rather than nesting it, so repeated merges grow the list by
+        // the facts actually merged, never by copying whole trees.
+        if let Some(serde_json::Value::Array(earlier)) = own.remove(MERGED_FROM_METADATA_KEY) {
+            entries.extend(earlier);
+        }
+        let mut entry = serde_json::json!({
+            "id": m.id.to_string(),
+            "valid_from": m.valid_from.to_rfc3339(),
+        });
+        if !own.is_empty() {
+            entry["metadata"] = serde_json::Value::Object(own);
+        }
+        entries.push(entry);
+    }
+    serde_json::json!({ MERGED_FROM_METADATA_KEY: entries })
 }
 
 #[cfg(test)]
@@ -808,6 +849,121 @@ mod tests {
                 .expect("original must still exist (superseded, not deleted)");
             assert_eq!(m.superseded_by, Some(applied.new_memory_id));
         }
+    }
+
+    // ─── ADR-124: the merged fact keeps the newest member's date ──────
+
+    /// Two OLD facts merge. The merged fact is dated with the newest member's
+    /// `valid_from` (so it cannot beat a genuinely newer fact on recency) and
+    /// records each member's id, date and source note, without the old
+    /// content's enrichment fingerprint or decay marker.
+    #[tokio::test]
+    async fn apply_merge_keeps_the_newest_member_date_and_sources() {
+        let (storage, _dir) = open_test_storage().await;
+        let boundary = Boundary::new("test").unwrap();
+        let older = Utc::now() - chrono::Duration::days(400);
+        let newer = Utc::now() - chrono::Duration::days(200);
+        let mut ids = Vec::new();
+        for (content, at, source) in [("tea a", older, "import-a"), ("tea b", newer, "import-b")] {
+            let m = Memory::try_new(NewMemory {
+                content: content.into(),
+                memory_type: MemoryType::Semantic,
+                boundary: boundary.clone(),
+                source_agent: None,
+                confidence: 0.8,
+                valid_from: Some(at),
+                valid_until: None,
+                metadata: serde_json::json!({
+                    "source": source,
+                    "enrichment": { "content_fp": "old" },
+                    "decay": { "last_decay_at": "2026-01-01T00:00:00+00:00" },
+                }),
+            })
+            .expect("valid memory");
+            let embedding = vec![1.0_f32 / (EMBEDDING_DIM as f32).sqrt(); EMBEDDING_DIM];
+            storage.write_memory(&m, &embedding).await.unwrap();
+            ids.push(m.id);
+        }
+        let cluster = cluster_of(0, ids.clone());
+
+        let embedder = StubEmbedder::new();
+        let applied = apply_merge(
+            &cluster,
+            "the user drinks tea",
+            "",
+            &storage,
+            embedder.as_ref(),
+        )
+        .await
+        .unwrap();
+
+        let merged = storage
+            .list_memories(MemoryFilter::default(), None)
+            .await
+            .unwrap()
+            .into_iter()
+            .find(|m| m.id == applied.new_memory_id)
+            .expect("merged fact is active");
+        assert_eq!(
+            merged.valid_from, newer,
+            "dated with the newest member, not now"
+        );
+        let entries = merged.metadata[MERGED_FROM_METADATA_KEY]
+            .as_array()
+            .expect("merged_from list");
+        assert_eq!(entries.len(), 2);
+        let sources: Vec<&str> = entries
+            .iter()
+            .filter_map(|e| e["metadata"]["source"].as_str())
+            .collect();
+        assert!(sources.contains(&"import-a") && sources.contains(&"import-b"));
+        for e in entries {
+            assert!(e["metadata"].get("enrichment").is_none(), "{e}");
+            assert!(e["metadata"].get("decay").is_none(), "{e}");
+        }
+        assert!(merged.metadata.get("enrichment").is_none());
+        assert!(merged.metadata.get("decay").is_none());
+    }
+
+    /// ADR-124: merging a merge result keeps one flat history list (no
+    /// nesting), so repeated merges cannot balloon the metadata.
+    #[test]
+    fn merged_metadata_flattens_an_earlier_merge() {
+        let boundary = Boundary::new("test").unwrap();
+        let fact = |content: &str, metadata: serde_json::Value| {
+            Memory::try_new(NewMemory {
+                content: content.into(),
+                memory_type: MemoryType::Semantic,
+                boundary: boundary.clone(),
+                source_agent: None,
+                confidence: 0.8,
+                valid_from: None,
+                valid_until: None,
+                metadata,
+            })
+            .expect("valid memory")
+        };
+        let a = fact("a", serde_json::json!({ "source": "a" }));
+        let b = fact("b", serde_json::json!({ "source": "b" }));
+        let m1 = fact("m1", merged_metadata(&[a, b]));
+        let c = fact("c", serde_json::json!({ "source": "c" }));
+        let m2 = merged_metadata(&[m1.clone(), c]);
+
+        let entries = m2[MERGED_FROM_METADATA_KEY].as_array().unwrap();
+        assert_eq!(entries.len(), 4, "a, b, m1 and c, flat: {m2}");
+        for e in entries {
+            assert!(
+                e.get("metadata")
+                    .and_then(|md| md.get(MERGED_FROM_METADATA_KEY))
+                    .is_none(),
+                "no nested history: {e}"
+            );
+        }
+        let m1_entry = entries
+            .iter()
+            .find(|e| e["id"] == m1.id.to_string())
+            .expect("m1 listed");
+        assert!(m1_entry.get("metadata").is_none());
     }
 
     // ─── floor 2: sums_access_count_across_members ────────────────────
