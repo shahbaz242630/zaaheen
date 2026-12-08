@@ -44,6 +44,8 @@ const FORBIDDEN_FIELDS: &[&str] = &[
     "memory_content=",
     "query =",
     "query=",
+    "paste =",
+    "paste=",
 ];
 
 /// `tracing` macros whose arguments become log output.
@@ -243,6 +245,11 @@ const CONTENT_ARGUMENTS: &[&str] = &[
     "prompt",
     "new_memory",
     "memory",
+    // ADR-125 import step 1: pasted text and the facts taken from it.
+    "texts",
+    "items",
+    "paste",
+    "candidates",
 ];
 
 /// One instrumented function: the attribute text and its argument names.

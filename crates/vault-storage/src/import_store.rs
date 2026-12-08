@@ -284,6 +284,36 @@ impl StorageBackend {
             .await
     }
 
+    /// The memory ids a batch recorded fingerprints for, including memories
+    /// already moved to Recently deleted (so a retried undo can finish).
+    ///
+    /// # Errors
+    ///
+    /// [`VaultError::Storage`] on a read failure or an unparseable id.
+    #[instrument(skip(self))]
+    pub async fn import_item_memory_ids(&self, batch_id: &str) -> VaultResult<Vec<MemoryId>> {
+        let batch_id = batch_id.to_string();
+        let raw: Vec<String> = self
+            .metadata()
+            .with_conn_blocking(move |conn| {
+                let mut stmt = conn
+                    .prepare("SELECT memory_id FROM import_items WHERE batch_id = ?1")
+                    .map_err(|e| VaultError::Storage(format!("prepare batch items: {e}")))?;
+                let rows = stmt
+                    .query_map(params![batch_id], |r| r.get::<_, String>(0))
+                    .map_err(|e| VaultError::Storage(format!("list batch items: {e}")))?;
+                rows.collect::<Result<Vec<_>, _>>()
+                    .map_err(|e| VaultError::Storage(format!("read batch item: {e}")))
+            })
+            .await?;
+        raw.iter()
+            .map(|s| {
+                s.parse::<MemoryId>()
+                    .map_err(|e| VaultError::Storage(format!("decode batch item id: {e}")))
+            })
+            .collect()
+    }
+
     /// The number of fingerprints recorded for a batch.
     ///
     /// # Errors
