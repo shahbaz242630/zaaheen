@@ -10262,6 +10262,12 @@ dependencies = [
 [[package]]
 name = "vault-connectors"
 version = "0.3.9"
+dependencies = [
+ "chrono",
+ "proptest",
+ "serde",
+ "thiserror 2.0.18",
+]
 
 [[package]]
 name = "vault-consolidator"
