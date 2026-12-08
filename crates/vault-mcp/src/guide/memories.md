@@ -46,7 +46,7 @@ The user can bring what another AI app remembers about them into Zaaheen, in the
 1. **Memories** tab, click **Bring memories from another AI**.
 2. Choose where it comes from, click **Copy the question**, and ask it in the other AI app in a new chat.
 3. Copy that app's whole answer, paste it into the box, choose the **Area**, and click **Check it**.
-4. Review: new facts are ticked; facts similar to something they have, facts that need a check (they look like a password or an instruction), and facts already saved are shown apart. Every new fact can be edited.
+4. Review: new facts are ticked; facts similar to something they have, facts that need a check (they look like a password, an instruction or health information), and facts already saved are shown apart. Every new fact can be edited.
 5. Click **Save**. The report says what was added and skipped. **Undo this import** moves every fact it added to Recently deleted, and brings back anything it replaced.
 
 Facts without a date never overrule what the user already has, and reach you without an `as_of`. Nothing leaves the computer: the app reads the pasted answer itself.

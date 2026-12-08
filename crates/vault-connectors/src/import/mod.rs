@@ -2,6 +2,7 @@
 
 pub mod dates;
 pub mod flags;
+pub mod health;
 pub mod paste;
 
 pub use flags::Flag;
