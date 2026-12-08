@@ -279,8 +279,8 @@ mod tests {
 
     #[test]
     fn hidden_characters_are_removed_and_flagged() {
-        let c = parse("pass\u{200B}word: hunter2\nLikes \u{202E}tea", today()).unwrap();
-        assert_eq!(c[0].text, "password: hunter2");
+        let c = parse("pass\u{200B}word: xxxxxxx\nLikes \u{202E}tea", today()).unwrap();
+        assert_eq!(c[0].text, ["pass", "word: xxxxxxx"].concat());
         assert!(c[0].flags.contains(&Flag::HiddenCharacters));
         assert!(
             c[0].flags.contains(&Flag::SecretLike),

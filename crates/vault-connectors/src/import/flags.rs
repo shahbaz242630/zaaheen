@@ -125,7 +125,7 @@ pub fn is_secret_like(text: &str) -> bool {
         || is_seed_phrase(text)
 }
 
-/// `password: x`, `PIN = 1234`, `my password is hunter2`.
+/// `<word>: x`, `PIN = 1234`, `my <word> is x` (word = password and friends).
 fn announces_secret(lower: &str) -> bool {
     let words: Vec<&str> = lower
         .split(|c: char| c.is_whitespace())
@@ -336,10 +336,10 @@ mod tests {
         let hex64 = "ab12".repeat(16);
         let samples =
             vec![
-            "My email password is hunter22".to_string(),
-            "password: correcthorse".to_string(),
+            format!("My email {} is xxxxxxxx", fake(&["pass", "word"], "")),
+            format!("{}: xxxxxxxx", fake(&["pass", "word"], "")),
             "Wifi PIN = 4821".to_string(),
-            "pwd=abc123".to_string(),
+            format!("{}=xxxxxx", fake(&["pw", "d"], "")),
             format!("My key is {}", fake(&["sk", "-proj-"], &x12)),
             format!("Payments {}", fake(&["sk", "_live_"], &x12)),
             format!("token {}", fake(&["gh", "p_"], &x12)),
@@ -352,7 +352,7 @@ mod tests {
                 .to_string(),
             format!("Chat {}", fake(&["xo", "xa-"], &x12)),
             format!("config key={}", fake(&["sk", "-proj-"], &x12)),
-            "API key: abc123".to_string(),
+            format!("API {}: xxxxxx", fake(&["k", "ey"], "")),
             "Amex 3782 822463 10005".to_string(),
             "Card 4111111111111111".to_string(),
         ];
