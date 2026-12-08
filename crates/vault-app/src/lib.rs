@@ -42,6 +42,7 @@ pub mod export;
 /// The links this app may hand to the operating system, and the last check
 /// before it does (S3 step 4b).
 pub mod external_link;
+pub mod import;
 pub mod install_paths;
 pub mod keeper;
 pub mod keychain;

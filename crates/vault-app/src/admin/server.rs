@@ -20,6 +20,7 @@ use vault_mcp::{ReadDesk, Verdict, DESK_BUDGET};
 
 use super::bin_ops;
 use super::host::{AdminHost, FullHost};
+use super::import_ops;
 use super::ops::{self, DesktopEvent};
 use super::table::{locked_code, Access};
 use crate::entitlement::{Flip, ModeCheck};
@@ -130,6 +131,35 @@ pub struct BoundaryCreateParams {
 #[derive(Debug, Deserialize, Serialize, schemars::JsonSchema)]
 pub struct AgentParams {
     pub agent_name: String,
+}
+
+/// ADR-125: the pasted text to check (at most 512 KiB; refused above).
+#[derive(Debug, Deserialize, Serialize, schemars::JsonSchema)]
+pub struct ImportCheckParams {
+    pub text: String,
+}
+
+/// ADR-125: up to 25 lines to look up in one area.
+#[derive(Debug, Deserialize, Serialize, schemars::JsonSchema)]
+pub struct ImportSimilarParams {
+    pub boundary: String,
+    pub texts: Vec<String>,
+}
+
+/// ADR-125: one save chunk (at most 50 items; dated items first).
+#[derive(Debug, Deserialize, Serialize, schemars::JsonSchema)]
+pub struct ImportSaveParams {
+    #[serde(default)]
+    pub batch_id: Option<String>,
+    pub source_kind: String,
+    pub boundary: String,
+    pub items: Vec<crate::import::save::SaveItem>,
+}
+
+/// ADR-125: one import.
+#[derive(Debug, Deserialize, Serialize, schemars::JsonSchema)]
+pub struct ImportBatchParams {
+    pub batch_id: String,
 }
 
 /// Where the next export page starts: after the last memory of the previous
@@ -356,6 +386,91 @@ impl AdminServer {
             Err(r) => return Ok(r),
         };
         done(ops::boundary_list(full.adapter()).await)
+    }
+
+    #[tool(description = "Import: sort a pasted memory list into review lanes (ADR-125).")]
+    async fn admin_import_check(
+        &self,
+        Parameters(p): Parameters<ImportCheckParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let full = match self.gated().await {
+            Ok(full) => full,
+            Err(r) => return Ok(r),
+        };
+        if p.text.len() > vault_connectors::import::MAX_PASTE_BYTES {
+            return Ok(refused("import_too_large"));
+        }
+        done(import_ops::import_check(full.adapter(), p.text).await)
+    }
+
+    #[tool(description = "Import: the nearest existing memory for up to 25 lines (ADR-125).")]
+    async fn admin_import_similar(
+        &self,
+        Parameters(p): Parameters<ImportSimilarParams>,
+        ct: CancellationToken,
+    ) -> Result<CallToolResult, McpError> {
+        let full = match self.gated().await {
+            Ok(full) => full,
+            Err(r) => return Ok(r),
+        };
+        // A read: it waits at the same desk as searches (ADR-107).
+        let seat = tokio::select! {
+            seat = self.desk.sit(DESK_BUDGET) => seat,
+            () = ct.cancelled() => return Ok(refused(ADMIN_CANCELLED)),
+        };
+        let Ok(seat) = seat else {
+            return Ok(refused(ADMIN_BUSY));
+        };
+        let result = tokio::select! {
+            result = import_ops::import_similar(full.adapter(), p.boundary, p.texts) => result,
+            () = ct.cancelled() => return Ok(refused(ADMIN_CANCELLED)),
+        };
+        if result.is_ok() {
+            seat.done();
+        }
+        done(result)
+    }
+
+    #[tool(description = "Import: save one chunk of reviewed facts (ADR-125).")]
+    async fn admin_import_save(
+        &self,
+        Parameters(p): Parameters<ImportSaveParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let full = match self.gated().await {
+            Ok(full) => full,
+            Err(r) => return Ok(r),
+        };
+        done(
+            import_ops::import_save(
+                Arc::clone(full.app()),
+                p.batch_id,
+                p.source_kind,
+                p.boundary,
+                p.items,
+            )
+            .await,
+        )
+    }
+
+    #[tool(description = "Import: undo a whole import into Recently deleted (ADR-125).")]
+    async fn admin_import_undo(
+        &self,
+        Parameters(p): Parameters<ImportBatchParams>,
+    ) -> Result<CallToolResult, McpError> {
+        let full = match self.gated().await {
+            Ok(full) => full,
+            Err(r) => return Ok(r),
+        };
+        done(import_ops::import_undo(full.adapter(), p.batch_id).await)
+    }
+
+    #[tool(description = "Import: the imports, newest first (ADR-125).")]
+    async fn admin_import_list(&self) -> Result<CallToolResult, McpError> {
+        let full = match self.gated().await {
+            Ok(full) => full,
+            Err(r) => return Ok(r),
+        };
+        done(import_ops::import_list(full.adapter()).await)
     }
 
     #[tool(description = "Register a named boundary.")]

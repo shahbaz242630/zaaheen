@@ -286,3 +286,31 @@ commands.allow = ["update_status"]
 identifier = "allow-restart-to-update"
 description = "Allow invoking the restart_to_update command (install the verified update waiting in memory: the vault is taken from the keeper as for Delete everything, then the installer runs and Zaaheen reopens). Reads no memory. Takes no argument; the update and its address never come from the page."
 commands.allow = ["restart_to_update"]
+
+# ADR-125 import step 1 ("Bring your memory from another AI"). Gated like
+# add_memory; the keeper parses, checks and saves.
+
+[[permission]]
+identifier = "allow-import-check"
+description = "Allow invoking the import_check command (sort a pasted memory list into review lanes; nothing is saved)."
+commands.allow = ["import_check"]
+
+[[permission]]
+identifier = "allow-import-similar"
+description = "Allow invoking the import_similar command (find the nearest existing memory for up to 25 pasted lines)."
+commands.allow = ["import_similar"]
+
+[[permission]]
+identifier = "allow-import-save"
+description = "Allow invoking the import_save command (save the facts the user kept from an import review)."
+commands.allow = ["import_save"]
+
+[[permission]]
+identifier = "allow-import-undo"
+description = "Allow invoking the import_undo command (move every fact of one import to Recently deleted)."
+commands.allow = ["import_undo"]
+
+[[permission]]
+identifier = "allow-import-list"
+description = "Allow invoking the import_list command (list the imports, newest first)."
+commands.allow = ["import_list"]

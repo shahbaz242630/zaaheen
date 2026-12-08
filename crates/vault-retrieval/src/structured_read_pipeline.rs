@@ -240,7 +240,12 @@ pub struct RelevantFact {
     pub memory_id: String,
     /// Fact-time anchor — when this fact became true in the world
     /// (`Memory::valid_from`). NOT when the memory row was added.
-    pub as_of: DateTime<Utc>,
+    ///
+    /// Absent for a fact imported without a date (ADR-125 D-6): its
+    /// `valid_from` is an ordering device ("older than everything"), not a
+    /// real date, so it is never shown to an AI app as one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<DateTime<Utc>>,
     pub confidence: f32,
     pub source_agent: Option<String>,
 }
@@ -691,7 +696,7 @@ impl StructuredReadPipeline {
                     fact: c.memory.content,
                     topic,
                     memory_id: c.memory.id.0.to_string(),
-                    as_of: c.memory.valid_from,
+                    as_of: shown_as_of(&c.memory),
                     confidence: c.memory.confidence,
                     source_agent: c.memory.source_agent,
                 }
@@ -966,9 +971,59 @@ impl std::fmt::Debug for StructuredReadPipeline {
     }
 }
 
+/// The `as_of` an AI app is shown (ADR-125 D-6): the fact's `valid_from`,
+/// except for a fact imported without a date, whose `valid_from` only keeps
+/// it older than everything else and is not a real date.
+fn shown_as_of(memory: &vault_core::Memory) -> Option<DateTime<Utc>> {
+    let undated_import = memory.source_agent.as_deref() == Some("import")
+        && memory
+            .metadata
+            .get("import")
+            .is_some_and(|i| i.get("date").map_or(true, serde_json::Value::is_null));
+    (!undated_import).then_some(memory.valid_from)
+}
+
 // =============================================================================
 // Tests — scaffolded Commit 6 (failing until Task 5 implements `read()`)
 // =============================================================================
+
+#[cfg(test)]
+mod shown_as_of_tests {
+    use super::shown_as_of;
+    use vault_core::{Boundary, Memory, MemoryType, NewMemory};
+
+    fn memory(source: &str, metadata: serde_json::Value) -> Memory {
+        Memory::try_new(NewMemory {
+            content: "The user likes tea.".into(),
+            memory_type: MemoryType::Semantic,
+            boundary: Boundary::new("personal").unwrap(),
+            source_agent: Some(source.into()),
+            confidence: 0.9,
+            valid_from: None,
+            valid_until: None,
+            metadata,
+        })
+        .unwrap()
+    }
+
+    /// ADR-125 D-6: an undated import hides its ordering date; a dated
+    /// import and every other memory show `valid_from`.
+    #[test]
+    fn only_an_undated_import_hides_its_date() {
+        let undated = memory("import", serde_json::json!({"import": {"date": null}}));
+        assert_eq!(shown_as_of(&undated), None);
+        let dated = memory(
+            "import",
+            serde_json::json!({"import": {"date": "2025-03-14"}}),
+        );
+        assert_eq!(shown_as_of(&dated), Some(dated.valid_from));
+        let typed = memory("claude", serde_json::json!({}));
+        assert_eq!(shown_as_of(&typed), Some(typed.valid_from));
+        // A non-import memory whose metadata merely looks similar is unaffected.
+        let other = memory("claude", serde_json::json!({"import": {"date": null}}));
+        assert_eq!(shown_as_of(&other), Some(other.valid_from));
+    }
+}
 
 #[cfg(test)]
 mod tests {

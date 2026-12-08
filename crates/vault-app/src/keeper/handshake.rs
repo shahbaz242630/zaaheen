@@ -108,7 +108,11 @@ pub const MAGIC: &[u8; 4] = b"ZKH1";
 /// `WriteToolParams.boundary` explain areas, and the instructions point to
 /// `memory_help` instead of the website. A wire-7 keeper does not know
 /// purpose 4, so an old side is told to restart, as for every bump.
-pub const WIRE: u16 = 8;
+///
+/// 9 (session 135, ADR-125): the admin contract gains the five
+/// `admin_import_*` tools (import step 1). The AI apps' tool contract is
+/// unchanged and moves with this number.
+pub const WIRE: u16 = 9;
 
 /// Fresh random bytes each side contributes per connection.
 pub const CHALLENGE_LEN: usize = 32;

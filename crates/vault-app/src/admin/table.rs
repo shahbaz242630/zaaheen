@@ -121,6 +121,32 @@ pub const ADMIN_TOOLS: &[AdminTool] = &[
         serves: &["export_memories"],
         access: Access::Open,
     },
+    // ADR-125 import step 1: gated like add_memory (trial and paid alike).
+    AdminTool {
+        name: "admin_import_check",
+        serves: &["import_check"],
+        access: Access::Gated,
+    },
+    AdminTool {
+        name: "admin_import_similar",
+        serves: &["import_similar"],
+        access: Access::Gated,
+    },
+    AdminTool {
+        name: "admin_import_save",
+        serves: &["import_save"],
+        access: Access::Gated,
+    },
+    AdminTool {
+        name: "admin_import_undo",
+        serves: &["import_undo"],
+        access: Access::Gated,
+    },
+    AdminTool {
+        name: "admin_import_list",
+        serves: &["import_list"],
+        access: Access::Gated,
+    },
     AdminTool {
         name: "admin_audit_event",
         serves: &["export_memories", "export_logs", "set_maintenance_schedule"],
