@@ -306,6 +306,12 @@ pub const GATED_COMMANDS: &[&str] = &[
     "server_command",
     // Settings › Documents (ADR-SEC-036): Settings is past the lock, so gated.
     "open_document",
+    // Import (ADR-125): writes memories, so gated like add_memory.
+    "import_check",
+    "import_similar",
+    "import_save",
+    "import_undo",
+    "import_list",
 ];
 
 /// Commands that run whatever the entitlement answer is.
@@ -751,6 +757,7 @@ mod tests {
             include_str!("commands/location.rs"),
             include_str!("commands/connect.rs"),
             include_str!("commands/documents.rs"),
+            include_str!("commands/import.rs"),
         ];
 
         for name in GATED_COMMANDS {

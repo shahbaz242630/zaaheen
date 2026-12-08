@@ -56,6 +56,7 @@ const COMMAND_SOURCES: &[(&str, &str)] = &[
     ("startup.rs", include_str!("../src/commands/startup.rs")),
     ("keeper.rs", include_str!("../src/commands/keeper.rs")),
     ("documents.rs", include_str!("../src/commands/documents.rs")),
+    ("import.rs", include_str!("../src/commands/import.rs")),
     ("update.rs", include_str!("../src/commands/update.rs")),
     // No commands: the save-destination rule export.rs and logs.rs share.
     (
@@ -3728,4 +3729,41 @@ fn the_boundaries_page_says_every_app_sees_every_area() {
     assert!(!html.contains("Granting an agent access to a specific boundary arrives"));
     assert!(html.contains("Creates an empty area."));
     assert!(!html.contains("What goes in here? (optional)"));
+}
+
+/// ADR-SEC-058 (import step 1): the pasted text was written by another AI and
+/// is untrusted. Every import function builds the screen with DOM nodes and
+/// `textContent`, never `innerHTML`, keeps the review out of localStorage,
+/// and the paste box asks the browser for no spellcheck or autocomplete.
+#[test]
+fn the_import_screen_never_renders_pasted_text_as_html() {
+    let code = js_code();
+    let functions = top_level_functions(&code);
+    let import_fns: Vec<&JsFunction> = functions
+        .iter()
+        .filter(|f| f.name.contains("Import") || f.name == "node")
+        .collect();
+    assert!(
+        import_fns.len() >= 10,
+        "found only {} import functions; did the screen move?",
+        import_fns.len()
+    );
+    for f in &import_fns {
+        assert!(
+            !f.body.contains("innerHTML"),
+            "{} uses innerHTML: build import nodes with textContent",
+            f.name
+        );
+        assert!(
+            !f.body.contains("localStorage") && !f.body.contains("store.set"),
+            "{} stores the import review: it must live only in memory",
+            f.name
+        );
+    }
+    let start = &js_function(&functions, "renderImportStart").body;
+    assert!(start.contains("spellcheck: \"false\"") && start.contains("autocomplete: \"off\""));
+    // Saves send dated facts first, so undated ones are dated before them.
+    let save = &js_function(&functions, "runImportSave").body;
+    assert!(save.contains("keep.sort("), "dated facts first (D-6)");
+    assert!(calls(save, "invoke"), "saves go to the keeper");
 }

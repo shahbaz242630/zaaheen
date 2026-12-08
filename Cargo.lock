@@ -10223,6 +10223,7 @@ dependencies = [
  "url",
  "uuid",
  "vault-account",
+ "vault-connectors",
  "vault-consolidator",
  "vault-core",
  "vault-embedding",

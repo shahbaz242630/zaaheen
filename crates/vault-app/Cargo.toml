@@ -117,6 +117,9 @@ vault-llm = { path = "../vault-llm" }
 # SQLCipher connection so no duplicate opens).
 vault-storage = { path = "../vault-storage" }
 
+# ADR-125 import step 1: the paste parser (pure, no I/O).
+vault-connectors = { path = "../vault-connectors" }
+
 # EmbeddingProvider trait — VaultAdapter::write / ::update embed the
 # new content before calling StorageBackend::write_memory /
 # update_memory (StorageBackend takes a pre-computed embedding).

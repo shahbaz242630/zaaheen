@@ -783,7 +783,10 @@ fn the_tool_contract_is_pinned_to_the_wire_version() {
     // 64bafc664287b3e09449bb4c093e38bfa87b287bbb769ce86e14967363a7d836 (CI,
     // Linux and macOS, ADR-SEC-021 D4c); wire 1 was
     // 2e062fb5bc6adb1a62b37ca9c33adb51dbfd2f59249e501d7fa6dfb9871309be.
-    const PINNED: &str = "bb7cf39e0f3b66bf78b82d6d28c854f08ffa4dcb72cc172dfad0c24e5a107aa1";
+    // Wire 9 (session 135, ADR-125): memory_read says a fact with no `as_of`
+    // was imported undated and is older than any dated fact; recorded from
+    // CI 2026-12-08 (Linux). Wire 8 was bb7cf39e0f3b66bf78b82d6d28c854f08ffa4dcb72cc172dfad0c24e5a107aa1.
+    const PINNED: &str = "270456ffccf20d293d8b0a1a5a6eb1ce78c7df6778f389b805314f8aad390e36";
 
     let server = StdioServer::new(Arc::new(NoVaultAdapter), Vec::new());
     let instructions = server.get_info().instructions.unwrap_or_default();
@@ -810,7 +813,7 @@ fn the_tool_contract_is_pinned_to_the_wire_version() {
     let actual = hasher.finalize().to_hex().to_string();
     assert_eq!(
         (WIRE, actual.as_str()),
-        (8, PINNED),
+        (9, PINNED),
         "The MCP tool contract changed. Relays and keepers from different \
          builds must not disagree about it silently: bump WIRE in \
          vault_app::keeper::handshake and set PINNED to {actual}."

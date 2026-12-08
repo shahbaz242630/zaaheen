@@ -404,6 +404,7 @@
               <span class="mem-list-links">
                 <button id="bin-empty" class="link-head danger hidden">Empty Recently deleted</button>
                 <button id="bin-toggle" class="link-head">Recently deleted</button>
+                <button id="import-toggle" class="link-head">Bring memories from another AI</button>
                 <button id="add-toggle" class="link-head">+ Add a memory</button>
               </span>
             </div>
@@ -426,6 +427,9 @@
                 <span id="add-err" class="err-note"></span>
               </div>
             </div>
+            <!-- Import step 1 (ADR-125). Built by app.js with DOM nodes and
+                 textContent only: the pasted text is untrusted. -->
+            <div id="import-panel" class="import-panel hidden"></div>
             <div id="mem-rows"></div>
           </div>
         </div>

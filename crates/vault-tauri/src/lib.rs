@@ -710,6 +710,7 @@ mod tests {
             ("keeper_start.rs", include_str!("keeper_start.rs")),
             ("guard.rs", include_str!("guard.rs")),
             ("commands/memory.rs", include_str!("commands/memory.rs")),
+            ("commands/import.rs", include_str!("commands/import.rs")),
             (
                 "commands/recently_deleted.rs",
                 include_str!("commands/recently_deleted.rs"),

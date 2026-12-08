@@ -366,6 +366,14 @@ fn args_for(tool: &str) -> Value {
         "admin_bin_empty" => json!({}),
         "admin_boundary_create" => json!({ "name": "work" }),
         "admin_agent_revoke" => json!({ "agent_name": "cursor" }),
+        "admin_import_check" => json!({ "text": "[2025-01-01] - The user likes tea." }),
+        "admin_import_similar" => json!({ "boundary": "default", "texts": ["x"] }),
+        "admin_import_save" => json!({
+            "source_kind": "other", "boundary": "default",
+            "items": [{ "line_no": 1, "text": "x" }]
+        }),
+        "admin_import_undo" => json!({ "batch_id": "x" }),
+        "admin_import_list" => json!({}),
         "admin_boundary_list"
         | "admin_agent_list"
         | "admin_engine_status"
@@ -616,14 +624,16 @@ async fn the_admin_server_serves_exactly_the_tools_in_the_table() {
 /// here (ADR-SEC-033 D1).
 #[test]
 fn the_admin_tool_contract_is_pinned_to_the_wire_version() {
-    // Wire 8 (session 113): admin contract unchanged; the number moved with
+    // Wire 9 (session 135): the five admin_import_* tools (ADR-125); the
+    // hash recorded 2026-12-08 on CI (macOS). Wire 8 (session 113): admin contract
+    // unchanged; the number moved with
     // the AI apps' contract (ADR-SEC-050). Wire 7 (session 109): the four
     // admin_bin_* tools (Recently deleted,
     // ADR-114); recorded 2026-10-23 on CI (macOS). Wires 4 to 6 were
     // f4d3f7faeca531a07e2e6dfbc93c7cf6d24fa7ead4fdb5e58ae16285edd2b6cf,
     // recorded 2026-09-24 on Windows under rmcp 3.4.1 (session 60, wire 4,
     // the first admin contract).
-    const PINNED_ADMIN: &str = "01c738218b798b9e2025eb133e156dbc469759f18f553fb8b44d4c64a04527e4";
+    const PINNED_ADMIN: &str = "abd3e558b2c3ff9db912ddeaad80b75cf515c43afc8322b60eccd81103afd8b1";
 
     let server = vault_app::admin::AdminServer::new(
         Arc::new(AdminHost::Locked(LockedHost::new(
@@ -647,7 +657,7 @@ fn the_admin_tool_contract_is_pinned_to_the_wire_version() {
     let actual = hasher.finalize().to_hex().to_string();
     assert_eq!(
         (vault_app::keeper::handshake::WIRE, actual.as_str()),
-        (8, PINNED_ADMIN),
+        (9, PINNED_ADMIN),
         "The admin tool contract changed: bump WIRE in \
          vault_app::keeper::handshake and set PINNED_ADMIN to {actual}."
     );

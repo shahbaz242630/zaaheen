@@ -15,6 +15,7 @@
 pub mod bin_ops;
 mod engine;
 mod host;
+pub mod import_ops;
 pub mod ops;
 mod server;
 mod store;

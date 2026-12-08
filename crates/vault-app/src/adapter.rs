@@ -587,6 +587,17 @@ impl VaultAdapter {
         let boundaries = self.storage.list_boundaries().await?;
         Ok(boundaries.iter().map(|b| b.memory_count).sum())
     }
+
+    /// The storage backend, for the import ops (ADR-125) that need its
+    /// import tables and the vector index. Crate-private.
+    pub(crate) fn storage(&self) -> &StorageBackend {
+        &self.storage
+    }
+
+    /// The embedder, for the import "similar" check (ADR-125 D-7).
+    pub(crate) fn embedding(&self) -> &Arc<dyn EmbeddingProvider> {
+        &self.embedding
+    }
 }
 
 #[cfg(test)]

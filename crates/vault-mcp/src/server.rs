@@ -902,7 +902,9 @@ impl StdioServer {
                        \n\
                        3. `as_of` is the fact-time anchor (when the fact \
                        became true in the world), NOT when it was added. \
-                       Newer `as_of` = more recent truth. If two facts conflict \
+                       Newer `as_of` = more recent truth. A fact with NO \
+                       `as_of` was imported without a date: treat it as older \
+                       than any dated fact. If two facts conflict \
                        on a SINGLE-VALUED attribute (the car they drive, where \
                        they live, their job, marital status), treat the one with \
                        the newer `as_of` — or an explicit replacement signal in \
