@@ -24,11 +24,24 @@ pub enum AdminHost {
 pub struct FullHost {
     app: Arc<Application>,
     engine: Arc<EngineCell>,
+    /// ADR-125 D-8: import saves and undos run one at a time, so a retried
+    /// chunk (or a double click) waits for the one still writing and then
+    /// finds its facts already saved, and an undo never races a save.
+    import_lock: Arc<tokio::sync::Mutex<()>>,
 }
 
 impl FullHost {
     pub fn new(app: Arc<Application>, engine: Arc<EngineCell>) -> Self {
-        Self { app, engine }
+        Self {
+            app,
+            engine,
+            import_lock: Arc::new(tokio::sync::Mutex::new(())),
+        }
+    }
+
+    /// The lock every import save and undo holds (ADR-125 D-8).
+    pub fn import_lock(&self) -> &Arc<tokio::sync::Mutex<()>> {
+        &self.import_lock
     }
 
     pub fn adapter(&self) -> &VaultAdapter {

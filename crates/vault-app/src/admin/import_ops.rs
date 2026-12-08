@@ -54,7 +54,11 @@ pub async fn import_check(adapter: &VaultAdapter, text: String) -> Result<CheckA
             Err(refusal.code().to_string())
         }
         Err(Err(e)) => {
-            tracing::warn!(target: "vault_app::import", error = %e, "import check failed");
+            tracing::warn!(
+                target: "vault_app::import",
+                error_kind = crate::import::error_kind(&e),
+                "import check failed"
+            );
             audit(adapter, "import_check", started, 0, Some(&e)).await;
             Err(code(&e))
         }
@@ -77,9 +81,11 @@ pub async fn import_similar(
 }
 
 /// `import_save`: save one chunk. Runs to the end in its own task even if
-/// the desktop stops waiting (ADR-125 D-8), so a chunk is never cut short.
+/// the desktop stops waiting (ADR-125 D-8), so a chunk is never cut short,
+/// and holds the import lock, so a retry waits for it and then adds nothing.
 pub async fn import_save(
     adapter: std::sync::Arc<crate::Application>,
+    lock: std::sync::Arc<tokio::sync::Mutex<()>>,
     batch_id: Option<String>,
     source_kind: String,
     boundary: String,
@@ -88,7 +94,8 @@ pub async fn import_save(
     let task = tokio::spawn(async move {
         let adapter = adapter.adapter();
         let started = Instant::now();
-        let result = save::save(
+        let result = save::save_serialized(
+            &lock,
             adapter,
             batch_id,
             &source_kind,
@@ -105,13 +112,23 @@ pub async fn import_save(
         .unwrap_or_else(|_| Err("import_failed".to_string()))
 }
 
-/// `import_undo`: undo a whole import.
-pub async fn import_undo(adapter: &VaultAdapter, batch_id: String) -> Result<UndoAnswer, String> {
-    let started = Instant::now();
-    let result = undo::undo(adapter, &batch_id, Utc::now()).await;
-    let n = result.as_ref().map_or(0, |a| a.removed);
-    audit(adapter, "import_undo", started, n, result.as_ref().err()).await;
-    result.map_err(|e| code(&e))
+/// `import_undo`: undo a whole import. Like a save, it holds the import lock
+/// and runs to the end in its own task.
+pub async fn import_undo(
+    adapter: std::sync::Arc<crate::Application>,
+    lock: std::sync::Arc<tokio::sync::Mutex<()>>,
+    batch_id: String,
+) -> Result<UndoAnswer, String> {
+    let task = tokio::spawn(async move {
+        let adapter = adapter.adapter();
+        let started = Instant::now();
+        let result = undo::undo_serialized(&lock, adapter, &batch_id, Utc::now()).await;
+        let n = result.as_ref().map_or(0, |a| a.removed);
+        audit(adapter, "import_undo", started, n, result.as_ref().err()).await;
+        result.map_err(|e| code(&e))
+    });
+    task.await
+        .unwrap_or_else(|_| Err("import_failed".to_string()))
 }
 
 /// `import_list`: the imports, newest first.

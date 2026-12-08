@@ -19,7 +19,7 @@ Choose the area as described in topic `areas` (default to **personal** when the 
 ## Reading (memory_read and memory_search)
 
 - Ask `memory_read` one natural question per call. Read `relevant_facts` even when `abstain` is true: they are the closest matches for you to judge. If none answers the question, say so plainly ("I don't have your favourite city saved") and offer to save it.
-- If two facts conflict about something that has one value (where the user lives, their job), the one with the newer `as_of`, or wording like "now" or "moved to", is current.
+- If two facts conflict about something that has one value (where the user lives, their job), the one with the newer `as_of`, or wording like "now" or "moved to", is current. A fact with no `as_of` was imported without a date: treat it as older than any dated fact.
 - `memory_search` returns a ranked list. If `weak_match` is true, nothing really matched; do not keep rephrasing the same search.
 
 ## Memory types in the app

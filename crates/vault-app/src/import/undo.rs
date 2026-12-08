@@ -78,43 +78,86 @@ pub async fn undo(
         .iter()
         .filter(|m| batch_of(m) == Some(batch_id))
         .collect();
+    let live: HashSet<MemoryId> = everything.iter().map(|m| m.id).collect();
+    // Facts this import recorded but which are no longer live rows: moved
+    // to Recently deleted by an earlier, interrupted undo (or by the user).
+    // Counting them as removed lets a retry finish the job.
+    let mut removed: HashSet<MemoryId> = storage
+        .import_item_memory_ids(batch_id)
+        .await?
+        .into_iter()
+        .filter(|id| !live.contains(id))
+        .collect();
     let member_ids: HashSet<MemoryId> = members.iter().map(|m| m.id).collect();
 
     let mut answer = UndoAnswer::default();
-    let mut removed_ids = Vec::new();
     for m in &members {
         if m.superseded_by.is_some() {
             answer.already_combined += 1;
             continue;
         }
         adapter.delete_as(m.id, BinBy::User).await?;
-        removed_ids.push(m.id);
+        removed.insert(m.id);
         answer.removed += 1;
     }
 
-    // D-12: bring back what only this import retired.
+    // D-12: bring back what only this import's removed facts had retired
+    // or folded away.
+    let reason = format!("import {batch_id} undone");
     for m in &everything {
-        if m.valid_until.is_none() || member_ids.contains(&m.id) {
+        if member_ids.contains(&m.id) || removed.contains(&m.id) {
+            continue;
+        }
+        // The nightly dedup folded this fact into one the import created.
+        if let Some(survivor) = m.superseded_by {
+            if removed.contains(&survivor)
+                && storage
+                    .release_supersession(m.id, survivor, reason.clone())
+                    .await?
+            {
+                answer.restored += 1;
+            }
+            continue;
+        }
+        if m.valid_until.is_none() {
             continue;
         }
         let winners: Vec<MemoryId> = retired_by(m)
             .into_iter()
-            .filter(|w| member_ids.contains(w))
+            .filter(|w| removed.contains(w))
             .collect();
         if winners.is_empty() {
             continue;
         }
         if storage
-            .release_retirement(m.id, winners, format!("import {batch_id} undone"))
+            .release_retirement(m.id, winners, reason.clone())
             .await?
         {
             answer.restored += 1;
         }
     }
 
-    storage.forget_import_items(removed_ids).await?;
+    storage
+        .forget_import_items(removed.into_iter().collect())
+        .await?;
     storage.mark_import_batch_undone(batch_id, now).await?;
     Ok(answer)
+}
+
+/// [`undo`] holding the import lock (ADR-125 D-8), so it never races a save
+/// still writing into the same import.
+///
+/// # Errors
+///
+/// As [`undo`].
+pub async fn undo_serialized(
+    lock: &tokio::sync::Mutex<()>,
+    adapter: &VaultAdapter,
+    batch_id: &str,
+    now: DateTime<Utc>,
+) -> VaultResult<UndoAnswer> {
+    let _held = lock.lock().await;
+    undo(adapter, batch_id, now).await
 }
 
 /// One import for the "Your imports" list.

@@ -12,6 +12,9 @@ use tauri::State;
 
 use crate::guard::{Entitled, Entitlement};
 use crate::link::{decoded, KeeperLink, Kind};
+// Decoded at the IPC boundary (BRD §11.12): a malformed item is refused
+// here, before anything is forwarded or logged.
+use vault_app::import::save::SaveItem;
 
 /// The largest paste the keeper takes (BRD §11.7.1).
 pub const MAX_PASTE_BYTES: usize = vault_app::import::MAX_PASTE_BYTES;
@@ -91,9 +94,9 @@ pub async fn import_save_inner(
     batch_id: Option<String>,
     source_kind: String,
     boundary: String,
-    items: Vec<Value>,
+    items: Vec<SaveItem>,
 ) -> Result<Value, String> {
-    let size: usize = items.iter().map(|i| i.to_string().len()).sum();
+    let size: usize = items.iter().map(|i| i.text.len() + 32).sum();
     if items.len() > MAX_SAVE_ITEMS || size > MAX_PASTE_BYTES {
         return Err(ERR_TOO_MANY.to_string());
     }
@@ -119,7 +122,7 @@ pub async fn import_save(
     batch_id: Option<String>,
     source_kind: String,
     boundary: String,
-    items: Vec<Value>,
+    items: Vec<SaveItem>,
 ) -> Result<Value, String> {
     let entitled = entitlement.require().await?;
     import_save_inner(

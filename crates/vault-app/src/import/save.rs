@@ -17,6 +17,7 @@ use vault_connectors::import::flags::is_hidden;
 use vault_connectors::import::MAX_FACT_CHARS;
 use vault_core::{Boundary, MemoryType, NewMemory, VaultError, VaultResult};
 use vault_mcp::Adapter;
+use vault_storage::MemoryFilter;
 
 use super::{
     canonical, dated_valid_from, fingerprint, known_facts, oldest_valid_from, today,
@@ -53,6 +54,10 @@ pub enum SkipReason {
     ImportedBefore,
     /// The save itself failed (logged, without content).
     Failed,
+    /// A dated fact sent after this import already saved undated ones: the
+    /// undated ones would then look newer than it (D-6). The desktop sends
+    /// dated facts first, so only a misbehaving client sees this.
+    DatedAfterUndated,
 }
 
 /// One skipped item.
@@ -101,6 +106,10 @@ pub async fn save(
     if items.len() > MAX_SAVE_ITEMS {
         return Err(VaultError::InvalidInput("import_too_many_items".into()));
     }
+    if items.is_empty() {
+        // No empty batch in "Your imports".
+        return Err(VaultError::InvalidInput("import_empty".into()));
+    }
     let area = Boundary::new(boundary)
         .map_err(|_| VaultError::InvalidInput("import_unknown_area".into()))?;
     let areas = adapter.list_boundaries().await?;
@@ -109,6 +118,7 @@ pub async fn save(
     }
 
     let storage = adapter.storage();
+    let continuing = batch_id.is_some();
     let batch_id = match batch_id {
         None => {
             let id = Uuid::new_v4().to_string();
@@ -148,6 +158,41 @@ pub async fn save(
                 line_no: item.line_no,
                 reason,
             }),
+        }
+    }
+    // D-6 across chunks: once this import holds undated facts, a later dated
+    // fact could be older than them, so it is refused rather than allowed
+    // to make the undated ones look newer.
+    if continuing && prepared.iter().any(|p| p.valid_from.is_some()) {
+        let batch_has_undated = storage
+            .list_memories(
+                MemoryFilter {
+                    include_superseded: true,
+                    include_archived: true,
+                    ..MemoryFilter::default()
+                },
+                None,
+            )
+            .await?
+            .iter()
+            .any(|m| {
+                m.metadata.get("import").is_some_and(|i| {
+                    i.get("batch").and_then(serde_json::Value::as_str) == Some(batch_id.as_str())
+                        && i.get("date").is_some_and(serde_json::Value::is_null)
+                })
+            });
+        if batch_has_undated {
+            prepared.retain(|p| {
+                if p.valid_from.is_some() {
+                    skipped.push(Skipped {
+                        line_no: p.line_no,
+                        reason: SkipReason::DatedAfterUndated,
+                    });
+                    false
+                } else {
+                    true
+                }
+            });
         }
     }
     let oldest_dated = prepared.iter().filter_map(|p| p.valid_from).min();
@@ -202,7 +247,7 @@ pub async fn save(
                 tracing::warn!(
                     target: "vault_app::import",
                     line_no = p.line_no,
-                    error_kind = %error_kind(&e),
+                    error_kind = super::error_kind(&e),
                     "an imported fact could not be saved"
                 );
                 skipped.push(Skipped {
@@ -243,6 +288,10 @@ fn prepare(item: &SaveItem, today: NaiveDate, now: DateTime<Utc>) -> Result<Prep
         return Err(SkipReason::TooLong);
     }
     let text = normalize_for_canonical_save(&cleaned).map_err(|_| SkipReason::Unusable)?;
+    // Normalization can lengthen a fact ("I" becomes "The user").
+    if text.chars().count() > MAX_FACT_CHARS {
+        return Err(SkipReason::TooLong);
+    }
     let date = match item.date.as_deref() {
         None | Some("") => None,
         Some(s) => {
@@ -262,12 +311,22 @@ fn prepare(item: &SaveItem, today: NaiveDate, now: DateTime<Utc>) -> Result<Prep
     })
 }
 
-/// A short, content-free name for an error (for the log).
-fn error_kind(e: &VaultError) -> &'static str {
-    match e {
-        VaultError::InvalidInput(_) => "invalid_input",
-        VaultError::Storage(_) => "storage",
-        VaultError::NotFound(_) => "not_found",
-        _ => "other",
-    }
+/// [`save`] holding the import lock (ADR-125 D-8): two saves (a retry, a
+/// double click) never run at once, so the second finds the first's facts
+/// already saved. The admin op calls this.
+///
+/// # Errors
+///
+/// As [`save`].
+pub async fn save_serialized(
+    lock: &tokio::sync::Mutex<()>,
+    adapter: &VaultAdapter,
+    batch_id: Option<String>,
+    source_kind: &str,
+    boundary: &str,
+    items: Vec<SaveItem>,
+    now: DateTime<Utc>,
+) -> VaultResult<SaveAnswer> {
+    let _held = lock.lock().await;
+    save(adapter, batch_id, source_kind, boundary, items, now).await
 }

@@ -397,9 +397,7 @@ impl AdminServer {
             Ok(full) => full,
             Err(r) => return Ok(r),
         };
-        if p.text.len() > vault_connectors::import::MAX_PASTE_BYTES {
-            return Ok(refused("import_too_large"));
-        }
+        // Oversize is refused (and audited) by the parser's first check.
         done(import_ops::import_check(full.adapter(), p.text).await)
     }
 
@@ -443,6 +441,7 @@ impl AdminServer {
         done(
             import_ops::import_save(
                 Arc::clone(full.app()),
+                Arc::clone(full.import_lock()),
                 p.batch_id,
                 p.source_kind,
                 p.boundary,
@@ -461,7 +460,14 @@ impl AdminServer {
             Ok(full) => full,
             Err(r) => return Ok(r),
         };
-        done(import_ops::import_undo(full.adapter(), p.batch_id).await)
+        done(
+            import_ops::import_undo(
+                Arc::clone(full.app()),
+                Arc::clone(full.import_lock()),
+                p.batch_id,
+            )
+            .await,
+        )
     }
 
     #[tool(description = "Import: the imports, newest first (ADR-125).")]

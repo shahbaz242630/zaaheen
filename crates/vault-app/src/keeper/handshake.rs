@@ -110,8 +110,9 @@ pub const MAGIC: &[u8; 4] = b"ZKH1";
 /// purpose 4, so an old side is told to restart, as for every bump.
 ///
 /// 9 (session 135, ADR-125): the admin contract gains the five
-/// `admin_import_*` tools (import step 1). The AI apps' tool contract is
-/// unchanged and moves with this number.
+/// `admin_import_*` tools (import step 1), and `memory_read`'s description
+/// says a fact with no `as_of` was imported undated and is older than any
+/// dated fact (the read answer omits `as_of` for those).
 pub const WIRE: u16 = 9;
 
 /// Fresh random bytes each side contributes per connection.

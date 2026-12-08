@@ -765,6 +765,49 @@ impl StorageBackend {
         })
     }
 
+    /// Undo a supersession (ADR-125 D-12, undo of an import): when the
+    /// nightly tidy-up folded a fact into one the import created and the
+    /// import is undone, the folded fact must come back. Clears
+    /// `superseded_by` only if it still points at `removed_survivor`
+    /// (`Ok(true)`); anything else is left as it is. Metadata-only, one
+    /// transaction, one `memory.update` audit row.
+    ///
+    /// # Errors
+    ///
+    /// [`VaultError::NotFound`] for an unknown id; [`VaultError::Storage`] on
+    /// a write failure.
+    pub async fn release_supersession(
+        &self,
+        memory_id: MemoryId,
+        removed_survivor: MemoryId,
+        reason: String,
+    ) -> VaultResult<bool> {
+        self.metadata
+            .with_transaction(move |tx| {
+                let memory = tx_get_memory(tx, &memory_id)?.ok_or_else(|| {
+                    VaultError::NotFound(format!("memory {memory_id} does not exist"))
+                })?;
+                if memory.superseded_by != Some(removed_survivor) {
+                    return Ok(false);
+                }
+                let mut updated = memory;
+                updated.superseded_by = None;
+                updated.validate()?;
+                tx_update_memory(tx, &updated)?;
+                let mut pending =
+                    PendingAuditEvent::success(AuditEventType::MemoryUpdate, ActorKind::System)
+                        .with_resource("memory", memory_id.to_string())
+                        .with_boundary(updated.boundary.clone());
+                pending.details_json = format!(
+                    r#"{{"superseded_by":null,"reason":{}}}"#,
+                    json_string(&reason)
+                );
+                tx_append_audit(tx, pending)?;
+                Ok(true)
+            })
+            .await
+    }
+
     /// Undo part of a retirement (ADR-125 D-12, undo of an import): remove
     /// `removed_winners` from the fact's `metadata.retired_by`. Only when
     /// that leaves no winner is the fact brought back (`valid_until`

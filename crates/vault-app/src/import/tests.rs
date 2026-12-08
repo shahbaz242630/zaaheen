@@ -295,12 +295,28 @@ async fn bad_items_are_refused_one_by_one_and_bad_requests_whole() {
         ]
     );
 
-    let bad_source = save(&f.adapter, None, "elsewhere", "personal", vec![], now).await;
+    let bad_source = save(
+        &f.adapter,
+        None,
+        "elsewhere",
+        "personal",
+        vec![item(1, "x", None)],
+        now,
+    )
+    .await;
     assert!(bad_source
         .unwrap_err()
         .to_string()
         .contains("import_bad_source"));
-    let bad_area = save(&f.adapter, None, "other", "nowhere", vec![], now).await;
+    let bad_area = save(
+        &f.adapter,
+        None,
+        "other",
+        "nowhere",
+        vec![item(1, "x", None)],
+        now,
+    )
+    .await;
     assert!(bad_area
         .unwrap_err()
         .to_string()
@@ -502,4 +518,159 @@ async fn similar_finds_an_active_neighbour_and_ignores_retired_ones() {
         .map(|n| n.to_string())
         .collect();
     assert!(similar(&f.adapter, "personal", too_many).await.is_err());
+}
+
+#[tokio::test]
+async fn an_empty_first_chunk_makes_no_batch() {
+    let f = fixture().await;
+    let r = save(&f.adapter, None, "other", "personal", vec![], Utc::now()).await;
+    assert!(r.unwrap_err().to_string().contains("import_empty"));
+    assert!(list(&f.adapter).await.unwrap().is_empty());
+}
+
+/// D-8: two saves of the same chunk at once (a retry, a double click) add
+/// each fact once.
+#[tokio::test]
+async fn two_saves_at_once_add_each_fact_once() {
+    let f = fixture().await;
+    let lock = tokio::sync::Mutex::new(());
+    let now = Utc::now();
+    let items = || {
+        (1..=10)
+            .map(|n| item(n, &format!("Fact number {n}"), None))
+            .collect::<Vec<_>>()
+    };
+    let (a, b) = tokio::join!(
+        super::save::save_serialized(&lock, &f.adapter, None, "other", "personal", items(), now),
+        super::save::save_serialized(&lock, &f.adapter, None, "other", "personal", items(), now),
+    );
+    let added = a.unwrap().added.len() + b.unwrap().added.len();
+    assert_eq!(added, 10);
+    let imported = all(&f)
+        .await
+        .into_iter()
+        .filter(|m| m.source_agent.as_deref() == Some("import"))
+        .count();
+    assert_eq!(imported, 10, "no duplicates");
+}
+
+/// D-6 across chunks: a dated fact after undated ones is refused, so the
+/// undated ones can never look newer than it.
+#[tokio::test]
+async fn a_dated_fact_after_undated_ones_is_refused() {
+    let f = fixture().await;
+    let now = Utc::now();
+    let first = save(
+        &f.adapter,
+        None,
+        "other",
+        "personal",
+        vec![item(1, "Likes rain", None)],
+        now,
+    )
+    .await
+    .unwrap();
+    let second = save(
+        &f.adapter,
+        Some(first.batch_id),
+        "other",
+        "personal",
+        vec![
+            item(2, "Lived in Oslo", Some("2010-01-01")),
+            item(3, "Likes snow", None),
+        ],
+        now,
+    )
+    .await
+    .unwrap();
+    assert_eq!(second.added, vec![3]);
+    assert_eq!(second.skipped[0].reason, SkipReason::DatedAfterUndated);
+}
+
+/// D-12: a typed fact the nightly dedup folded into an imported one comes
+/// back when the import is undone.
+#[tokio::test]
+async fn undo_unfolds_a_typed_fact_merged_into_an_imported_one() {
+    let f = fixture().await;
+    let typed_id = typed(&f, "The user lives in Paris.", None).await;
+    let now = Utc::now();
+    let r = save(
+        &f.adapter,
+        None,
+        "other",
+        "personal",
+        vec![item(1, "Lives in Paris, France", Some("2025-01-01"))],
+        now,
+    )
+    .await
+    .unwrap();
+    let imported_id = all(&f)
+        .await
+        .into_iter()
+        .find(|m| m.content == "Lives in Paris, France.")
+        .unwrap()
+        .id;
+    f.storage()
+        .mark_superseded(typed_id, imported_id)
+        .await
+        .unwrap();
+
+    let undone = undo(&f.adapter, &r.batch_id, now).await.unwrap();
+    assert_eq!((undone.removed, undone.restored), (1, 1));
+    let back = f
+        .storage()
+        .metadata()
+        .get_memory(&typed_id)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(back.superseded_by, None, "the typed fact is current again");
+}
+
+/// An undo interrupted after some facts were binned: the retry finishes
+/// (the binned facts' fingerprints are forgotten, so they can be imported
+/// again).
+#[tokio::test]
+async fn an_interrupted_undo_is_finished_by_the_retry() {
+    let f = fixture().await;
+    let now = Utc::now();
+    let r = save(
+        &f.adapter,
+        None,
+        "other",
+        "personal",
+        vec![item(1, "Likes figs", None), item(2, "Likes dates", None)],
+        now,
+    )
+    .await
+    .unwrap();
+    let figs = all(&f)
+        .await
+        .into_iter()
+        .find(|m| m.content == "Likes figs.")
+        .unwrap()
+        .id;
+    // The first attempt got as far as binning one fact.
+    f.adapter
+        .delete_as(figs, vault_storage::BinBy::User)
+        .await
+        .unwrap();
+
+    let undone = undo(&f.adapter, &r.batch_id, now).await.unwrap();
+    assert_eq!(undone.removed, 1, "the one still live");
+    let again = save(
+        &f.adapter,
+        None,
+        "other",
+        "personal",
+        vec![item(1, "Likes figs", None)],
+        now,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        again.added,
+        vec![1],
+        "the binned fact's fingerprint was forgotten"
+    );
 }

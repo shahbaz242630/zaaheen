@@ -107,6 +107,19 @@ pub(crate) fn today(now: DateTime<Utc>) -> NaiveDate {
     now.date_naive()
 }
 
+/// A short, content-free name for an error (for the log): a `VaultError`'s
+/// own text can carry what it was about, so it is never logged here.
+pub(crate) fn error_kind(e: &vault_core::VaultError) -> &'static str {
+    use vault_core::VaultError;
+    match e {
+        VaultError::InvalidInput(_) => "invalid_input",
+        VaultError::Storage(_) => "storage",
+        VaultError::NotFound(_) => "not_found",
+        VaultError::Embedding(_) => "embedding",
+        _ => "other",
+    }
+}
+
 /// The neighbours fetched per similar lookup (crate-visible for `check`).
 pub(crate) const fn similar_neighbours() -> usize {
     SIMILAR_NEIGHBOURS
