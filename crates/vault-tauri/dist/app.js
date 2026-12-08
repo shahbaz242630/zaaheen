@@ -1650,7 +1650,7 @@ const IMPORT_LANES = [
   { key: "new", title: "New" },
   { key: "similar", title: "Similar to something you have" },
   { key: "check", title: "Check these" },
-  { key: "known", title: "Already in your memory" },
+  { key: "known", title: "Already saved or repeated" },
 ];
 
 function renderImportReview() {
