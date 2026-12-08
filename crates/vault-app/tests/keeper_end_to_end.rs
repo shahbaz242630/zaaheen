@@ -785,8 +785,8 @@ fn the_tool_contract_is_pinned_to_the_wire_version() {
     // 2e062fb5bc6adb1a62b37ca9c33adb51dbfd2f59249e501d7fa6dfb9871309be.
     // Wire 9 (session 135, ADR-125): memory_read says a fact with no `as_of`
     // was imported undated and is older than any dated fact; recorded from
-    // CI. Wire 8 was bb7cf39e0f3b66bf78b82d6d28c854f08ffa4dcb72cc172dfad0c24e5a107aa1.
-    const PINNED: &str = "recorded-from-ci-after-the-undated-as-of-line";
+    // CI 2026-12-08 (Linux). Wire 8 was bb7cf39e0f3b66bf78b82d6d28c854f08ffa4dcb72cc172dfad0c24e5a107aa1.
+    const PINNED: &str = "270456ffccf20d293d8b0a1a5a6eb1ce78c7df6778f389b805314f8aad390e36";
 
     let server = StdioServer::new(Arc::new(NoVaultAdapter), Vec::new());
     let instructions = server.get_info().instructions.unwrap_or_default();
