@@ -451,6 +451,9 @@ impl StorageBackend {
                             params![id_for_closure.to_string()],
                         )
                         .map_err(|e| VaultError::Storage(format!("delete memory: {e}")))?;
+                    // ADR-SEC-058: a memory deleted for good (no bin copy)
+                    // takes its import fingerprint with it.
+                    crate::import_store::tx_sweep_orphan_import_items(tx)?;
 
                     let mut pending = PendingAuditEvent::success(
                         AuditEventType::MemoryDelete,
@@ -682,6 +685,25 @@ impl StorageBackend {
         valid_until_at: DateTime<Utc>,
         reason: String,
     ) -> VaultResult<Ack> {
+        self.invalidate_with_winners(memory_id, valid_until_at, reason, Vec::new())
+            .await
+    }
+
+    /// [`Self::invalidate`] that also records, on the retired fact, which
+    /// facts retired it: `metadata.retired_by` gains `winners` (no repeats),
+    /// in the same transaction (ADR-125 D-12). Undoing an import uses it to
+    /// bring back a fact that only the import's facts had retired.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::invalidate`].
+    pub async fn invalidate_with_winners(
+        &self,
+        memory_id: MemoryId,
+        valid_until_at: DateTime<Utc>,
+        reason: String,
+        winners: Vec<MemoryId>,
+    ) -> VaultResult<Ack> {
         let metadata = self.metadata.clone();
         let committed_at: DateTime<Utc> = metadata
             .with_transaction(move |tx| {
@@ -713,6 +735,9 @@ impl StorageBackend {
 
                 let mut updated = memory;
                 updated.valid_until = Some(valid_until_at);
+                if !winners.is_empty() {
+                    add_retired_by(&mut updated.metadata, &winners);
+                }
                 let boundary_for_audit = updated.boundary.clone();
                 updated.validate()?;
                 tx_update_memory(tx, &updated)?;
@@ -738,6 +763,83 @@ impl StorageBackend {
             memory_id,
             sqlite_committed_at: committed_at,
         })
+    }
+
+    /// Undo part of a retirement (ADR-125 D-12, undo of an import): remove
+    /// `removed_winners` from the fact's `metadata.retired_by`. Only when
+    /// that leaves no winner is the fact brought back (`valid_until`
+    /// cleared, `Ok(true)`). A fact retired for any other reason (no
+    /// `retired_by`, e.g. a planned expiry or an older retirement) is never
+    /// revived, and a fact still retired by another winner stays retired.
+    /// Metadata-only, one transaction, one `memory.update` audit row when
+    /// anything changes.
+    ///
+    /// # Errors
+    ///
+    /// [`VaultError::NotFound`] for an unknown id; [`VaultError::Storage`] on
+    /// a write failure.
+    pub async fn release_retirement(
+        &self,
+        memory_id: MemoryId,
+        removed_winners: Vec<MemoryId>,
+        reason: String,
+    ) -> VaultResult<bool> {
+        self.metadata
+            .with_transaction(move |tx| {
+                let memory = tx_get_memory(tx, &memory_id)?.ok_or_else(|| {
+                    VaultError::NotFound(format!("memory {memory_id} does not exist"))
+                })?;
+                if memory.valid_until.is_none() {
+                    return Ok(false);
+                }
+                let removed: Vec<serde_json::Value> = removed_winners
+                    .iter()
+                    .map(|w| serde_json::Value::String(w.to_string()))
+                    .collect();
+                let mut updated = memory;
+                let Some(list) = updated
+                    .metadata
+                    .get_mut(RETIRED_BY_KEY)
+                    .and_then(serde_json::Value::as_array_mut)
+                else {
+                    return Ok(false);
+                };
+                let before = list.len();
+                if before == 0 {
+                    return Ok(false);
+                }
+                list.retain(|w| !removed.contains(w));
+                if list.len() == before {
+                    return Ok(false);
+                }
+                let restored = list.is_empty();
+                if restored {
+                    updated.valid_until = None;
+                    if let Some(obj) = updated.metadata.as_object_mut() {
+                        obj.remove(RETIRED_BY_KEY);
+                    }
+                }
+                updated.validate()?;
+                tx_update_memory(tx, &updated)?;
+                let mut pending =
+                    PendingAuditEvent::success(AuditEventType::MemoryUpdate, ActorKind::System)
+                        .with_resource("memory", memory_id.to_string())
+                        .with_boundary(updated.boundary.clone());
+                pending.details_json = if restored {
+                    format!(
+                        r#"{{"valid_until":null,"reason":{}}}"#,
+                        json_string(&reason)
+                    )
+                } else {
+                    format!(
+                        r#"{{"retired_by_reduced":true,"reason":{}}}"#,
+                        json_string(&reason)
+                    )
+                };
+                tx_append_audit(tx, pending)?;
+                Ok(restored)
+            })
+            .await
     }
 
     /// Apply a deterministic dedup atomically: supersede every loser into the
@@ -1328,6 +1430,35 @@ fn tx_delete_pending_sync(tx: &rusqlite::Transaction<'_>, memory_id: MemoryId) -
     )
     .map_err(|e| VaultError::Storage(format!("delete pending_sync (in tx): {e}")))?;
     Ok(())
+}
+
+/// Metadata key listing the facts that retired this one (ADR-125 D-12).
+pub const RETIRED_BY_KEY: &str = "retired_by";
+
+/// Add `winners` to `metadata.retired_by` (a list of id strings), keeping
+/// the existing entries and never repeating one. A non-object metadata is
+/// replaced by an object (it conventionally is one).
+fn add_retired_by(metadata: &mut serde_json::Value, winners: &[MemoryId]) {
+    if !metadata.is_object() {
+        *metadata = serde_json::json!({});
+    }
+    let Some(obj) = metadata.as_object_mut() else {
+        return;
+    };
+    let entry = obj
+        .entry(RETIRED_BY_KEY)
+        .or_insert_with(|| serde_json::Value::Array(Vec::new()));
+    if !entry.is_array() {
+        *entry = serde_json::Value::Array(Vec::new());
+    }
+    if let Some(list) = entry.as_array_mut() {
+        for w in winners {
+            let s = serde_json::Value::String(w.to_string());
+            if !list.contains(&s) {
+                list.push(s);
+            }
+        }
+    }
 }
 
 /// Encode `s` as a JSON string literal (with surrounding quotes, embedded

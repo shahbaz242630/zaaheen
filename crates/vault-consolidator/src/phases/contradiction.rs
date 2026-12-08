@@ -369,6 +369,8 @@ pub async fn judge_candidate_pairs(
 ) -> VaultResult<ContradictionVerdict> {
     let mut stale_ids: Vec<MemoryId> = Vec::new();
     let mut reasons: Vec<String> = Vec::new();
+    let mut retired_by: std::collections::BTreeMap<MemoryId, Vec<MemoryId>> =
+        std::collections::BTreeMap::new();
 
     for &(a, b) in pairs {
         let verdict = match detect_pair_contradiction(a, b, llm).await {
@@ -416,6 +418,12 @@ pub async fn judge_candidate_pairs(
                 continue;
             }
         };
+        // ADR-125 D-12: remember which newer fact retired it.
+        let winner = if stale == a.id { b.id } else { a.id };
+        let winners = retired_by.entry(stale).or_default();
+        if !winners.contains(&winner) {
+            winners.push(winner);
+        }
         if !stale_ids.contains(&stale) {
             stale_ids.push(stale);
             reasons.push(verdict.reasoning);
@@ -425,6 +433,7 @@ pub async fn judge_candidate_pairs(
     Ok(ContradictionVerdict {
         stale_memory_ids: stale_ids,
         reasoning: reasons.join("; "),
+        retired_by,
     })
 }
 
@@ -530,6 +539,11 @@ pub struct ContradictionVerdict {
     /// The model's natural-language explanation; recorded in the invalidate
     /// audit event for each retired fact.
     pub reasoning: String,
+    /// ADR-125 D-12: for each stale id, the newer fact(s) that retired it, so
+    /// the retirement can be undone if those facts are removed (undo of an
+    /// import). Filled by the pairwise judge; empty from the N-ary judge.
+    #[serde(default)]
+    pub retired_by: std::collections::BTreeMap<MemoryId, Vec<MemoryId>>,
 }
 
 /// Single N-ary judge over the whole group — the bounded-cost fallback for
@@ -981,6 +995,12 @@ mod tests {
             verdict.stale_memory_ids,
             vec![tesla_id],
             "recency must retire the OLDER Tesla even though the model labelled the newer Rivian stale"
+        );
+        // ADR-125 D-12: the newer Rivian is recorded as what retired Tesla.
+        assert_eq!(
+            verdict.retired_by.get(&tesla_id),
+            Some(&vec![rivian_id]),
+            "the winner is recorded for undo"
         );
         assert!(
             !verdict.stale_memory_ids.contains(&rivian_id),

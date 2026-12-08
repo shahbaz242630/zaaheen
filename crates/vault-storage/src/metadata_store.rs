@@ -185,6 +185,11 @@ impl MetadataStore {
             .map_err(|e| VaultError::Storage(format!("enable foreign_keys: {e}")))?;
         conn.pragma_update(None, "synchronous", "NORMAL")
             .map_err(|e| VaultError::Storage(format!("set synchronous: {e}")))?;
+        // ADR-SEC-058: temporary tables and sort spills stay in memory, so a
+        // large import (or any big query) never writes temp pages to disk.
+        // The WAL itself is SQLCipher-encrypted.
+        conn.pragma_update(None, "temp_store", "MEMORY")
+            .map_err(|e| VaultError::Storage(format!("set temp_store: {e}")))?;
 
         migrations::run(&mut conn)?;
 
@@ -308,6 +313,8 @@ impl MetadataStore {
                     params![id.to_string()],
                 )
                 .map_err(|e| VaultError::Storage(format!("delete memory: {e}")))?;
+            // ADR-SEC-058: the import fingerprint goes with the memory.
+            crate::import_store::tx_sweep_orphan_import_items(&tx)?;
             let mut pending =
                 PendingAuditEvent::success(AuditEventType::MemoryDelete, ActorKind::System)
                     .with_resource("memory", id.to_string());
@@ -1383,6 +1390,20 @@ mod tests {
             .unwrap();
         assert_eq!(by_since.len(), 4);
         assert_eq!(ids(by_since), ids(by_cursor));
+    }
+
+    /// ADR-SEC-058: temp tables and sort spills stay in memory (2 = MEMORY).
+    #[tokio::test]
+    async fn temp_store_is_memory() {
+        let (_tmp, store) = make_store().await;
+        let mode: i64 = store
+            .with_conn_blocking(|conn| {
+                conn.query_row("PRAGMA temp_store", [], |r| r.get(0))
+                    .map_err(|e| VaultError::Storage(e.to_string()))
+            })
+            .await
+            .unwrap();
+        assert_eq!(mode, 2);
     }
 
     /// The order is total: two lists of the same rows agree exactly.
