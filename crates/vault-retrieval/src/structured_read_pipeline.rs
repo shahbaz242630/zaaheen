@@ -692,11 +692,12 @@ impl StructuredReadPipeline {
             .into_iter()
             .map(|c| {
                 let topic = topic_lookup.get(&c.memory.id).cloned();
+                let as_of = shown_as_of(&c.memory);
                 RelevantFact {
                     fact: c.memory.content,
                     topic,
                     memory_id: c.memory.id.0.to_string(),
-                    as_of: shown_as_of(&c.memory),
+                    as_of,
                     confidence: c.memory.confidence,
                     source_agent: c.memory.source_agent,
                 }
