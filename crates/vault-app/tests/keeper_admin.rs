@@ -366,6 +366,14 @@ fn args_for(tool: &str) -> Value {
         "admin_bin_empty" => json!({}),
         "admin_boundary_create" => json!({ "name": "work" }),
         "admin_agent_revoke" => json!({ "agent_name": "cursor" }),
+        "admin_import_check" => json!({ "text": "[2025-01-01] - The user likes tea." }),
+        "admin_import_similar" => json!({ "boundary": "default", "texts": ["x"] }),
+        "admin_import_save" => json!({
+            "source_kind": "other", "boundary": "default",
+            "items": [{ "line_no": 1, "text": "x" }]
+        }),
+        "admin_import_undo" => json!({ "batch_id": "x" }),
+        "admin_import_list" => json!({}),
         "admin_boundary_list"
         | "admin_agent_list"
         | "admin_engine_status"
@@ -617,7 +625,7 @@ async fn the_admin_server_serves_exactly_the_tools_in_the_table() {
 #[test]
 fn the_admin_tool_contract_is_pinned_to_the_wire_version() {
     // Wire 9 (session 135): the five admin_import_* tools (ADR-125); the
-    // hash is recorded from CI. Wire 8 (session 113): admin contract
+    // hash recorded 2026-12-08 on CI (macOS). Wire 8 (session 113): admin contract
     // unchanged; the number moved with
     // the AI apps' contract (ADR-SEC-050). Wire 7 (session 109): the four
     // admin_bin_* tools (Recently deleted,
@@ -625,7 +633,7 @@ fn the_admin_tool_contract_is_pinned_to_the_wire_version() {
     // f4d3f7faeca531a07e2e6dfbc93c7cf6d24fa7ead4fdb5e58ae16285edd2b6cf,
     // recorded 2026-09-24 on Windows under rmcp 3.4.1 (session 60, wire 4,
     // the first admin contract).
-    const PINNED_ADMIN: &str = "recorded-from-ci-after-the-admin-import-tools";
+    const PINNED_ADMIN: &str = "abd3e558b2c3ff9db912ddeaad80b75cf515c43afc8322b60eccd81103afd8b1";
 
     let server = vault_app::admin::AdminServer::new(
         Arc::new(AdminHost::Locked(LockedHost::new(
