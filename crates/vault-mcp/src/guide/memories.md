@@ -39,6 +39,18 @@ The app shows each memory's type at the start of its line: **fact** (a fact abou
 4. Choose the **Area**. Saving stays off until one is chosen.
 5. Click **Keep this memory** (or **cancel**).
 
+## Bringing memories from another AI
+
+The user can bring what another AI app remembers about them into Zaaheen, in the app (not through you):
+
+1. **Memories** tab, click **Bring memories from another AI**.
+2. Choose where it comes from, click **Copy the question**, and ask it in the other AI app in a new chat.
+3. Copy that app's whole answer, paste it into the box, choose the **Area**, and click **Check it**.
+4. Review: new facts are ticked; facts similar to something they have, facts that need a check (they look like a password or an instruction), and facts already saved are shown apart. Every new fact can be edited.
+5. Click **Save**. The report says what was added and skipped. **Undo this import** moves every fact it added to Recently deleted, and brings back anything it replaced.
+
+Facts without a date never overrule what the user already has, and reach you without an `as_of`. Nothing leaves the computer: the app reads the pasted answer itself.
+
 ## Changing a memory
 
 The app has no edit button. To change a memory, you change it with `memory_update` (its id comes from `memory_read` or `memory_search`), or the user forgets it in the app and adds the new wording. Change a memory only when the user asks or a fact clearly changed; to add something new, save a new memory instead. The old wording waits in Recently deleted for 30 days.

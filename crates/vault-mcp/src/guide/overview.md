@@ -26,7 +26,7 @@ Ask one question at a time and wait for each answer: Zaaheen answers one questio
 
 - `journey`: the whole life of Zaaheen in order, from download to uninstall (closing the window vs quitting, reopening, moving, a new computer, leaving), pointing to each detailed topic.
 - `areas`: how memories are organised into areas (the app calls them boundaries), which area to save into, how the user creates one.
-- `memories`: saving good memories, finding them in the app, memory types, editing, deleting, Recently deleted and restoring.
+- `memories`: saving good memories, finding them in the app, memory types, bringing memories from another AI, editing, deleting, Recently deleted and restoring.
 - `install`: system needs, downloading and installing on Windows and Mac, every setup screen in order, first start.
 - `uninstall`: what to do with the memories first, uninstalling on Windows and Mac, what stays on the computer afterwards, installing again.
 - `update`: how the user knows a new version is out, how to update, checking the installed version, release notes.
