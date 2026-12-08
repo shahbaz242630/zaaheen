@@ -60,9 +60,17 @@ use crate::cascading::StorageBackend;
 /// stored version. V1 is the only shape today.
 pub const CHECKPOINT_PAYLOAD_FORMAT_VERSION: i64 = 1;
 
-/// Retention cap: [`StorageBackend::create_checkpoint`] prunes all but the
-/// newest N checkpoints on each create. Founder-locked 2026-06-15.
+/// Retention floor: [`StorageBackend::create_checkpoint`] always keeps the
+/// newest N checkpoints. Founder-locked 2026-06-15 (one per nightly run then).
 pub const CHECKPOINT_RETENTION: usize = 7;
+
+/// ADR-123: a night now runs in slices and each slice that changes something
+/// writes its own checkpoint, so "the newest 7" could be one night's slices
+/// and wipe the undo of every earlier night. Checkpoints younger than this
+/// window are therefore kept too: undo covers the last 7 nights however many
+/// slices each took. Storage is bounded by the changes made in the window,
+/// not by the number of checkpoints (only changed rows are captured).
+pub const CHECKPOINT_RETENTION_WINDOW_DAYS: i64 = 7;
 
 // ---------------------------------------------------------------------------
 // CheckpointId
@@ -354,6 +362,8 @@ impl StorageBackend {
         let entry_count = rows.len() as i64;
         let cp_id_bytes = cp_id.0.as_bytes().to_vec();
         let created_at_str = created_at.to_rfc3339();
+        let window_start =
+            (created_at - chrono::Duration::days(CHECKPOINT_RETENTION_WINDOW_DAYS)).to_rfc3339();
 
         self.metadata()
             .with_transaction(move |tx| {
@@ -387,14 +397,16 @@ impl StorageBackend {
                 // CASCADE + `foreign_keys = ON`). Tiebreak by id (UUID v7 =
                 // time-ordered) so the cut is deterministic when two runs
                 // share a created_at.
+                // ADR-123: and never one younger than the retention window.
                 tx.execute(
                     "DELETE FROM consolidation_checkpoints
                       WHERE id NOT IN (
                         SELECT id FROM consolidation_checkpoints
                         ORDER BY created_at DESC, id DESC
                         LIMIT ?1
-                      )",
-                    params![CHECKPOINT_RETENTION as i64],
+                      )
+                      AND created_at < ?2",
+                    params![CHECKPOINT_RETENTION as i64, window_start],
                 )
                 .map_err(|e| VaultError::Storage(format!("prune checkpoints: {e}")))?;
 
@@ -809,6 +821,35 @@ mod tests {
                 .unwrap();
             ids.push(cp);
         }
+        // Inside the window nothing is pruned (ADR-123: one night's slices).
+        assert_eq!(
+            backend.list_checkpoints().await.unwrap().len(),
+            CHECKPOINT_RETENTION + 3
+        );
+
+        // Age every checkpoint past the window; the next create prunes to N.
+        let old = (Utc::now() - chrono::Duration::days(CHECKPOINT_RETENTION_WINDOW_DAYS + 1))
+            .to_rfc3339();
+        backend
+            .metadata()
+            .with_conn_blocking(move |conn| {
+                conn.execute(
+                    "UPDATE consolidation_checkpoints SET created_at = ?1",
+                    params![old],
+                )
+                .map_err(|e| VaultError::Storage(e.to_string()))
+            })
+            .await
+            .unwrap();
+        ids.push(
+            backend
+                .create_checkpoint(&[CheckpointEntry::Modified {
+                    memory: Box::new(m.clone()),
+                    embedding: embedding(0.1),
+                }])
+                .await
+                .unwrap(),
+        );
 
         let list = backend.list_checkpoints().await.unwrap();
         assert_eq!(list.len(), CHECKPOINT_RETENTION);

@@ -76,6 +76,11 @@ const MIGRATIONS: &[Migration] = &[
         description: "ADR-115 areas: backfill the boundaries registry again and seed personal",
         up: include_str!("0010_areas_backfill.sql"),
     },
+    Migration {
+        version: 11,
+        description: "ADR-123 nightly tidy-up in slices: consolidation_state saved cursor",
+        up: include_str!("0011_consolidation_cursor.sql"),
+    },
 ];
 
 /// Apply any pending migrations to the open connection. Uses the
@@ -786,5 +791,36 @@ mod tests {
             )
             .unwrap();
         assert_eq!(description.as_deref(), Some("mine"));
+    }
+
+    /// ADR-123: an old watermark W becomes the cursor (W, nil), and a vault
+    /// that never finished a run keeps a NULL cursor (cold start).
+    #[test]
+    fn migration_0011_carries_the_watermark_into_the_cursor() {
+        let carried = (
+            Some("2026-12-01T03:00:00+00:00".to_string()),
+            Some("00000000-0000-0000-0000-000000000000".to_string()),
+        );
+        for (watermark, expected) in [
+            (Some("2026-12-01T03:00:00+00:00"), carried),
+            (None, (None, None)),
+        ] {
+            let mut conn = open_memory();
+            run_with_migrations(&mut conn, &MIGRATIONS[..10]).unwrap();
+            conn.execute(
+                "UPDATE consolidation_state SET last_run_started_at = ?1 WHERE id = 1",
+                [watermark],
+            )
+            .unwrap();
+            run(&mut conn).unwrap();
+            let got: (Option<String>, Option<String>) = conn
+                .query_row(
+                    "SELECT cursor_created_at, cursor_id FROM consolidation_state WHERE id = 1",
+                    [],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .unwrap();
+            assert_eq!(got, expected, "watermark {watermark:?}");
+        }
     }
 }

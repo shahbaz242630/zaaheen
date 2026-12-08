@@ -76,6 +76,13 @@ pub struct MemoryFilter {
     /// order, newest first. A cursor, not an offset, so a memory saved
     /// mid-export is neither repeated nor makes another one skipped.
     pub before: Option<(DateTime<Utc>, MemoryId)>,
+    /// Keyset cursor for working through a queue oldest first (ADR-123, the
+    /// nightly tidy-up's slices): only memories strictly after
+    /// `(created_at, id)`. **When set, the list is ordered oldest first**
+    /// (`created_at ASC, id ASC`), so `limit` takes the next slice. May be
+    /// combined with `before` to bound the range from above; the order stays
+    /// oldest first.
+    pub after: Option<(DateTime<Utc>, MemoryId)>,
 }
 
 /// Async, encrypted SQLite-backed metadata store. Cheap to clone (it holds
@@ -909,9 +916,23 @@ fn tx_list_memories(
         bindings.push(id.to_string().into());
     }
 
+    if let Some((at, id)) = &filter.after {
+        let (a, b) = (bindings.len() + 1, bindings.len() + 2);
+        sql.push_str(&format!(
+            " AND (created_at > ?{a} OR (created_at = ?{a} AND id > ?{b}))"
+        ));
+        bindings.push(at.to_rfc3339().into());
+        bindings.push(id.to_string().into());
+    }
+
     // The id breaks ties, so the order is total: pages never overlap or
-    // leave a gap between memories saved in the same instant.
-    sql.push_str(" ORDER BY created_at DESC, id DESC");
+    // leave a gap between memories saved in the same instant. An `after`
+    // cursor walks the queue oldest first (ADR-123); otherwise newest first.
+    if filter.after.is_some() {
+        sql.push_str(" ORDER BY created_at ASC, id ASC");
+    } else {
+        sql.push_str(" ORDER BY created_at DESC, id DESC");
+    }
     if let Some(n) = limit {
         sql.push_str(&format!(" LIMIT ?{}", bindings.len() + 1));
         bindings.push((n as i64).into());
@@ -1261,6 +1282,107 @@ mod tests {
             unique, expected,
             "every memory once, the late one not at all"
         );
+    }
+
+    /// ADR-123: an `after` cursor walks the queue oldest first. 60 facts that
+    /// share one `created_at` (an import) split 25/25/10 with no repeat and no
+    /// gap, and a `before` bound keeps a later fact out of the walk.
+    #[tokio::test]
+    async fn slices_after_a_cursor_split_same_moment_facts_without_gaps() {
+        let (_tmp, store) = make_store().await;
+        let same_moment = chrono::Utc::now() - chrono::Duration::minutes(5);
+        let mut all = Vec::new();
+        for i in 0..60 {
+            let mut m = sample_memory("work", MemoryType::Semantic, &format!("m{i}"));
+            m.created_at = same_moment;
+            store.create_memory(&m).await.unwrap();
+            all.push(m.id);
+        }
+        // Saved "during the run": beyond the upper bound, never in a slice.
+        let late = sample_memory("work", MemoryType::Semantic, "late");
+        store.create_memory(&late).await.unwrap();
+        let bound = (late.created_at, MemoryId(uuid::Uuid::nil()));
+
+        let mut cursor = (
+            chrono::DateTime::<chrono::Utc>::UNIX_EPOCH,
+            MemoryId(uuid::Uuid::nil()),
+        );
+        let mut sizes = Vec::new();
+        let mut seen = Vec::new();
+        loop {
+            let slice = store
+                .list_memories(
+                    MemoryFilter {
+                        after: Some(cursor),
+                        before: Some(bound),
+                        ..Default::default()
+                    },
+                    Some(25),
+                )
+                .await
+                .unwrap();
+            if slice.is_empty() {
+                break;
+            }
+            for pair in slice.windows(2) {
+                assert!(
+                    (pair[0].created_at, pair[0].id) < (pair[1].created_at, pair[1].id),
+                    "oldest first"
+                );
+            }
+            sizes.push(slice.len());
+            let last = slice.last().unwrap();
+            cursor = (last.created_at, last.id);
+            seen.extend(slice.iter().map(|m| m.id));
+        }
+        assert_eq!(sizes, vec![25, 25, 10]);
+        let mut unique = seen.clone();
+        unique.sort();
+        unique.dedup();
+        assert_eq!(unique.len(), 60, "no fact twice");
+        all.sort();
+        assert_eq!(unique, all, "every fact once, the late one not at all");
+    }
+
+    /// ADR-123 carry-over: "strictly after (W, nil)" selects exactly the
+    /// facts the old watermark's `created_at >= W` selected, including a fact
+    /// created at exactly W.
+    #[tokio::test]
+    async fn the_cursor_after_w_and_nil_matches_the_old_watermark() {
+        let (_tmp, store) = make_store().await;
+        let w = chrono::Utc::now() - chrono::Duration::minutes(10);
+        for (i, offset) in [-2i64, -1, 0, 0, 1, 2].iter().enumerate() {
+            let mut m = sample_memory("work", MemoryType::Semantic, &format!("w{i}"));
+            m.created_at = w + chrono::Duration::seconds(*offset);
+            store.create_memory(&m).await.unwrap();
+        }
+        let ids = |v: Vec<Memory>| {
+            let mut ids: Vec<MemoryId> = v.into_iter().map(|m| m.id).collect();
+            ids.sort();
+            ids
+        };
+        let by_since = store
+            .list_memories(
+                MemoryFilter {
+                    since: Some(w),
+                    ..Default::default()
+                },
+                None,
+            )
+            .await
+            .unwrap();
+        let by_cursor = store
+            .list_memories(
+                MemoryFilter {
+                    after: Some((w, MemoryId(uuid::Uuid::nil()))),
+                    ..Default::default()
+                },
+                None,
+            )
+            .await
+            .unwrap();
+        assert_eq!(by_since.len(), 4);
+        assert_eq!(ids(by_since), ids(by_cursor));
     }
 
     /// The order is total: two lists of the same rows agree exactly.
