@@ -1392,7 +1392,6 @@ mod tests {
         assert_eq!(ids(by_since), ids(by_cursor));
     }
 
-    /// The order is total: two lists of the same rows agree exactly.
     /// ADR-SEC-058: temp tables and sort spills stay in memory (2 = MEMORY).
     #[tokio::test]
     async fn temp_store_is_memory() {
@@ -1407,6 +1406,7 @@ mod tests {
         assert_eq!(mode, 2);
     }
 
+    /// The order is total: two lists of the same rows agree exactly.
     #[tokio::test]
     async fn the_list_order_is_total() {
         let (_tmp, store) = make_store().await;

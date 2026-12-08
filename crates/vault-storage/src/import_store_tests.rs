@@ -170,10 +170,11 @@ async fn the_thirty_day_purge_sweeps_fingerprints() {
         .is_empty());
 }
 
-/// ADR-125 D-12: a retired fact records its winners, and clearing the
-/// retirement brings it back and drops the record.
+/// ADR-125 D-12: a retired fact records its winners; releasing them one by
+/// one keeps it retired until none is left, then brings it back. A fact
+/// retired without winners is never revived.
 #[tokio::test]
-async fn retirement_records_winners_and_can_be_cleared() {
+async fn retirement_records_winners_and_can_be_released() {
     let (_tmp, b) = backend().await;
     let old = saved(&b, "The user lives in London.").await;
     let w1 = saved(&b, "The user lives in Dubai.").await;
@@ -194,20 +195,45 @@ async fn retirement_records_winners_and_can_be_cleared() {
         "each winner once"
     );
 
+    // Releasing one winner: still retired by the other.
+    assert!(!b
+        .release_retirement(old.id, vec![w1.id], "undo import".into())
+        .await
+        .unwrap());
+    let still = b.metadata().get_memory(&old.id).await.unwrap().unwrap();
+    assert_eq!(still.valid_until, Some(now));
+    assert_eq!(
+        still.metadata[crate::RETIRED_BY_KEY],
+        serde_json::json!([w2.id.to_string()])
+    );
+
+    // Releasing the last one brings it back and drops the record.
     assert!(b
-        .clear_invalidation(old.id, "undo import".into())
+        .release_retirement(old.id, vec![w2.id], "undo import".into())
         .await
         .unwrap());
     let back = b.metadata().get_memory(&old.id).await.unwrap().unwrap();
     assert_eq!(back.valid_until, None);
     assert!(back.metadata.get(crate::RETIRED_BY_KEY).is_none());
     assert!(
-        !b.clear_invalidation(old.id, "again".into()).await.unwrap(),
+        !b.release_retirement(old.id, vec![w2.id], "again".into())
+            .await
+            .unwrap(),
         "not retired: no-op"
     );
 
-    // Plain invalidate records no winners.
+    // Retired without winners (plain invalidate): never revived.
     b.invalidate(w2.id, now, "test".into()).await.unwrap();
     let w2_back = b.metadata().get_memory(&w2.id).await.unwrap().unwrap();
     assert!(w2_back.metadata.get(crate::RETIRED_BY_KEY).is_none());
+    assert!(!b
+        .release_retirement(w2.id, vec![w1.id], "undo import".into())
+        .await
+        .unwrap());
+    let w2_after = b.metadata().get_memory(&w2.id).await.unwrap().unwrap();
+    assert_eq!(
+        w2_after.valid_until,
+        Some(now),
+        "a retirement with no winners stays"
+    );
 }

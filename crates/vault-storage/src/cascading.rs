@@ -765,18 +765,23 @@ impl StorageBackend {
         })
     }
 
-    /// Bring back a retired fact (ADR-125 D-12, undo of an import): clear
-    /// `valid_until` and `metadata.retired_by`. Metadata-only, one
-    /// transaction, one `memory.update` audit row. A fact that is not
-    /// retired is left as it is (`Ok(false)`).
+    /// Undo part of a retirement (ADR-125 D-12, undo of an import): remove
+    /// `removed_winners` from the fact's `metadata.retired_by`. Only when
+    /// that leaves no winner is the fact brought back (`valid_until`
+    /// cleared, `Ok(true)`). A fact retired for any other reason (no
+    /// `retired_by`, e.g. a planned expiry or an older retirement) is never
+    /// revived, and a fact still retired by another winner stays retired.
+    /// Metadata-only, one transaction, one `memory.update` audit row when
+    /// anything changes.
     ///
     /// # Errors
     ///
     /// [`VaultError::NotFound`] for an unknown id; [`VaultError::Storage`] on
     /// a write failure.
-    pub async fn clear_invalidation(
+    pub async fn release_retirement(
         &self,
         memory_id: MemoryId,
+        removed_winners: Vec<MemoryId>,
         reason: String,
     ) -> VaultResult<bool> {
         self.metadata
@@ -787,10 +792,32 @@ impl StorageBackend {
                 if memory.valid_until.is_none() {
                     return Ok(false);
                 }
+                let removed: Vec<serde_json::Value> = removed_winners
+                    .iter()
+                    .map(|w| serde_json::Value::String(w.to_string()))
+                    .collect();
                 let mut updated = memory;
-                updated.valid_until = None;
-                if let Some(obj) = updated.metadata.as_object_mut() {
-                    obj.remove(RETIRED_BY_KEY);
+                let Some(list) = updated
+                    .metadata
+                    .get_mut(RETIRED_BY_KEY)
+                    .and_then(serde_json::Value::as_array_mut)
+                else {
+                    return Ok(false);
+                };
+                let before = list.len();
+                if before == 0 {
+                    return Ok(false);
+                }
+                list.retain(|w| !removed.contains(w));
+                if list.len() == before {
+                    return Ok(false);
+                }
+                let restored = list.is_empty();
+                if restored {
+                    updated.valid_until = None;
+                    if let Some(obj) = updated.metadata.as_object_mut() {
+                        obj.remove(RETIRED_BY_KEY);
+                    }
                 }
                 updated.validate()?;
                 tx_update_memory(tx, &updated)?;
@@ -798,12 +825,19 @@ impl StorageBackend {
                     PendingAuditEvent::success(AuditEventType::MemoryUpdate, ActorKind::System)
                         .with_resource("memory", memory_id.to_string())
                         .with_boundary(updated.boundary.clone());
-                pending.details_json = format!(
-                    r#"{{"valid_until":null,"reason":{}}}"#,
-                    json_string(&reason)
-                );
+                pending.details_json = if restored {
+                    format!(
+                        r#"{{"valid_until":null,"reason":{}}}"#,
+                        json_string(&reason)
+                    )
+                } else {
+                    format!(
+                        r#"{{"retired_by_reduced":true,"reason":{}}}"#,
+                        json_string(&reason)
+                    )
+                };
                 tx_append_audit(tx, pending)?;
-                Ok(true)
+                Ok(restored)
             })
             .await
     }
@@ -1398,10 +1432,6 @@ fn tx_delete_pending_sync(tx: &rusqlite::Transaction<'_>, memory_id: MemoryId) -
     Ok(())
 }
 
-/// Encode `s` as a JSON string literal (with surrounding quotes, embedded
-/// quotes / backslashes / control chars escaped). Used for the
-/// `details_json` field — keeps the audit body well-formed JSON without
-/// pulling `serde_json::Value` round-trips.
 /// Metadata key listing the facts that retired this one (ADR-125 D-12).
 pub const RETIRED_BY_KEY: &str = "retired_by";
 
@@ -1431,6 +1461,10 @@ fn add_retired_by(metadata: &mut serde_json::Value, winners: &[MemoryId]) {
     }
 }
 
+/// Encode `s` as a JSON string literal (with surrounding quotes, embedded
+/// quotes / backslashes / control chars escaped). Used for the
+/// `details_json` field — keeps the audit body well-formed JSON without
+/// pulling `serde_json::Value` round-trips.
 fn json_string(s: &str) -> String {
     serde_json::to_string(s).unwrap_or_else(|_| "\"<unserialisable>\"".to_string())
 }
