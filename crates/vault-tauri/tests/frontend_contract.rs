@@ -56,6 +56,7 @@ const COMMAND_SOURCES: &[(&str, &str)] = &[
     ("startup.rs", include_str!("../src/commands/startup.rs")),
     ("keeper.rs", include_str!("../src/commands/keeper.rs")),
     ("documents.rs", include_str!("../src/commands/documents.rs")),
+    ("import.rs", include_str!("../src/commands/import.rs")),
     ("update.rs", include_str!("../src/commands/update.rs")),
     // No commands: the save-destination rule export.rs and logs.rs share.
     (
