@@ -222,7 +222,7 @@ async fn a_timeout_mid_slice_keeps_the_finished_slices() {
     let c = consolidator(&storage);
 
     let stopped = tokio::time::timeout(
-        std::time::Duration::from_secs(2),
+        std::time::Duration::from_secs(4),
         c.run_backlog(Utc::now(), budget(3, 1000)),
     )
     .await;

@@ -29,9 +29,14 @@ use vault_storage::MemoryFilter;
 use crate::consolidator::{ConsolidationReport, Consolidator};
 use crate::seed_scope::SeedScope;
 
-/// Facts per slice: small enough that a timeout loses little, large enough
-/// that the per-slice overhead (one active-set scan, a checkpoint) is noise.
-pub const DEFAULT_SLICE_SIZE: usize = 25;
+/// Facts per slice. The binding limit is that ONE slice must always finish
+/// inside one night, or the cursor never moves and the run wedges again: a
+/// new fact with close neighbours costs up to ~5 minutes on a laptop (three
+/// contradiction judgements at up to 80 s, a merge at ~52 s; research
+/// `01-our-vault.md` Q19), so 5 facts fit a 30-minute run even in the worst
+/// case, where 25 would not (independent review, s135). The per-slice
+/// overhead (a few SQLite scans, a checkpoint) is well under a second.
+pub const DEFAULT_SLICE_SIZE: usize = 5;
 
 /// Limits for one night's backlog work.
 #[derive(Clone, Debug)]

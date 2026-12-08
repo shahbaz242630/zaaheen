@@ -45,7 +45,7 @@ pub use boundary_store::{BoundaryInfo, MAX_BOUNDARY_DESCRIPTION_LEN};
 pub use cascading::{Ack, DegradedMode, StorageBackend, MAX_RETRY_QUEUE_DEPTH};
 pub use checkpoint::{
     ChangeType, CheckpointEntry, CheckpointId, CheckpointStatus, CheckpointSummary, RollbackReport,
-    CHECKPOINT_PAYLOAD_FORMAT_VERSION, CHECKPOINT_RETENTION,
+    CHECKPOINT_PAYLOAD_FORMAT_VERSION, CHECKPOINT_RETENTION, CHECKPOINT_RETENTION_WINDOW_DAYS,
 };
 pub use dead_letter::{
     DeadLetter, DeadLetterEntry, NewDeadLetter, Resolution, FAILURE_REASON_MAX_BYTES,
