@@ -4,6 +4,7 @@ import {
   CONSULTING_HERO, CONSULTING_PROBLEM, CONSULTING_STEPS, CONSULTING_GIVES, CONSULTING_VERDICTS, CONSULTING_TEAMS,
   CONSULTING_WHO, CONSULTING_WHY_US, CONSULTING_INDEPENDENT, CONSULTING_FAQ,
 } from '../data/consulting';
+import { SESSIONS, STAGES, STEPS, DELIVERY, formatAed } from '../data/coaching';
 import { appWords, openerText, stepTitles } from '../data/app-words';
 import { FIXES } from '../data/fixes';
 import { RELEASE_NOTES } from '../data/releases';
@@ -182,6 +183,27 @@ export const GET: APIRoute = () => {
     `- Independent: ${CONSULTING_INDEPENDENT.title} We do not: ${CONSULTING_INDEPENDENT.not.map((n) => n.replace(/\.$/, '').toLowerCase()).join('; ')}. ${CONSULTING_INDEPENDENT.instead.join(' ')}`,
     ...CONSULTING_FAQ.map((f) => `- Q: ${f.q} A: ${f.a}`),
     '',
+    // Private 1-to-1 AI coaching (founder s136: Ask Zaaheen must know it as well
+    // as the assessment). Facts from data/coaching.ts and the coaching policy pages.
+    ...(COACHING.bookingOpen
+      ? [
+          '## Knowledge Centre: private 1-to-1 AI coaching',
+          '',
+          `${SITE.name} also offers private 1-to-1 AI coaching sessions, separate from the memory app and from the AI Readiness Assessment. Each session is built around a real task you are working on, so you learn to work with AI properly.`,
+          '',
+          `- Page: ${absolute('/knowledge-centre/')}. Book and pay online: ${COACHING.bookingUrl}. Questions: ${COACHING.email}.`,
+          `- Format: ${DELIVERY.durationMinutes} minutes, 1-to-1, over ${DELIVERY.platform}. ${DELIVERY.availability}, ${DELIVERY.timezoneLabel}.`,
+          ...SESSIONS.map((x) => `- Session ${x.number}, ${x.shortTitle}: ${formatAed(x.priceAed)}, VAT included${x.hasPrerequisites ? '; prerequisites apply' : ''}.`),
+          ...STAGES.map((g) => `- Stage "${g.name}" (session${g.sessions.length > 1 ? 's' : ''} ${g.sessions.join(' and ')}): ${g.description}`),
+          ...STEPS.map((x, i) => `- Step ${i + 1}, ${x.title}: ${x.body}`),
+          `- Moving a session: use the Reschedule link in the confirmation email, or Manage my booking at ${COACHING.manageUrl}, at least 24 hours before it starts. It can be moved once, free, to any open time within 90 days. Less than 24 hours before, it cannot be moved.`,
+          '- No refund for a change of mind, if you cannot attend, or if you miss the session. If you have not joined within 15 minutes of the start, the session counts as used.',
+          '- If we cancel or cannot run the session, you choose a full refund or a new time.',
+          `- UK and EU customers can cancel within 14 days of booking for a full refund, as long as the session has not taken place: ${COACHING.withdrawUrl}.`,
+          `- A coaching session and the ${SITE.name} app subscription are separate purchases. Full policy: ${absolute('/knowledge-centre/booking-and-refunds/')}.`,
+          '',
+        ]
+      : []),
     '## Company',
     '',
     `- ${SITE.name} is the trading name of ${COMPANY.legalName} (${COMPANY.licence}).`,
