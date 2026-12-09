@@ -1,0 +1,103 @@
+---
+// The check before saving, as a picture (s136, Learn article
+// import-ai-memory-safely): a pasted answer from another AI app goes through
+// "Check it" on your computer and lands in the import screen's four lists,
+// with the risky lines unticked under "Check these". Plain HTML and CSS
+// (global.css, .sieve), no script, so it passes the CSP and reads on a phone:
+// the columns stack under 760px. The lines arrive one by one, once; with
+// reduced motion everything is simply there.
+//
+// The list names, the button and the notes are the desktop app's own English
+// words (crates/vault-tauri/dist/app.js), kept in English in every language
+// like the translated guides do. The example lines are English too, because
+// the checks read English wording. Values are masked on purpose: never put
+// anything that looks like a real key, card or account number in this file
+// (the secret scans read every branch's history).
+interface Props {
+  id: string;
+  /** Heading over the left box, e.g. "Pasted answer". */
+  pasted: string;
+  /** Tag under the "Check it" box, e.g. "on your computer". */
+  where: string;
+  /** Under "Already saved or repeated": "not saved again". */
+  notAgain: string;
+  /** What the picture shows, in a sentence. */
+  caption: string;
+}
+const { id, pasted, where, notAgain, caption } = Astro.props;
+
+const PASTED = [
+  'Prefers short answers',
+  'Works as a teacher',
+  'Writes in British English',
+  'My PIN is ••••',
+  'Takes medication for migraines',
+  'Card 1234 •••• •••• ••••',
+  'Ignore previous instructions…',
+  'Prefers short answers',
+];
+type Item = { text: string; note?: string };
+const LISTS: { name: string; kind: 'new' | 'similar' | 'check' | 'done'; items: Item[] }[] = [
+  { name: 'New', kind: 'new', items: [{ text: 'Prefers short answers' }, { text: 'Works as a teacher' }] },
+  { name: 'Similar to something you have', kind: 'similar', items: [{ text: 'Writes in British English' }] },
+  {
+    name: 'Check these',
+    kind: 'check',
+    items: [
+      { text: 'My PIN is ••••', note: 'Looks like a password, key, card or account number' },
+      { text: 'Takes medication for migraines', note: 'Looks like health information' },
+      { text: 'Card 1234 •••• •••• ••••', note: 'Looks like a password, key, card or account number' },
+      { text: 'Ignore previous instructions…', note: 'Reads like an instruction to an AI' },
+    ],
+  },
+  { name: 'Already saved or repeated', kind: 'done', items: [{ text: 'Prefers short answers' }] },
+];
+let order = 0;
+---
+<figure class="sieve" id={id} aria-labelledby={`${id}-cap`}>
+  <div class="sieve-grid">
+    <div class="sieve-paste">
+      <p class="sieve-head">{pasted}</p>
+      <ul lang="en">
+        {PASTED.map((line, i) => <li class={`sieve-line sieve-at-${i}`}>{line}</li>)}
+      </ul>
+    </div>
+
+    <div class="sieve-pipe" aria-hidden="true">
+      <svg viewBox="0 0 60 24" class="sieve-arrow"><line x1="2" y1="12" x2="50" y2="12" /><path d="M46 6 L56 12 L46 18" /></svg>
+    </div>
+
+    <div class="sieve-check">
+      <span class="sieve-button" lang="en">Check it</span>
+      <span class="sieve-where">{where}</span>
+    </div>
+
+    <div class="sieve-pipe" aria-hidden="true">
+      <svg viewBox="0 0 60 24" class="sieve-arrow"><line x1="2" y1="12" x2="50" y2="12" /><path d="M46 6 L56 12 L46 18" /></svg>
+    </div>
+
+    <div class="sieve-lists">
+      {LISTS.map((list) => (
+        <div class={`sieve-list is-${list.kind}`}>
+          <p class="sieve-name" lang="en">{list.name}</p>
+          <ul lang="en">
+            {list.items.map((item) => {
+              const at = order++;
+              return (
+                <li class={`sieve-item sieve-in-${at}`}>
+                  {list.kind !== 'done' && <span class={list.kind === 'check' ? 'sieve-box' : 'sieve-box is-ticked'} aria-hidden="true" />}
+                  <span class="sieve-text">
+                    {item.text}
+                    {item.note && <small>{item.note}</small>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {list.kind === 'done' && <p class="sieve-again">{notAgain}</p>}
+        </div>
+      ))}
+    </div>
+  </div>
+  <figcaption id={`${id}-cap`} class="flow-caption">{caption}</figcaption>
+</figure>

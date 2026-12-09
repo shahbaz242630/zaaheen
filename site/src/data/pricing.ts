@@ -169,7 +169,7 @@ export const PRICING_FAQ: readonly Faq[] = [
   },
   {
     q: 'Can I bring my existing ChatGPT or Claude memories into Zaaheen?',
-    a: 'There is no one-click import yet. Once an app is connected, you can ask it to save what matters to Zaaheen, and every other connected app can then use it.',
+    a: 'Yes. In Zaaheen, open Memories, then Bring memories from another AI. Ask ChatGPT, Claude, Gemini or Copilot the question Zaaheen gives you, paste its answer back, and keep only the facts you tick. Lines that look like passwords, card numbers or health details wait unticked for you to check, and you can undo the whole import.',
     link: { href: '/learn/switch-from-chatgpt-to-claude/', text: 'Switching from ChatGPT to Claude without starting over' },
   },
   {

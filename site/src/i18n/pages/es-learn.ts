@@ -126,4 +126,13 @@ export default {
     summary:
       'Notas que escribes tú frente a una memoria que escriben tus apps de IA mientras hablas. Para qué sirve cada una, el costo y cómo usar las dos.',
   },
+  '/learn/import-ai-memory-safely/': {
+    crumb: 'Importar la memoria de tu IA con seguridad',
+    heading: 'Cómo importar la memoria de tu IA con seguridad: qué revisa cada app antes de guardar',
+    title: 'Importar la memoria de tu IA con seguridad · Zaaheen',
+    description:
+      'Claude y Gemini importan la memoria de tu IA, pero ninguno describe una revisión antes de guardar. Zaaheen retiene contraseñas, tarjetas y datos de salud.',
+    summary:
+      'Claude, Gemini, ChatGPT, Copilot, los complementos de memoria y Zaaheen comparados en lo que se revisa antes de guardar la memoria de tu antigua IA.',
+  },
 } satisfies Record<string, PageMeta>;

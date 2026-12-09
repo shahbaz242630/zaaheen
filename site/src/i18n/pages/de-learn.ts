@@ -126,4 +126,13 @@ export default {
     summary:
       'Notizen, die du schreibst, gegen ein Gedächtnis, das deine KI-Apps beim Reden schreiben. Wofür jedes gut ist, die Kosten und beides zusammen.',
   },
+  '/learn/import-ai-memory-safely/': {
+    crumb: 'KI-Gedächtnis sicher importieren',
+    heading: 'So importierst du dein KI-Gedächtnis sicher: was jede App vor dem Speichern prüft',
+    title: 'KI-Gedächtnis sicher importieren: Importe im Vergleich · Zaaheen',
+    description:
+      'Claude und Gemini importieren dein KI-Gedächtnis, ohne eine Prüfung vor dem Speichern zu beschreiben. Zaaheen hält Passwörter, Karten und Gesundheit zurück.',
+    summary:
+      'Claude, Gemini, ChatGPT, Copilot, Gedächtnis-Add-ons und Zaaheen im Vergleich: was geprüft wird, bevor das Gedächtnis deiner alten KI gespeichert wird.',
+  },
 } satisfies Record<string, PageMeta>;

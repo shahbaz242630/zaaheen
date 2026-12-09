@@ -105,6 +105,7 @@ const COMPARE_LABELS: Record<string, string> = {
   '/learn/ai-memory-apps-compared/': 'KI-Gedächtnis-Apps im Vergleich',
   '/learn/chatgpt-memory-vs-claude-memory/': 'ChatGPT-Gedächtnis vs. Claude-Gedächtnis',
   '/learn/best-memory-mcp-server-for-claude-code/': 'Gedächtnis-Server für Claude Code',
+  '/learn/import-ai-memory-safely/': 'KI-Gedächtnis sicher importieren',
 };
 const COMPARE_DE = COMPARE_PAGES.map((c) => ({ path: L(c.path), label: COMPARE_LABELS[c.path] ?? c.label }));
 
@@ -157,7 +158,7 @@ const PRICING_FAQ: { q: string; a: string; link?: { href: string; text: string }
   },
   {
     q: 'Kann ich meine bisherigen Erinnerungen aus ChatGPT oder Claude in Zaaheen übernehmen?',
-    a: 'Einen Import mit einem Klick gibt es noch nicht. Sobald eine App verbunden ist, kannst du sie bitten, das Wichtige in Zaaheen zu speichern, und jede andere verbundene App kann es dann nutzen.',
+    a: 'Ja. Öffne in Zaaheen Memories und dann Bring memories from another AI. Stell ChatGPT, Claude, Gemini oder Copilot die Frage, die Zaaheen dir gibt, füge die Antwort wieder ein und behalte nur die Fakten, die du ankreuzt. Zeilen, die wie Passwörter, Kartennummern oder Gesundheitsdaten aussehen, warten ohne Haken auf deine Prüfung, und du kannst den ganzen Import rückgängig machen.',
     link: { href: L('/learn/switch-from-chatgpt-to-claude/'), text: 'Von ChatGPT zu Claude wechseln, ohne von vorn anzufangen' },
   },
   {

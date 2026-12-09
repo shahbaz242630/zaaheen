@@ -13,6 +13,8 @@ interface Bar {
   value: number;
   /** Shown after the value, e.g. "of 10". */
   note?: string;
+  /** The value as written, when the number alone would lose it, e.g. "3.0" or "44%". */
+  shown?: string;
 }
 interface Props {
   id: string;
@@ -48,7 +50,7 @@ const lang = langOf(Astro.url.pathname);
           <text x={LABEL - 14} y={y + 21} text-anchor="end" class="chart-label">{b.label}</text>
           <rect x={LABEL} y={y + 4} width={BAR} height="26" rx="6" class="chart-track" />
           <rect x={LABEL} y={y + 4} width={w} height="26" rx="6" class={`chart-bar chart-bar-${i}`} />
-          <text x={LABEL + w + 10} y={y + 22} class={`chart-value chart-value-${i}`}>{b.value}{b.note && ` ${b.note}`}</text>
+          <text x={LABEL + w + 10} y={y + 22} class={`chart-value chart-value-${i}`}>{b.shown ?? b.value}{b.note && ` ${b.note}`}</text>
         </g>
       );
     })}
@@ -56,7 +58,7 @@ const lang = langOf(Astro.url.pathname);
   <table class="sr-only">
     <caption>{title}</caption>
     <thead><tr><th scope="col">{t(lang, 'Option')}</th><th scope="col">{measure}</th></tr></thead>
-    <tbody>{bars.map((b) => <tr><th scope="row">{b.label}</th><td>{b.value}{b.note && ` ${b.note}`}</td></tr>)}</tbody>
+    <tbody>{bars.map((b) => <tr><th scope="row">{b.label}</th><td>{b.shown ?? b.value}{b.note && ` ${b.note}`}</td></tr>)}</tbody>
   </table>
   <p class="chart-source">{t(lang, 'Source:')} {source.href ? <a href={source.href}>{source.text}</a> : source.text}</p>
 </figure>
