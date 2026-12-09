@@ -37,6 +37,7 @@ const OUTLINE = [
     { id: 'location', title: 'Wo deine Erinnerungen liegen' },
     { id: 'consolidation', title: 'Was das Aufräumen macht' },
     { id: 'download', title: 'So nimmst du deine Erinnerungen mit' },
+    { id: 'import', title: 'So holst du deine Erinnerungen aus einer anderen KI-App' },
     { id: 'undo', title: 'So machst du ein Löschen oder Ändern rückgängig' },
     { id: 'delete', title: 'So löschst du alles' },
   ] },
@@ -256,6 +257,20 @@ const topic = (id: string) =>
               <p>Wähle <em>Download my memories</em>. Damit speicherst du alles, was du behalten hast, in
                  einer Datei. Sie gehört dir, ob mit Abo oder ohne: Der Knopf bleibt auch nach dem Ende
                  einer Testphase oder eines Abos verfügbar.</p>
+            </div>
+          </div>
+
+          <div id="import" class="set-row">
+            <div class="set-text">
+              <div class="set-head">
+                <h3 class="set-name">{topic('import')}</h3>
+                <span class="set-where">Memories › Bring memories from another AI</span>
+              </div>
+              <p>Öffne <em>Memories</em> und wähle <em>Bring memories from another AI</em>. Kopiere die
+                 Frage, die Zaaheen dir gibt, stelle sie in der KI-App, die du bisher genutzt hast, und
+                 füge ihre ganze Antwort wieder ein. Gespeichert wird nur, was du ankreuzt, und du kannst
+                 den ganzen Import später rückgängig machen. <a href={L('/docs/import-memories/')}>Ausführliche
+                 Anleitung (auf Englisch)</a>.</p>
             </div>
           </div>
 

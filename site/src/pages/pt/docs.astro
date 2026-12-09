@@ -37,6 +37,7 @@ const OUTLINE = [
     { id: 'location', title: 'Onde suas memórias ficam' },
     { id: 'consolidation', title: 'O que a arrumação faz' },
     { id: 'download', title: 'Como levar suas memórias com você' },
+    { id: 'import', title: 'Como trazer suas memórias de outro app de IA' },
     { id: 'undo', title: 'Como desfazer uma exclusão ou uma alteração' },
     { id: 'delete', title: 'Como apagar tudo' },
   ] },
@@ -252,6 +253,19 @@ const topic = (id: string) =>
               <p>Escolha <em>Download my memories</em>. Isso salva tudo o que você guardou em um único arquivo.
                  Ele é seu, assinando ou não: o botão continua disponível mesmo depois que um
                  teste ou uma assinatura termina.</p>
+            </div>
+          </div>
+
+          <div id="import" class="set-row">
+            <div class="set-text">
+              <div class="set-head">
+                <h3 class="set-name">{topic('import')}</h3>
+                <span class="set-where">Memories › Bring memories from another AI</span>
+              </div>
+              <p>Abra <em>Memories</em> e escolha <em>Bring memories from another AI</em>. Copie a pergunta
+                 que o Zaaheen dá, faça-a no app de IA que você usava antes e cole a resposta inteira de
+                 volta. Nada é salvo sem a sua marcação, e você pode desfazer toda a importação depois.
+                 <a href={L('/docs/import-memories/')}>Guia completo (em inglês)</a>.</p>
             </div>
           </div>
 
