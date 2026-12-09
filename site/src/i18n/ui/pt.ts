@@ -66,6 +66,7 @@ export default {
   'Connect Codex': 'Conectar o Codex',
   'Connect Antigravity': 'Conectar o Antigravity',
   'Connect other AI apps': 'Conectar outros apps de IA',
+  'Bring memories from another AI app': 'Trazer memórias de outro app de IA',
   'Troubleshooting': 'Solução de problemas',
   'Release notes': 'Notas da versão',
   'AI and Your Data': 'A IA e seus dados',

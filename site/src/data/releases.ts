@@ -17,6 +17,22 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.3.10',
+    date: '2026-12-09',
+    summary: 'Bring your memories over from another AI app, and a steadier nightly tidy-up.',
+    added: [
+      'Bring your memories from another AI app. Under Memories, click "Bring memories from another AI", choose ChatGPT, Claude, Gemini, Copilot or another AI, and copy the question Zaaheen gives you. Ask it in your old AI, paste its whole answer back into Zaaheen, and check the list. Only the facts you tick are saved.',
+      'Lines that look like a password, read like an instruction to an AI, or mention health arrive unticked under "Check these", so you decide about them first.',
+      'You can undo a whole import with one click. Every fact it added moves to Recently deleted, where you can restore it for 30 days.',
+    ],
+    fixed: [
+      'The nightly tidy-up now works through a large backlog a little at a time, so it finishes reliably.',
+      'When two memories are merged, the merged one now keeps the newest date.',
+      'Memories that your AI apps actually use are kept fresh, and are never archived as unused.',
+      'Security update to the part of the app that reads data.',
+    ],
+  },
+  {
     version: '0.3.9',
     date: '2026-11-14',
     summary: 'Security updates to the parts Zaaheen is built on, and a clearer log when your subscription pauses the automatic tidy-up.',

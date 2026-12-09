@@ -55,17 +55,17 @@ export const RELEASE = {
   // scripts/audit.mjs treats a home page without the installer link as "not on
   // sale"). Set true in the same change that uploads the installer.
   available: true,
-  version: '0.3.9',
+  version: '0.3.10',
   windows: {
     // The name .github/workflows/release-build.yml gives the production installer.
-    file: 'Zaaheen_0.3.9_x64.msi',
-    url: 'https://dl.zaaheen.com/Zaaheen_0.3.9_x64.msi',
-    // As Windows Explorer reports it (157,732,864 bytes, the 0.3.9 production build, session 125).
-    size: '150 MB',
+    file: 'Zaaheen_0.3.10_x64.msi',
+    url: 'https://dl.zaaheen.com/Zaaheen_0.3.10_x64.msi',
+    // As Windows Explorer reports it (TODO bytes, the 0.3.10 production build, session TODO).
+    size: 'TODO_SIZE_MSI',
     // SHA-256 of the file on dl.zaaheen.com, published so people can check their
     // download (security audit s89). Every release sets it from the build's
     // .sha256.txt, read back from dl.zaaheen.com; scripts/release-facts.test.mjs.
-    sha256: '8e79d08b6275c4b82e92370c19e840f44ab5475039df229394211e0c7e24f29f',
+    sha256: 'TODO_SHA256_MSI',
     arch: '64-bit',
     // Only Windows 11 has been tested. Do not claim Windows 10 until it has been.
     tested: 'Windows 11',
@@ -74,11 +74,11 @@ export const RELEASE = {
   // (founder, session 77). Signed and notarised by Apple, a disk image to drag
   // into Applications.
   mac: {
-    file: 'Zaaheen_0.3.9_aarch64.dmg',
-    url: 'https://dl.zaaheen.com/Zaaheen_0.3.9_aarch64.dmg',
-    // As Finder counts it (156,470,739 bytes, the 0.3.9 production build, session 125).
-    size: '156 MB',
-    sha256: 'b502087a94d80b42b90a9ac71742a2cbea576150cce301f24e61e926ea78699b',
+    file: 'Zaaheen_0.3.10_aarch64.dmg',
+    url: 'https://dl.zaaheen.com/Zaaheen_0.3.10_aarch64.dmg',
+    // As Finder counts it (TODO bytes, the 0.3.10 production build, session TODO).
+    size: 'TODO_SIZE_DMG',
+    sha256: 'TODO_SHA256_DMG',
     arch: 'Apple chip (M1 or newer)',
     // Only macOS 26 has been tested. Do not claim older versions until they have been.
     tested: 'macOS 26',
@@ -554,6 +554,17 @@ export const PAGES: PageEntry[] = [
       'Zaaheen works with any AI app that supports MCP. Which apps have their own guide, the setting to give any other app, and how to check it connected.',
     sources: ['src/pages/docs/connect-other-apps.astro', 'src/layouts/Guide.astro'],
   },
+  // 0.3.10 (ADR-125): bring memories over from another AI app. English only
+  // for now, like the release notes; the app's own labels throughout.
+  {
+    path: '/docs/import-memories/',
+    crumb: 'Bring memories from another AI app',
+    heading: 'How to bring your memories from another AI app',
+    title: 'Bring your memories from ChatGPT, Claude or Gemini to Zaaheen',
+    description:
+      'Ask your old AI app one question, paste its answer into Zaaheen and keep only the facts you tick. You can undo an import, and nothing leaves your computer.',
+    sources: ['src/pages/docs/import-memories.astro', 'src/layouts/Guide.astro'],
+  },
   {
     path: '/docs/troubleshooting/',
     crumb: 'Troubleshooting',
@@ -969,6 +980,7 @@ export const GUIDES = [
   { path: '/docs/connect-codex/', label: 'Connect Codex' },
   { path: '/docs/connect-antigravity/', label: 'Connect Antigravity' },
   { path: '/docs/connect-other-apps/', label: 'Connect other AI apps' },
+  { path: '/docs/import-memories/', label: 'Bring memories from another AI app' },
   { path: '/docs/troubleshooting/', label: 'Troubleshooting' },
   { path: '/docs/release-notes/', label: 'Release notes' },
   { path: '/docs/contact/', label: 'Contact us' },
