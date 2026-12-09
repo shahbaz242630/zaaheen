@@ -1,0 +1,84 @@
+---
+import Guide from '../../layouts/Guide.astro';
+import Row from '../../components/Row.astro';
+
+// Bringing memories over from another AI app (0.3.10, ADR-125). Every label is
+// the desktop app's own, from the import screen in
+// crates/vault-tauri/dist/app.js and the memories topic of memory_help
+// (crates/vault-mcp/src/guide/memories.md). The source app names (ChatGPT,
+// Claude, Gemini, Copilot) are the one place the site names other AI apps as
+// places to import from, in plain text, no logos. English only for now.
+const OUTLINE = [
+  { id: 'steps', title: 'Bring your memories over' },
+  { id: 'review', title: 'What the lists mean' },
+  { id: 'check', title: 'Lines under "Check these"' },
+  { id: 'undo', title: 'Undo an import' },
+  { id: 'private', title: 'Nothing leaves your computer' },
+];
+---
+<Guide
+  path="/docs/import-memories/"
+  lede="Ask the AI app you used before what it remembers about you, paste its answer into Zaaheen, and choose what to keep. Nothing is saved until you say so, and you can undo the whole import afterwards."
+  outline={OUTLINE}
+>
+  <section class="docs-section">
+    <Row level={2} id="steps" title="Bring your memories over" where="Memories">
+      <ol>
+        <li>In Zaaheen, open the <em>Memories</em> tab and click <em>Bring memories from another AI</em>.</li>
+        <li>Next to <em>From:</em>, choose where your memories are now: <em>ChatGPT</em>, <em>Claude</em>,
+            <em>Gemini</em>, <em>Copilot</em> or <em>Another AI</em>.</li>
+        <li>Click <em>Copy the question</em>. In your old AI app, open a new chat, paste the question
+            and send it.</li>
+        <li>Copy its whole answer and paste it into the box in Zaaheen.</li>
+        <li>Next to <em>Save into:</em>, choose the area the facts should go in, then click
+            <em>Check it</em>.</li>
+        <li>Look through the list under <em>Choose what to keep</em>. Tick the facts you want, untick
+            the ones you don't, and change the wording of a new fact if you like.</li>
+        <li>Click <em>Save</em> (it shows how many facts, for example <em>Save 12 facts</em>). Zaaheen
+            tells you what it added and what it skipped.</li>
+      </ol>
+      <p>Zaaheen checks up to 1,000 facts at a time. If the answer is longer, paste it in two parts.</p>
+    </Row>
+
+    <Row level={2} id="review" title="What the lists mean" where="Choose what to keep">
+      <p>Zaaheen sorts the answer into up to four lists before anything is saved:</p>
+      <ul>
+        <li><strong>New.</strong> Facts you don't have yet. They start ticked.</li>
+        <li><strong>Similar to something you have.</strong> Close to a memory you already have, which is
+            shown under the line. They start ticked too: keeping both is the safe choice.</li>
+        <li><strong>Check these.</strong> Lines to look at before you keep them. See below.</li>
+        <li><strong>Already saved or repeated.</strong> Facts already in your memory, imported before,
+            or written twice in what you pasted. They are not saved again.</li>
+      </ul>
+      <p><em>Approve all new</em> ticks everything in the first two lists again. Facts without a date
+         never overrule anything you already have. Zaaheen tidies new facts a few each night, so for a
+         while you may see an old and a new version of something.</p>
+    </Row>
+
+    <Row level={2} id="check" title={'Lines under "Check these"'} where="Choose what to keep">
+      <p>Some lines arrive unticked, with a note saying why, so you decide about them first:</p>
+      <ul>
+        <li>A line that looks like a password, key, card or account number.</li>
+        <li>A line that reads like an instruction to an AI, not a fact about you.</li>
+        <li>A line that looks like health information.</li>
+      </ul>
+      <p>Think before you keep a password or a health detail: every AI app you connect can read your
+         memories, and that app's company receives what it reads. The question Zaaheen gives you
+         already asks your old AI to leave passwords, keys, card numbers and account numbers out.</p>
+    </Row>
+
+    <Row level={2} id="undo" title="Undo an import" where="Memories">
+      <p>Right after saving, click <em>Undo this import</em>. Later, open <em>Bring memories from another
+         AI</em> again: <em>Your imports</em> lists each import with an <em>Undo</em> button.</p>
+      <p>Undoing moves every fact the import added to <em>Recently deleted</em>, where you can restore
+         it for 30 days, and brings back anything it replaced. A fact the nightly tidy-up has already
+         combined with other memories is left as it is.</p>
+    </Row>
+
+    <Row level={2} id="private" title="Nothing leaves your computer" where="Privacy">
+      <p>Zaaheen reads the pasted answer itself, on your computer. Nothing you paste is sent to us or
+         to any other company. The only place your old memories travel is from your old AI app's
+         window to Zaaheen's, by your own copy and paste.</p>
+    </Row>
+  </section>
+</Guide>

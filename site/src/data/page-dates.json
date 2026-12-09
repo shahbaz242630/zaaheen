@@ -1,7 +1,7 @@
 {
   "/": {
-    "text": "ec2fdf2fcab2998c",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "48febe1a5d85045c",
+    "date": "2026-12-09T06:42:01Z"
   },
   "/ai-and-your-data/": {
     "text": "2b6da38418a7c978",
@@ -28,12 +28,12 @@
     "date": "2026-11-30T14:03:28Z"
   },
   "/de/": {
-    "text": "2debe527e2829f1f",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "b8bbc9cf4ed57887",
+    "date": "2026-12-09T06:42:01Z"
   },
   "/de/docs/": {
-    "text": "d3e63c70c7486e89",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "339de6d788af84a3",
+    "date": "2026-12-09T06:47:28Z"
   },
   "/de/docs/connect-antigravity/": {
     "text": "5f9ae63b4211c7af",
@@ -68,8 +68,8 @@
     "date": "2026-10-22T19:12:23Z"
   },
   "/de/docs/getting-started/": {
-    "text": "d4ea6144d0dd2ccb",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "dea49257c737eed5",
+    "date": "2026-12-09T06:47:28Z"
   },
   "/de/docs/subscribe/": {
     "text": "111db7be46bbb934",
@@ -144,8 +144,8 @@
     "date": "2026-10-22T19:12:23Z"
   },
   "/docs/": {
-    "text": "5a7d0d0216fef8e7",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "ba48c38a86bdd851",
+    "date": "2026-12-09T06:47:28Z"
   },
   "/docs/connect-antigravity/": {
     "text": "d7bbdbbad0227f1e",
@@ -180,12 +180,16 @@
     "date": "2026-10-03T05:49:27Z"
   },
   "/docs/getting-started/": {
-    "text": "1a43fc03fa187ccf",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "de603ed42e7ac310",
+    "date": "2026-12-09T06:47:28Z"
+  },
+  "/docs/import-memories/": {
+    "text": "01519a1a6ec15768",
+    "date": "2026-12-09T06:42:01Z"
   },
   "/docs/release-notes/": {
-    "text": "0ee6729af23c96bc",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "b4894d5158735535",
+    "date": "2026-12-09T06:42:01Z"
   },
   "/docs/subscribe/": {
     "text": "2bd84e2cc2eb3be6",
@@ -196,12 +200,12 @@
     "date": "2026-10-29T17:18:11Z"
   },
   "/es/": {
-    "text": "44b4f68933153fd7",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "f003c380888a22e6",
+    "date": "2026-12-09T06:42:01Z"
   },
   "/es/docs/": {
-    "text": "b95ee717a3f01a9d",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "2c5d6c766b686f22",
+    "date": "2026-12-09T06:47:28Z"
   },
   "/es/docs/connect-antigravity/": {
     "text": "fe865ae47b9f1299",
@@ -236,8 +240,8 @@
     "date": "2026-10-22T19:12:23Z"
   },
   "/es/docs/getting-started/": {
-    "text": "81a7cc959ad3bd28",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "5ef8cd7140b98258",
+    "date": "2026-12-09T06:47:28Z"
   },
   "/es/docs/subscribe/": {
     "text": "eecb6df25848106d",
@@ -312,12 +316,12 @@
     "date": "2026-10-22T19:12:23Z"
   },
   "/fr/": {
-    "text": "556542f1ca6198f1",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "7cd84db1b46f6701",
+    "date": "2026-12-09T06:42:01Z"
   },
   "/fr/docs/": {
-    "text": "be16f800af2908cc",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "786807b5c3cfd6e6",
+    "date": "2026-12-09T06:47:28Z"
   },
   "/fr/docs/connect-antigravity/": {
     "text": "cef90b596d0f59b9",
@@ -352,8 +356,8 @@
     "date": "2026-10-22T19:12:23Z"
   },
   "/fr/docs/getting-started/": {
-    "text": "9ddad5a47627dcea",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "78aadfcd6f101885",
+    "date": "2026-12-09T06:47:28Z"
   },
   "/fr/docs/subscribe/": {
     "text": "2236657ec9c064d8",
@@ -548,12 +552,12 @@
     "date": "2026-10-06T11:21:07Z"
   },
   "/pt/": {
-    "text": "36a16617a29c22a4",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "2967e756bb904fa8",
+    "date": "2026-12-09T06:42:01Z"
   },
   "/pt/docs/": {
-    "text": "b208bc2c082279ed",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "21f82f2c83cb5ef8",
+    "date": "2026-12-09T06:47:28Z"
   },
   "/pt/docs/connect-antigravity/": {
     "text": "b2d99d76730e79f5",
@@ -588,8 +592,8 @@
     "date": "2026-10-22T19:12:23Z"
   },
   "/pt/docs/getting-started/": {
-    "text": "bfa908995904a3b9",
-    "date": "2026-11-14T07:24:27Z"
+    "text": "b57957464cb8fa60",
+    "date": "2026-12-09T06:47:28Z"
   },
   "/pt/docs/subscribe/": {
     "text": "e242c37d099d6f6d",

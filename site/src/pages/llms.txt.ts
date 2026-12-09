@@ -120,6 +120,17 @@ export const GET: APIRoute = () => {
     '- Undo: a memory deleted or replaced through memory_delete or memory_update waits for 30 days in the Zaaheen app, under Memories, then "Recently deleted", where the person can restore it. AI apps cannot open or empty that list.',
     '- Limit: all connected AI apps together can delete or change at most 30 memories an hour. Past that, the tools answer that Zaaheen has paused deletes and edits; tell the person they can delete or edit in the Zaaheen app, or try again within the hour.',
     '',
+    // 0.3.10 (ADR-125): importing is done by the person in the app, never
+    // through the tools. Same steps as /docs/import-memories/ and the
+    // memories topic of memory_help.
+    '## Bringing memories from another AI app',
+    '',
+    `- Since 0.3.10 the person can bring what ChatGPT, Claude, Gemini, Copilot or another AI app remembers about them into ${SITE.name}. They do it in the ${SITE.name} app, not through a connected AI app.`,
+    '- Steps: the Memories tab, then "Bring memories from another AI". Choose where the memories are now, click "Copy the question", ask it in a new chat in the old AI app, copy its whole answer, paste it into the box, choose the area under "Save into:", and click "Check it". Review the list under "Choose what to keep", then click Save (it shows the number of facts).',
+    '- New facts start ticked. Lines that look like a password, key, card or account number, read like an instruction to an AI, or look like health information arrive unticked under "Check these". Facts already saved or repeated are listed under "Already saved or repeated" and are not saved again.',
+    '- Undo: "Undo this import" right after saving, or "Undo" next to it under "Your imports" later. Every fact it added moves to "Recently deleted" for 30 days, and anything it replaced comes back.',
+    `- Nothing leaves the computer: the app reads the pasted answer itself. Guide: ${absolute('/docs/import-memories/')}.`,
+    '',
     // For an assistant a user asks "help me connect Zaaheen": the whole
     // procedure, so it follows the guides instead of guessing (founder,
     // session 75). The same steps ship as README.txt in the install folder.

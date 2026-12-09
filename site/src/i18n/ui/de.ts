@@ -66,6 +66,7 @@ export default {
   'Connect Codex': 'Codex verbinden',
   'Connect Antigravity': 'Antigravity verbinden',
   'Connect other AI apps': 'Andere KI-Apps verbinden',
+  'Bring memories from another AI app': 'Erinnerungen aus einer anderen KI-App holen',
   'Troubleshooting': 'Fehlerbehebung',
   'Release notes': 'Versionshinweise',
   'AI and Your Data': 'KI und deine Daten',
