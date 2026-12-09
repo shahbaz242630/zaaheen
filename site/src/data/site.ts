@@ -60,12 +60,12 @@ export const RELEASE = {
     // The name .github/workflows/release-build.yml gives the production installer.
     file: 'Zaaheen_0.3.10_x64.msi',
     url: 'https://dl.zaaheen.com/Zaaheen_0.3.10_x64.msi',
-    // As Windows Explorer reports it (TODO bytes, the 0.3.10 production build, session TODO).
-    size: 'TODO_SIZE_MSI',
+    // As Windows Explorer reports it (157,921,280 bytes, the 0.3.10 production build, session 136).
+    size: '150 MB',
     // SHA-256 of the file on dl.zaaheen.com, published so people can check their
     // download (security audit s89). Every release sets it from the build's
     // .sha256.txt, read back from dl.zaaheen.com; scripts/release-facts.test.mjs.
-    sha256: 'TODO_SHA256_MSI',
+    sha256: '6b8567b2335168661660d4cdde84ca24db9e4450573eeff589a684ba9364771c',
     arch: '64-bit',
     // Only Windows 11 has been tested. Do not claim Windows 10 until it has been.
     tested: 'Windows 11',
@@ -76,9 +76,9 @@ export const RELEASE = {
   mac: {
     file: 'Zaaheen_0.3.10_aarch64.dmg',
     url: 'https://dl.zaaheen.com/Zaaheen_0.3.10_aarch64.dmg',
-    // As Finder counts it (TODO bytes, the 0.3.10 production build, session TODO).
-    size: 'TODO_SIZE_DMG',
-    sha256: 'TODO_SHA256_DMG',
+    // As Finder counts it (156,702,207 bytes, the 0.3.10 production build, session 136).
+    size: '157 MB',
+    sha256: 'abc5ccaa72ce083ca08d0abf66263219484d0524cbb3bd688f7a3608afdc830e',
     arch: 'Apple chip (M1 or newer)',
     // Only macOS 26 has been tested. Do not claim older versions until they have been.
     tested: 'macOS 26',
