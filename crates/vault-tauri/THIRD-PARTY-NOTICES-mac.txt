@@ -8,7 +8,7 @@ PART 1. RUST LIBRARIES COMPILED INTO THE ZAAHEEN PROGRAMS
 
 Licences in use:
   MIT License (MIT): 555 libraries
-  Apache License 2.0 (Apache-2.0): 122 libraries
+  Apache License 2.0 (Apache-2.0): 123 libraries
   ISC License (ISC): 22 libraries
   Unicode License v3 (Unicode-3.0): 19 libraries
   BSD 3-Clause "New" or "Revised" License (BSD-3-Clause): 14 libraries
@@ -2277,13 +2277,14 @@ Used by:
   aws-smithy-async 1.2.14 <https://github.com/smithy-lang/smithy-rs>
   aws-smithy-http-client 1.1.12 <https://github.com/smithy-lang/smithy-rs>
   aws-smithy-http 0.63.6 <https://github.com/smithy-lang/smithy-rs>
-  aws-smithy-json 0.62.5 <https://github.com/smithy-lang/smithy-rs>
+  aws-smithy-json 0.62.7 <https://github.com/smithy-lang/smithy-rs>
   aws-smithy-observability 0.2.6 <https://github.com/awslabs/smithy-rs>
   aws-smithy-query 0.60.15 <https://github.com/smithy-lang/smithy-rs>
   aws-smithy-runtime-api-macros 1.0.0 <https://github.com/smithy-lang/smithy-rs>
-  aws-smithy-runtime-api 1.12.0 <https://github.com/smithy-lang/smithy-rs>
+  aws-smithy-runtime-api 1.12.3 <https://github.com/smithy-lang/smithy-rs>
   aws-smithy-runtime 1.11.1 <https://github.com/smithy-lang/smithy-rs>
-  aws-smithy-types 1.4.7 <https://github.com/smithy-lang/smithy-rs>
+  aws-smithy-schema 0.1.0 <https://github.com/smithy-lang/smithy-rs>
+  aws-smithy-types 1.5.0 <https://github.com/smithy-lang/smithy-rs>
   aws-smithy-xml 0.60.15 <https://github.com/smithy-lang/smithy-rs>
   aws-types 1.3.15 <https://github.com/smithy-lang/smithy-rs>
   blake3 1.8.5 <https://github.com/BLAKE3-team/BLAKE3>
