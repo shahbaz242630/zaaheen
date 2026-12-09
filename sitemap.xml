@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://zaaheen.com/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:42:01Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/"/>
@@ -22,7 +22,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/docs/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:47:28Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/docs/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/docs/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/docs/"/>
@@ -100,7 +100,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/docs/getting-started/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:47:28Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/docs/getting-started/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/docs/getting-started/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/docs/getting-started/"/>
@@ -189,6 +189,10 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zaaheen.com/docs/connect-other-apps/"/>
   </url>
   <url>
+    <loc>https://zaaheen.com/docs/import-memories/</loc>
+    <lastmod>2026-12-09T06:42:01Z</lastmod>
+  </url>
+  <url>
     <loc>https://zaaheen.com/docs/troubleshooting/</loc>
     <lastmod>2026-10-29T17:18:11Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/docs/troubleshooting/"/>
@@ -200,7 +204,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/docs/release-notes/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:42:01Z</lastmod>
   </url>
   <url>
     <loc>https://zaaheen.com/docs/contact/</loc>
@@ -392,7 +396,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/es/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:42:01Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/"/>
@@ -422,7 +426,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/es/docs/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:47:28Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/docs/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/docs/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/docs/"/>
@@ -432,7 +436,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/es/docs/getting-started/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:47:28Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/docs/getting-started/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/docs/getting-started/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/docs/getting-started/"/>
@@ -682,7 +686,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/pt/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:42:01Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/"/>
@@ -712,7 +716,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/pt/docs/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:47:28Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/docs/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/docs/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/docs/"/>
@@ -722,7 +726,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/pt/docs/getting-started/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:47:28Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/docs/getting-started/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/docs/getting-started/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/docs/getting-started/"/>
@@ -972,7 +976,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/de/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:42:01Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/"/>
@@ -1002,7 +1006,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/de/docs/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:47:28Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/docs/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/docs/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/docs/"/>
@@ -1012,7 +1016,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/de/docs/getting-started/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:47:28Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/docs/getting-started/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/docs/getting-started/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/docs/getting-started/"/>
@@ -1262,7 +1266,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/fr/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:42:01Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/"/>
@@ -1292,7 +1296,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/fr/docs/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:47:28Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/docs/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/docs/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/docs/"/>
@@ -1302,7 +1306,7 @@
   </url>
   <url>
     <loc>https://zaaheen.com/fr/docs/getting-started/</loc>
-    <lastmod>2026-11-14T07:24:27Z</lastmod>
+    <lastmod>2026-12-09T06:47:28Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://zaaheen.com/docs/getting-started/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://zaaheen.com/es/docs/getting-started/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://zaaheen.com/pt/docs/getting-started/"/>

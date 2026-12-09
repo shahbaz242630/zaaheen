@@ -4,8 +4,8 @@
 
 Zaaheen is a desktop app that gives AI assistants one private, persistent memory about the person using them. Memories are stored and encrypted on that person's own computer and are never uploaded. The account is only for signing in and the subscription; it never holds the memories.
 
-- Current version: 0.3.9, for 64-bit Windows (tested on Windows 11) and for Macs with an Apple chip (M1 or newer) (tested on macOS 26).
-- Download: Windows https://dl.zaaheen.com/Zaaheen_0.3.9_x64.msi (150 MB, SHA-256 8e79d08b6275c4b82e92370c19e840f44ab5475039df229394211e0c7e24f29f); Mac https://dl.zaaheen.com/Zaaheen_0.3.9_aarch64.dmg (156 MB, SHA-256 b502087a94d80b42b90a9ac71742a2cbea576150cce301f24e61e926ea78699b), a disk image: drag Zaaheen into Applications and open it from there.
+- Current version: 0.3.10, for 64-bit Windows (tested on Windows 11) and for Macs with an Apple chip (M1 or newer) (tested on macOS 26).
+- Download: Windows https://dl.zaaheen.com/Zaaheen_0.3.10_x64.msi (150 MB, SHA-256 6b8567b2335168661660d4cdde84ca24db9e4450573eeff589a684ba9364771c); Mac https://dl.zaaheen.com/Zaaheen_0.3.10_aarch64.dmg (157 MB, SHA-256 abc5ccaa72ce083ca08d0abf66263219484d0524cbb3bd688f7a3608afdc830e), a disk image: drag Zaaheen into Applications and open it from there.
 - Can't find Applications on a Mac? Open Finder (the blue and white face at the left of the Dock) and choose Applications in the sidebar on the left. Or, with Finder open, press Shift-Command-A.
 - Free trial: 30 days, no card needed.
 - Price after the trial: $5 a month or $48 a year (US dollars, plus VAT or sales tax where it applies). Both plans include everything. Sold through our reseller Paddle.com.
@@ -36,6 +36,14 @@ Zaaheen runs a local MCP server with six tools:
 
 - Undo: a memory deleted or replaced through memory_delete or memory_update waits for 30 days in the Zaaheen app, under Memories, then "Recently deleted", where the person can restore it. AI apps cannot open or empty that list.
 - Limit: all connected AI apps together can delete or change at most 30 memories an hour. Past that, the tools answer that Zaaheen has paused deletes and edits; tell the person they can delete or edit in the Zaaheen app, or try again within the hour.
+
+## Bringing memories from another AI app
+
+- Since 0.3.10 the person can bring what ChatGPT, Claude, Gemini, Copilot or another AI app remembers about them into Zaaheen. They do it in the Zaaheen app, not through a connected AI app.
+- Steps: the Memories tab, then "Bring memories from another AI". Choose where the memories are now, click "Copy the question", ask it in a new chat in the old AI app, copy its whole answer, paste it into the box, choose the area under "Save into:", and click "Check it". Review the list under "Choose what to keep", then click Save (it shows the number of facts).
+- New facts start ticked. Lines that look like a password, key, card or account number, read like an instruction to an AI, or look like health information arrive unticked under "Check these". Facts already saved or repeated are listed under "Already saved or repeated" and are not saved again.
+- Undo: "Undo this import" right after saving, or "Undo" next to it under "Your imports" later. Every fact it added moves to "Recently deleted" for 30 days, and anything it replaced comes back.
+- Nothing leaves the computer: the app reads the pasted answer itself. Guide: https://zaaheen.com/docs/import-memories/.
 
 ## Helping someone connect Zaaheen
 
@@ -124,9 +132,14 @@ Please follow both steps. If you skip one, your app may not use Zaaheen.
 
 ## Release notes
 
-- Latest: 0.3.9, 2026-11-14. Security updates to the parts Zaaheen is built on, and a clearer log when your subscription pauses the automatic tidy-up.
-- Fixed in 0.3.9: When your subscription ends, Zaaheen's log now says that the automatic tidy-up is paused until you subscribe. Before, the log said nothing, so it was hard to tell why your memories were not being tidied.
-- Fixed in 0.3.9: Security updates to the parts Zaaheen is built on: the updater, the window the app runs in, the local database and the connection to your AI apps. This version includes them.
+- Latest: 0.3.10, 2026-12-09. Bring your memories over from another AI app, and a steadier nightly tidy-up.
+- New in 0.3.10: Bring your memories from another AI app. Under Memories, click "Bring memories from another AI", choose ChatGPT, Claude, Gemini, Copilot or another AI, and copy the question Zaaheen gives you. Ask it in your old AI, paste its whole answer back into Zaaheen, and check the list. Only the facts you tick are saved.
+- New in 0.3.10: Lines that look like a password, read like an instruction to an AI, or mention health arrive unticked under "Check these", so you decide about them first.
+- New in 0.3.10: You can undo a whole import with one click. Every fact it added moves to Recently deleted, where you can restore it for 30 days.
+- Fixed in 0.3.10: The nightly tidy-up now works through a large backlog a little at a time, so it finishes reliably.
+- Fixed in 0.3.10: When two memories are merged, the merged one now keeps the newest date.
+- Fixed in 0.3.10: Memories that your AI apps actually use are kept fresh, and are never archived as unused.
+- Fixed in 0.3.10: Security update to the part of the app that reads data.
 - Every release, newest first: https://zaaheen.com/docs/release-notes/.
 
 ## Cancelling
@@ -211,6 +224,7 @@ Zaaheen also offers an AI Readiness Assessment for businesses, separate from the
 - [How to subscribe to Zaaheen: $5 a month or $48 a year](https://zaaheen.com/docs/subscribe/): Create your account, download Zaaheen and start your 30-day free trial, then subscribe for $5 a month or $48 a year in the app or on your Account page.
 - [Connect Antigravity to Zaaheen: shared AI memory](https://zaaheen.com/docs/connect-antigravity/): Give Google's Antigravity a memory your other AI apps share: paste Zaaheen's setting into mcp_config.json, restart, and check it shows connected.
 - [Connect other AI apps to Zaaheen with MCP](https://zaaheen.com/docs/connect-other-apps/): Zaaheen works with any AI app that supports MCP. Which apps have their own guide, the setting to give any other app, and how to check it connected.
+- [Bring your memories from ChatGPT, Claude or Gemini to Zaaheen](https://zaaheen.com/docs/import-memories/): Ask your old AI app one question, paste its answer into Zaaheen and keep only the facts you tick. You can undo an import, and nothing leaves your computer.
 - [Zaaheen troubleshooting: fix common problems](https://zaaheen.com/docs/troubleshooting/): What to do when an AI app doesn't use your Zaaheen memory, isn't listed as connected, or ChatGPT can't see it, and how to send us a record.
 - [Zaaheen release notes: what changed in each version](https://zaaheen.com/docs/release-notes/): What is new and what was fixed in each version of the Zaaheen memory app for Windows and Mac, newest first, and how to update to the latest version.
 - [Contact us · Zaaheen](https://zaaheen.com/docs/contact/): Where to find answers about the Zaaheen memory app, how to email us, and what to include so we can help the first time.
