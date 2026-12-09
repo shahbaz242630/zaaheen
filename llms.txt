@@ -186,6 +186,32 @@ Zaaheen also offers an AI Readiness Assessment for businesses, separate from the
 - Q: Do you hold the Dubai AI Seal, and will the assessment help us get it? A: No to both. The Dubai AI Seal is a classification for AI providers, run by the Dubai Centre for Artificial Intelligence, and we have no role in it. Our assessment is for businesses that want to use AI: it shows where AI fits your work before you choose a supplier, and you can check any supplier's seal on the scheme's own site.
 - Q: Can you help after the report? A: Yes, if you want us to. We can be your point of contact for AI on a monthly basis, and help you choose and brief a provider to put the recommendations in place. Each is a separate, optional piece of work, and you buy any software or hardware directly from its maker.
 
+## Knowledge Centre: private 1-to-1 AI coaching
+
+Zaaheen also offers private 1-to-1 AI coaching sessions, separate from the memory app and from the AI Readiness Assessment. Each session is built around a real task you are working on, so you learn to work with AI properly.
+
+- Page: https://zaaheen.com/knowledge-centre/. Book and pay online: https://coaching.zaaheen.com/training. Questions: knowledgecentre@zaaheen.com.
+- Format: 90 minutes, 1-to-1, over Microsoft Teams. Every evening, seven days a week, starting at 7pm or 9pm Dubai time, Gulf Standard Time (UTC+4).
+- Session 1, Research & Foundations: AED 1,299, VAT included.
+- Session 2, ChatGPT & Codex: AED 1,499, VAT included.
+- Session 3, Claude & Claude Code: AED 1,499, VAT included.
+- Session 4, AI Agents: AED 1,699, VAT included.
+- Session 5, Builder Tech Stack: AED 1,899, VAT included.
+- Session 6, Production Deployment: AED 2,499, VAT included; prerequisites apply.
+- Stage "AI User" (session 1): Get reliable, repeatable results instead of guessing at prompts.
+- Stage "AI Builder" (sessions 2 and 3): Turn ideas into working output using coding agents and real tooling.
+- Stage "Agent Operator" (session 4): Run agents that execute real tasks, with safe boundaries.
+- Stage "AI Implementer" (sessions 5 and 6): Understand the whole stack and deploy something real.
+- Step 1, Choose the capability you want: Pick the session that matches where you are now. There is no consultation call to sit through first.
+- Step 2, Tell us what you’re working on: A short form captures your goal and a real task, so the session is prepared around your situation.
+- Step 3, Pick an evening slot and pay: Choose a time that suits you and pay securely. Your booking is confirmed once payment is verified.
+- Step 4, Join privately and leave with next steps: 90 minutes one to one over Microsoft Teams, followed by an email with your next steps.
+- Moving a session: use the Reschedule link in the confirmation email, or Manage my booking at https://coaching.zaaheen.com/training/book/manage, at least 24 hours before it starts. It can be moved once, free, to any open time within 90 days. Less than 24 hours before, it cannot be moved.
+- No refund for a change of mind, if you cannot attend, or if you miss the session. If you have not joined within 15 minutes of the start, the session counts as used.
+- If we cancel or cannot run the session, you choose a full refund or a new time.
+- UK and EU customers can cancel within 14 days of booking for a full refund, as long as the session has not taken place: https://coaching.zaaheen.com/training/book/withdraw.
+- A coaching session and the Zaaheen app subscription are separate purchases. Full policy: https://zaaheen.com/knowledge-centre/booking-and-refunds/.
+
 ## Company
 
 - Zaaheen is the trading name of Zaaheen Artificial Intelligence Developing Services (Dubai trade licence 1651252).
