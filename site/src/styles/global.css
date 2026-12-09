@@ -586,6 +586,11 @@ code.hash{font-family:var(--mono);font-size:13px;word-break:break-all}
 .learn-table thead th{font:600 13px var(--mono);color:var(--faint)}
 /* A wide table scrolls inside itself on a phone, as .vs-wrap does on Pricing (s94). */
 @media (max-width:600px){.learn-table{display:block;overflow-x:auto}}
+/* A comparison with many columns (s136, import-ai-memory-safely): scrolls
+   sideways inside the article at every width, the row names kept in view. */
+.learn-table.is-wide{display:block;overflow-x:auto;font-size:14px}
+.learn-table.is-wide td{min-width:132px}
+.learn-table.is-wide tbody th,.learn-table.is-wide thead th:first-child{min-width:118px;position:sticky;left:0;z-index:1;background:var(--paper)}
 /* Keyboard users can reach and scroll these wide tables (tabindex=0 in the pages, axe scan s125). */
 .learn-table:focus-visible,.vs-wrap:focus-visible{outline:3px solid var(--sage-text);outline-offset:3px}
 .learn-cta{margin:56px 0 0;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--card);
@@ -655,8 +660,54 @@ code.hash{font-family:var(--mono);font-size:13px;word-break:break-all}
 @keyframes flow-glow{0%,26%,50%,100%{fill:var(--ink)}34%,42%{fill:var(--sage-text)}}
 @keyframes flow-dash{to{stroke-dashoffset:-12}}
 
+/* The check before saving: components/learn/ImportCheck.astro (s136). A pasted
+   answer, the "Check it" step and the import screen's four lists. HTML, not one
+   SVG, so its words stay readable on a phone, where the boxes stack. The lines
+   are scanned and the list items arrive once; the arrows keep moving. */
+.sieve{margin:30px 0;padding:18px 18px 14px;background:var(--tint);border:1px solid var(--tint-line);border-radius:16px}
+.sieve-grid{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(150px,auto);grid-template-areas:"paste pipe check" "down down down" "lists lists lists";align-items:center;gap:6px 8px}
+.sieve-paste{grid-area:paste;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.sieve-head,.sieve-name{margin:0 0 8px;font:600 12.5px var(--mono);color:var(--faint);letter-spacing:.02em}
+.sieve-paste ul,.sieve-list ul{list-style:none;margin:0;padding:0}
+.learn-body .sieve li{margin:0;color:var(--ink)}
+.sieve-line{font:400 13.5px/1.45 var(--mono);padding:2px 6px;border-radius:5px;animation:sieve-scan 1s ease-out both}
+.sieve-pipe{grid-area:pipe;display:flex;justify-content:center}
+.sieve-pipe+.sieve-check+.sieve-pipe{grid-area:down}
+.sieve-pipe+.sieve-check+.sieve-pipe .sieve-arrow{transform:rotate(90deg)}
+.sieve-arrow{width:52px;height:24px;overflow:visible}
+.sieve-arrow line{stroke:var(--sage-deep);stroke-width:2;stroke-dasharray:6 6;animation:flow-dash 1.2s linear infinite}
+.sieve-arrow path{fill:none;stroke:var(--sage-deep);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sieve-check{grid-area:check;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sieve-button{display:inline-block;padding:10px 20px;border-radius:999px;background:var(--ink);color:var(--paper);font:500 15px var(--sans);animation:sieve-glow 4s ease-in-out infinite}
+.sieve-where{font:400 12.5px var(--mono);color:var(--sage-text);text-align:center}
+.sieve-lists{grid-area:lists;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.sieve-list{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.sieve-list.is-check{background:#fdf7ec;border-color:#e8d3ab}
+.sieve-list.is-check .sieve-name{color:#80520f}
+.sieve-item{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font:500 14px/1.4 var(--sans);animation:sieve-in .45s ease-out both}
+.sieve-text{min-width:0;overflow-wrap:anywhere}
+.sieve-text small{display:block;font:400 12.5px/1.35 var(--sans);color:#7a5418}
+.sieve-box{flex:none;width:15px;height:15px;margin-top:2px;border:1.5px solid #b98a3c;border-radius:4px;background:var(--card)}
+.sieve-box.is-ticked{border-color:var(--sage-deep);background:var(--sage-deep);position:relative}
+.sieve-box.is-ticked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid var(--paper);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.sieve-list.is-done .sieve-item{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--border)}
+.sieve-again{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.sieve-at-1{animation-delay:.15s}.sieve-at-2{animation-delay:.3s}.sieve-at-3{animation-delay:.45s}
+.sieve-at-4{animation-delay:.6s}.sieve-at-5{animation-delay:.75s}.sieve-at-6{animation-delay:.9s}.sieve-at-7{animation-delay:1.05s}
+.sieve-in-0{animation-delay:1.5s}.sieve-in-1{animation-delay:1.7s}.sieve-in-2{animation-delay:1.9s}.sieve-in-3{animation-delay:2.2s}
+.sieve-in-4{animation-delay:2.4s}.sieve-in-5{animation-delay:2.6s}.sieve-in-6{animation-delay:2.8s}.sieve-in-7{animation-delay:3.1s}
+@keyframes sieve-scan{0%{background:transparent}40%{background:var(--tint-line)}100%{background:transparent}}
+@keyframes sieve-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sieve-glow{0%,60%,100%{background:var(--ink)}75%,85%{background:var(--sage-text)}}
+@media (max-width:640px){
+  .sieve-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"paste" "pipe" "check" "down" "lists"}
+  .sieve-pipe{height:48px;align-items:center}
+  .sieve-pipe .sieve-arrow{transform:rotate(90deg)}
+  .sieve-lists{grid-template-columns:minmax(0,1fr)}
+}
+
 @media (prefers-reduced-motion:reduce){
-  .chart-bar,.chart-value,.flow-line,.flow-hub rect,.flow-card,.flow-saved{animation:none}
+  .chart-bar,.chart-value,.flow-line,.flow-hub rect,.flow-card,.flow-saved,.sieve-line,.sieve-item,.sieve-button,.sieve-arrow line{animation:none}
   .flow-saved{opacity:0}
 }
 

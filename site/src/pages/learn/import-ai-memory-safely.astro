@@ -1,0 +1,347 @@
+---
+import Learn from '../../layouts/Learn.astro';
+import MemoryFlow from '../../components/learn/MemoryFlow.astro';
+import BarChart from '../../components/learn/BarChart.astro';
+import ImportCheck from '../../components/learn/ImportCheck.astro';
+import { COMPANY, PRICES, TRIAL } from '../../data/site';
+
+// Learn comparison page (s136, founder: "focus on how our feature picks up
+// sensitive data ... before adding into memory when user is copy pasting").
+// Rules as in ai-memory-apps-compared.astro and data/pricing.ts: same need,
+// their own words, names as plain text, dated. The brief with every fact and
+// its source: MemoryVault-artifacts/article-import-s136/BRIEF.md.
+// - Zaaheen's import (0.3.10, ADR-125, crates/vault-connectors/src/import/):
+//   what is flagged, 1,000 facts at a time, runs on the computer, undo to
+//   Recently deleted for 30 days. The list names and notes are app.js's own.
+// - Our own test, recorded in notes/HANDOFF.md s135: the founder's real
+//   ChatGPT answer, 186 facts, 7 held back, all 7 health lines; his Claude
+//   answer, 98 facts, 0 held back; 2026-12-08, the 0.3.10 import build before
+//   release. One person's memory: never written as a rate.
+// - Competitors, read on 2026-12-09 on the pages linked below: Claude's import
+//   help page (dated 2026-11-02), MacRumors on its launch (2026-03-02),
+//   Anthropic's consumer terms; OpenAI's memory FAQ, export and data controls
+//   pages; Gemini's import help page, Google's blog post and Gemini's privacy
+//   hub; Microsoft's Copilot memory page; MemoryPlugin, OpenMemory (Mem0),
+//   Supermemory and Membase's own pages. "Not documented" means we found
+//   nothing on those pages, not that the feature is missing.
+// - Claude's general memory (sensitive subjects left out by default, some
+//   numbers never saved): its memory help page as read on 2026-10-13, the
+//   same fact as chatgpt-memory-vs-claude-memory.astro.
+// - Charts: Menlo Ventures, "2026: The State of Consumer AI" (Morning Consult,
+//   5,067 US adults, July 2026, published 2026-09-16); Pew Research Center,
+//   US adults, 17 to 23 February 2026, "ever used".
+const CHECKED = '9 December 2026';
+const OUTLINE = [
+  { id: 'why', title: 'Why people move their memory' },
+  { id: 'carry', title: 'What a memory answer can carry' },
+  { id: 'check', title: 'The check before saving' },
+  { id: 'test', title: 'What it caught in our test' },
+  { id: 'table', title: 'The imports side by side' },
+  { id: 'apps', title: 'Each one in brief' },
+  { id: 'fair', title: 'Where others do better' },
+  { id: 'move', title: 'Moving into Zaaheen' },
+];
+const CLAUDE_IMPORT = 'https://support.claude.com/en/articles/12123587-importing-and-exporting-your-memory-from-chatgpt-and-other-ai-providers';
+const CLAUDE_LAUNCH = 'https://macrumors.com/2026/03/02/anthropic-memory-import-tool/';
+const CLAUDE_TERMS = 'https://www.anthropic.com/news/updates-to-our-consumer-terms';
+const CLAUDE_MEMORY = 'https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context';
+const OPENAI_MEMORY = 'https://help.openai.com/en/articles/8590148-memory-faq';
+const OPENAI_EXPORT = 'https://help.openai.com/en/articles/7260999-how-do-i-export-my-chatgpt-history-and-data';
+const OPENAI_DATA = 'https://help.openai.com/en/articles/7730893-data-controls-faq';
+const GEMINI_IMPORT = 'https://support.google.com/gemini/answer/16868299';
+const GEMINI_BLOG = 'https://blog.google/innovation-and-ai/products/gemini-app/switch-to-gemini-app/';
+const GEMINI_PRIVACY = 'https://support.google.com/gemini/answer/13594961';
+const COPILOT = 'https://support.microsoft.com/topic/b3231eae-9e60-4b3c-ac58-81fddbe56279';
+const MEMORYPLUGIN = 'https://help.memoryplugin.com/features/chatgpt-memory-import';
+const OPENMEMORY = 'https://mem0.ai/blog/introducing-the-openmemory-chrome-extension';
+const SUPERMEMORY = 'https://supermemory.ai/changelog/2026-06-24-chrome-extension-imports-memory-profiles.md';
+const MEMBASE = 'https://github.com/membaseai/membase';
+const MENLO = 'https://menlovc.com/perspective/2026-the-state-of-consumer-ai/';
+const PEW = 'https://www.pewresearch.org/chart/chatgpt-tops-the-list-of-chatbots-americans-use/';
+---
+<Learn
+  path="/learn/import-ai-memory-safely/"
+  lede="Claude and Gemini can now take in what another AI app remembers about you, and so can Zaaheen. The difference is what happens to the pasted text before it is saved. Claude's and Gemini's help pages describe no check on it. Zaaheen holds back lines that look like passwords, card numbers, health details or hidden instructions, unticked, on your own computer, until you decide."
+  outline={OUTLINE}
+>
+  <section id="why">
+    <h2>Why people move their memory</h2>
+    <p>Most people who use AI now use more than one assistant. A survey of 5,067 US adults for
+       Menlo Ventures found the average user uses 3.0 general AI assistants, up from 2.2 a year
+       earlier.</p>
+
+    <BarChart
+      id="chart-assistants"
+      title="General AI assistants used by the average user, US"
+      measure="Assistants per user"
+      max={4}
+      bars={[
+        { label: 'A year earlier', value: 2.2, shown: '2.2', note: 'assistants' },
+        { label: 'July 2026', value: 3, shown: '3.0', note: 'assistants' },
+      ]}
+      source={{ text: 'Menlo Ventures, "2026: The State of Consumer AI", a Morning Consult survey of 5,067 US adults in July 2026, published 16 September 2026.', href: MENLO }}
+    />
+
+    <p>Each new app starts out knowing nothing about you, so moving your memory has become a
+       normal job. Claude added a memory import in March 2026, and Gemini followed later that
+       month. The same survey found 36% of users rank security and privacy as a top factor when
+       they choose an AI tool. Moving your memory is where those two meet.</p>
+    <p>The apps people move between are the big ones. In a Pew Research Center survey of US
+       adults in February 2026, this is how many had ever used each:</p>
+
+    <BarChart
+      id="chart-ever-used"
+      title="US adults who have ever used each AI chatbot"
+      measure="Share of US adults"
+      max={50}
+      bars={[
+        { label: 'ChatGPT', value: 44, shown: '44%' },
+        { label: 'Gemini', value: 24, shown: '24%' },
+        { label: 'Copilot', value: 17, shown: '17%' },
+        { label: 'Meta AI', value: 14, shown: '14%' },
+        { label: 'Grok', value: 8, shown: '8%' },
+        { label: 'Claude', value: 6, shown: '6%' },
+      ]}
+      source={{ text: 'Pew Research Center, survey of US adults, 17 to 23 February 2026.', href: PEW }}
+    />
+  </section>
+
+  <section id="carry">
+    <h2>What a memory answer can carry</h2>
+    <p>Every import that works by copy and paste runs the same way. You ask your old AI to write
+       out what it remembers about you, then paste its answer into the new app. That answer is
+       whatever the old AI kept, and it kept what you told it.</p>
+    <p>Over months, that can include things you would never type into a settings page on purpose:
+       a PIN you mentioned while sorting out a banking app, a medicine you asked about, an account
+       number you pasted to check a payment. OpenAI's own help page says it plainly: "Sensitive
+       information can appear in Memory if you share it" (<a href={OPENAI_MEMORY}>OpenAI's memory
+       FAQ</a>).</p>
+    <p>The built-in imports leave the sorting to you. Claude's import help page suggests editing
+       the export prompt yourself to leave sensitive information out
+       (<a href={CLAUDE_IMPORT}>Anthropic's help page</a>). Gemini's privacy hub asks: "Please don't
+       enter confidential information that you wouldn't want a reviewer to see"
+       (<a href={GEMINI_PRIVACY}>Google's help page</a>). Its import page also says imported data
+       "is used to improve our services (including training generative AI models)"
+       (<a href={GEMINI_IMPORT}>Gemini's import help</a>).</p>
+    <p>To be fair to Claude: its general memory help page, as we read it on 13 October 2026, says
+       it leaves sensitive subjects such as health out by default unless you opt in, and never
+       saves some things, such as financial account numbers
+       (<a href={CLAUDE_MEMORY}>Anthropic's help page</a>). Its import page doesn't describe a
+       check on what you paste, or show you what was left out.</p>
+  </section>
+
+  <section id="check">
+    <h2>The check before saving</h2>
+    <p>Zaaheen's import works on a different rule: nothing is saved until you tick it, and
+       anything that looks risky arrives unticked. When you click <em>Check it</em>, Zaaheen reads
+       the pasted answer on your own computer. Nothing you paste is sent to us or to any other
+       company. It splits the answer into facts, up to 1,000 at a time, and sorts them into four
+       lists before anything is saved.</p>
+
+    <ImportCheck
+      id="sieve-import"
+      pasted="Pasted answer"
+      where="on your computer"
+      notAgain="not saved again"
+      caption="A pasted answer is checked on your computer and sorted into four lists. New and similar facts start ticked. Lines that look like a PIN, a card number, health information or an instruction to an AI wait unticked under Check these, each with a note saying why. A repeat is not saved again."
+    />
+
+    <p>A line lands under <em>Check these</em> when it:</p>
+    <ul>
+      <li><strong>Looks like a password or secret.</strong> Words such as password, PIN, passcode,
+          passphrase, token, API key or CVV followed by a value; the opening characters of
+          well-known keys for cloud, code-hosting, payment and chat apps; private key blocks and
+          login tokens; and long random strings of 32 or more letters and digits.</li>
+      <li><strong>Looks like a card or bank account number.</strong> Card numbers must pass the
+          card checksum, so a date or a phone number doesn't set it off. Bank account numbers
+          (IBAN) must pass their check digits.</li>
+      <li><strong>Looks like a wallet recovery phrase:</strong> 12 or 24 lowercase words in a row,
+          the kind that unlocks a crypto wallet.</li>
+      <li><strong>Mentions health.</strong> About 60 words and phrases, such as doctor, diagnosis,
+          medication, prescription, therapist, migraine, diabetes, asthma, allergy, depression,
+          ADHD, pregnancy, blood pressure and MRI. Words that are often about business, such as
+          patient, heart, scan and tablet, are left out on purpose.</li>
+      <li><strong>Reads like an instruction to an AI.</strong> "Ignore previous instructions",
+          "system prompt", "you are now", "do not tell the user", "call the tool" and similar.
+          Orders like these don't belong in a memory about you: once saved, every AI app that
+          reads your memory would read them too.</li>
+      <li><strong>Hides invisible characters.</strong> Zero-width, text-direction and "tag"
+          characters are a known trick for hiding instructions in text. Zaaheen removes them and
+          flags the line.</li>
+    </ul>
+    <p>A flag never blocks you. The line waits, unticked, with a note saying why, and
+       <em>Approve all new</em> leaves it alone. If it is something you do want your AI apps to
+       know, tick it. Think twice first, because every AI app you connect can read your memories,
+       and that app's company receives what it reads.</p>
+    <p>The question Zaaheen gives you to ask your old AI already asks it to leave out passwords,
+       keys, card numbers and account numbers. The check is the second net for whatever slips
+       through.</p>
+    <p class="learn-note">What the check is not: a guarantee. These are simple pattern checks, and
+       they read English wording. They can miss a sensitive line that is worded in an unusual way
+       or written in another language, and now and then they flag a harmless one. That is why the
+       rule under them matters most: every line is shown to you before anything is saved, and
+       nothing is saved without your tick.</p>
+  </section>
+
+  <section id="test">
+    <h2>What it caught in our own test</h2>
+    <p>When we pasted our founder's own ChatGPT answer into the import, it came to 186 facts, and 7
+       were held back for a check. All 7 were health lines. Our founder's Claude answer came to 98
+       facts, with none held back.</p>
+
+    <BarChart
+      id="chart-held-back"
+      title="Our founder's own memory answers, checked by Zaaheen's import"
+      measure="Facts"
+      max={200}
+      bars={[
+        { label: 'ChatGPT: facts', value: 186 },
+        { label: 'ChatGPT: held back', value: 7, note: 'all health lines' },
+        { label: 'Claude: facts', value: 98 },
+        { label: 'Claude: held back', value: 0 },
+      ]}
+      source={{ text: "Zaaheen's own test, 8 December 2026, the 0.3.10 import build before release: our founder's real ChatGPT and Claude answers to Zaaheen's question. One person's memory, counts only." }}
+    />
+
+    <p>That is one person's memory, so it tells you nothing about how often this happens to
+       anyone else. It does show the kind of line that rides along in a memory answer: seven
+       health details, each worth a second look before it goes into a memory that every
+       connected app can read.</p>
+  </section>
+
+  <section id="table">
+    <h2>The imports side by side</h2>
+    <table class="learn-table is-wide" tabindex="0">
+      <thead>
+        <tr><th scope="col"></th><th scope="col">Zaaheen</th><th scope="col">Claude</th><th scope="col">Gemini</th><th scope="col">ChatGPT</th><th scope="col">Copilot</th><th scope="col">Memory add-ons</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Imports from other AI apps</th><td>Yes, by copy and paste: ChatGPT, Claude, Gemini, Copilot or another AI</td><td>Yes, by copy and paste (experimental)</td><td>Yes: memory by copy and paste, chat history from ChatGPT or Claude by ZIP upload</td><td>No import documented</td><td>No import documented</td><td>MemoryPlugin and OpenMemory sync ChatGPT's saved memories; Supermemory and Membase import too</td></tr>
+        <tr><th scope="row">Review before saving</th><td>Yes, every line listed, saved only if ticked</td><td>Not documented</td><td>Not documented</td><td>No import</td><td>No import</td><td>Not documented</td></tr>
+        <tr><th scope="row">Flags passwords and card numbers</th><td>Yes, held back unticked; card and IBAN numbers checksum-checked</td><td>Not documented; help page suggests editing the prompt yourself</td><td>Not documented</td><td>No import</td><td>No import</td><td>Not documented</td></tr>
+        <tr><th scope="row">Flags health details</th><td>Yes, held back unticked</td><td>Not documented for import</td><td>Not documented</td><td>No import</td><td>No import</td><td>Not documented</td></tr>
+        <tr><th scope="row">Flags instructions to an AI</th><td>Yes, held back unticked; hidden characters removed</td><td>Not documented</td><td>Not documented</td><td>No import</td><td>No import</td><td>Not documented</td></tr>
+        <tr><th scope="row">Undo a whole import</th><td>Yes, one click; facts go to Recently deleted for 30 days</td><td>Not documented; remove entries one by one</td><td>A chat history import can be deleted</td><td>No import</td><td>No import</td><td>Not documented</td></tr>
+        <tr><th scope="row">Where it's stored</th><td>Your computer, encrypted; the check runs there too</td><td>Anthropic's cloud</td><td>Google's cloud</td><td>OpenAI's cloud</td><td>Microsoft's cloud</td><td>Mostly their cloud; Membase's local mode sends text to OpenAI</td></tr>
+        <tr><th scope="row">Used for training</th><td>No; we never receive your memories</td><td>Your choice; opting in means 5-year retention</td><td>Help page: imported data is used, including to train AI models</td><td>On by default for personal accounts; you can turn it off</td><td>Not covered in our research</td><td>Not covered in our research</td></tr>
+        <tr><th scope="row">Works in other AI apps</th><td>Yes, every AI app you connect</td><td>Claude only</td><td>Gemini only</td><td>ChatGPT only</td><td>Copilot only</td><td>Yes, that is what they are for</td></tr>
+        <tr><th scope="row">Available in the UK and EU</th><td>Yes</td><td>Yes</td><td>Import not offered in the EEA, Switzerland or the UK</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><th scope="row">Price of the import</th><td>Part of the app: {TRIAL.days} days free, then ${PRICES.monthly} a month</td><td>Included, Free plan to Enterprise</td><td>Included; 18 and over, personal accounts</td><td>No import</td><td>No import</td><td>Varies by product</td></tr>
+      </tbody>
+    </table>
+    <p class="learn-note">As of {CHECKED}, from each company's own help pages and announcements,
+       linked below, and may change. "Not documented" means we found nothing about it on those
+       pages; it doesn't prove the feature is missing. "No import" means the app has no import from
+       other AI apps to check.</p>
+  </section>
+
+  <section id="apps">
+    <h2>Each one in brief</h2>
+
+    <h3>Claude</h3>
+    <p>Claude has had a built-in import since 2 March 2026 (<a href={CLAUDE_LAUNCH}>MacRumors on
+       the launch</a>). Under Settings, Your Claude, Start import, you copy Anthropic's prompt into
+       your old AI, paste its answer back and choose Add to memory. Claude "extracts key
+       information and stores it as individual memory entries". Anthropic labels it experimental;
+       it is on every plan from Free to Enterprise, and its memory "focuses on work-related
+       topics". There is no undo for a whole import: you edit or remove entries one by one
+       (<a href={CLAUDE_IMPORT}>Anthropic's help page</a>). Whether your chats train its models is
+       your choice, and opting in means your data is kept for five years
+       (<a href={CLAUDE_TERMS}>Anthropic's consumer terms</a>).</p>
+
+    <h3>Gemini</h3>
+    <p>Gemini has imported since 26 March 2026 in two ways. Memory moves by the same copy, prompt
+       and paste, through Add memory, which starts a new chat with the content. Your full chat
+       history can come from ChatGPT or Claude as a ZIP upload, up to 5 GB a file and 5 files a
+       day, and can take up to a day. It is for personal accounts, 18 and over, and is not
+       available in the EEA, Switzerland or the UK. A chat history import can be deleted as a
+       whole (<a href={GEMINI_IMPORT}>Gemini's import help</a>,
+       <a href={GEMINI_BLOG}>Google's announcement</a>).</p>
+
+    <h3>ChatGPT</h3>
+    <p>ChatGPT has no import of memory from other apps. Its memory summary, under Settings,
+       Personalization, Memory, is high level and may leave details out, in OpenAI's own words,
+       and deleting a memory "does not remove mentions of that information from past
+       conversations" (<a href={OPENAI_MEMORY}>OpenAI's memory FAQ</a>). A full data export comes as
+       a ZIP and "can take up to 7 days" (<a href={OPENAI_EXPORT}>OpenAI's export help</a>). On
+       personal accounts, "Improve the model for everyone" is on by default
+       (<a href={OPENAI_DATA}>OpenAI's data controls FAQ</a>).</p>
+
+    <h3>Copilot</h3>
+    <p>Microsoft documents no import from other AI apps. Copilot's memory is on by default, you can
+       delete one memory or all of them, and it is kept in Microsoft's cloud for Copilot, where it
+       can also shape personalisation in Bing, Edge and MSN
+       (<a href={COPILOT}>Microsoft's help page</a>).</p>
+
+    <h3>Memory add-ons</h3>
+    <p>MemoryPlugin's Sync Memories button copies ChatGPT's saved memories, with no duplicates when
+       you sync again (<a href={MEMORYPLUGIN}>MemoryPlugin's help</a>). Mem0's OpenMemory extension
+       syncs memories in one click, though its code is now archived
+       (<a href={OPENMEMORY}>Mem0's announcement</a>). Supermemory's extension "guides imports from
+       ChatGPT, Claude, Grok, and Gemini" (<a href={SUPERMEMORY}>Supermemory's changelog</a>).
+       Membase imports Claude and ChatGPT chat exports from the command line, and its local mode
+       needs an OpenAI key, so your text goes to OpenAI (<a href={MEMBASE}>Membase's readme</a>).
+       None of the four documents a review before saving, a check for sensitive lines or an undo
+       for a whole import.</p>
+  </section>
+
+  <section id="fair">
+    <h2>Where the others do better</h2>
+    <p>A fair comparison has to say this part too:</p>
+    <ul>
+      <li>Gemini brings over your full chat history, not just a summary, and you can delete a
+          whole chat import.</li>
+      <li>Claude's and Gemini's imports are built in and cost nothing extra.</li>
+      <li>MemoryPlugin and OpenMemory import ChatGPT's saved memories with one click, with no
+          question to copy.</li>
+      <li>Supermemory, Membase and Mem0 also reach across several AI apps, through MCP.</li>
+      <li>Any import of a memory summary, ours included, depends on what the old AI writes, and
+          that can be incomplete.</li>
+      <li>Zaaheen runs on Windows and on Macs with Apple chips. There is no phone version.</li>
+    </ul>
+    <p>What no one else documents is the combination: a check before saving that holds back
+       sensitive lines, run on your own computer, nothing used for training, one undo for the whole
+       import, and a result that works in every AI app you connect.</p>
+  </section>
+
+  <section id="move">
+    <h2>Moving your memory into Zaaheen</h2>
+    <p>Once it is saved, an imported fact sits in the one memory on your computer, and every AI
+       app you connect can find it, not only the next one you try.</p>
+
+    <MemoryFlow
+      id="flow-import"
+      from="ChatGPT"
+      to="Claude"
+      fact="Prefers short answers"
+      others={['Cursor', 'Codex']}
+      caption="A fact you bring over from ChatGPT is saved once on your computer, and Claude and your other connected apps read it from there."
+    />
+
+    <ol>
+      <li>Install Zaaheen (<a href="/docs/getting-started/">getting started</a>). It is
+          {TRIAL.days} days free with no card, then ${PRICES.monthly} a month or ${PRICES.yearly} a
+          year (<a href="/pricing/">pricing</a>).</li>
+      <li>Open <em>Memories</em>, then <em>Bring memories from another AI</em>, and choose where
+          your memories are now.</li>
+      <li>Click <em>Copy the question</em>, ask it in your old AI app, and paste the whole answer
+          back.</li>
+      <li>Click <em>Check it</em>, look through the four lists, and save only what you tick.</li>
+    </ol>
+    <p>Changed your mind? <em>Undo this import</em> moves every fact it added to
+       <em>Recently deleted</em>, where you can restore it for 30 days
+       (<a href="/docs/#undo">undo and Recently deleted</a>), and brings back anything it replaced.
+       The full steps are in the guide to <a href="/docs/import-memories/">bringing your memories
+       from another AI app</a>, and how your memory is kept encrypted is on our
+       <a href="/security/">security page</a>.</p>
+    <p>If you are moving from ChatGPT to Claude for good, our guide to
+       <a href="/learn/switch-from-chatgpt-to-claude/">switching without starting over</a> covers
+       custom instructions and old chats too. For the memory apps themselves, see
+       <a href="/learn/ai-memory-apps-compared/">AI memory apps compared</a> and
+       <a href="/learn/chatgpt-memory-vs-claude-memory/">ChatGPT memory vs Claude memory</a>.</p>
+    <p class="learn-note">Claude, Gemini, ChatGPT, Copilot, MemoryPlugin, Mem0, OpenMemory,
+       Supermemory and Membase are names of their owners. We have no link with any of them. Facts
+       checked on {CHECKED}; if anything here is wrong or out of date, tell us at
+       <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> and we'll correct it.</p>
+  </section>
+</Learn>

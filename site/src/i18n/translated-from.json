@@ -52,64 +52,68 @@
     "own": "c15a47c3efb5ee45"
   },
   "/de/learn/": {
-    "en": "7e7ae9c080b73fc6",
-    "own": "f1d1c6bcbaf5af1a"
+    "en": "857930e0364337c0",
+    "own": "51f30b1c86c485ba"
   },
   "/de/learn/ai-memory-apps-compared/": {
-    "en": "da9e026a7a3ebeff",
-    "own": "73498309f81d1749"
+    "en": "01c188192b844884",
+    "own": "6fd48fb3fa98446c"
   },
   "/de/learn/ai-memory-tool-or-notes-file/": {
-    "en": "3a9ff2ff482bbb9e",
-    "own": "03fed41b25f1549a"
+    "en": "dc9e866ba112dbb3",
+    "own": "9d06f234848ef955"
   },
   "/de/learn/best-memory-mcp-server-for-claude-code/": {
-    "en": "2061fc820912167b",
-    "own": "a077800837261829"
+    "en": "9921100de82f84e8",
+    "own": "164b0c20acda2d55"
   },
   "/de/learn/chatgpt-memory-vs-claude-memory/": {
-    "en": "7f80d694cdd16895",
-    "own": "2e318f0f444d2c6b"
+    "en": "05a096d3934b984a",
+    "own": "6077c40593728b07"
   },
   "/de/learn/does-claude-code-remember-between-sessions/": {
-    "en": "2f96715b4706f940",
-    "own": "7c4bddaadfa6ca5f"
+    "en": "5ee5b7e86c6d8e22",
+    "own": "1da00bec549138df"
+  },
+  "/de/learn/import-ai-memory-safely/": {
+    "en": "fa34a6090fd8b7ea",
+    "own": "b5e85dd85d8fe04f"
   },
   "/de/learn/mem0-alternative/": {
-    "en": "33ac51027b1ae294",
-    "own": "63a60ee8010157f3"
+    "en": "334134b71734c565",
+    "own": "89c2ad19f306e9cc"
   },
   "/de/learn/membase-alternative/": {
-    "en": "96724e83392536dd",
-    "own": "daa5908146d8648b"
+    "en": "7d50b07373bf6a3d",
+    "own": "ddcb5c1819d99fbe"
   },
   "/de/learn/memoryplugin-alternative/": {
-    "en": "4f639dc42d9508ec",
-    "own": "75b2b7c555989e70"
+    "en": "2fd30206c7034f9d",
+    "own": "10b60628699ab915"
   },
   "/de/learn/obsidian-vs-ai-memory-app/": {
-    "en": "ccb453749eb14fbe",
-    "own": "758395bfd8f9ec73"
+    "en": "39475e4e817f0dfb",
+    "own": "0a8c306b3cfce5b9"
   },
   "/de/learn/one-memory-across-claude-code-cursor-and-codex/": {
     "en": "baf5bcc142bc101b",
     "own": "c5cc343d23cdb57a"
   },
   "/de/learn/share-memory-between-chatgpt-and-claude/": {
-    "en": "ced687d249c4e62d",
-    "own": "28e29896959a7179"
+    "en": "7dda51854ddfdf71",
+    "own": "05fa3fdad61e45ac"
   },
   "/de/learn/supermemory-alternative/": {
-    "en": "53d16d616fb9b5ed",
-    "own": "871fe7376e72a476"
+    "en": "8412e284a6507047",
+    "own": "de82f490c3af8876"
   },
   "/de/learn/switch-from-chatgpt-to-claude/": {
-    "en": "6de01c04de889215",
-    "own": "67c247b4fd4e259c"
+    "en": "14be8bc9438a4d53",
+    "own": "17cc4248db643a4b"
   },
   "/de/pricing/": {
-    "en": "ed1bc2da37719812",
-    "own": "852cbc55830257a5"
+    "en": "8fccaf1c0b20d779",
+    "own": "d2a49638051ef0b7"
   },
   "/de/products/": {
     "en": "8425cdbc056f37ed",
@@ -168,64 +172,68 @@
     "own": "2376f2325d82a325"
   },
   "/es/learn/": {
-    "en": "7e7ae9c080b73fc6",
-    "own": "e70b6e9740f48184"
+    "en": "857930e0364337c0",
+    "own": "f6cff47b25afee09"
   },
   "/es/learn/ai-memory-apps-compared/": {
-    "en": "da9e026a7a3ebeff",
-    "own": "a1d6ee28385eae16"
+    "en": "01c188192b844884",
+    "own": "112c94325f26e592"
   },
   "/es/learn/ai-memory-tool-or-notes-file/": {
-    "en": "3a9ff2ff482bbb9e",
-    "own": "7b5e3c492ba641d2"
+    "en": "dc9e866ba112dbb3",
+    "own": "d7f8554ddbbe4337"
   },
   "/es/learn/best-memory-mcp-server-for-claude-code/": {
-    "en": "2061fc820912167b",
-    "own": "8aa2c56918359c27"
+    "en": "9921100de82f84e8",
+    "own": "e0ec9beefa2c6c1f"
   },
   "/es/learn/chatgpt-memory-vs-claude-memory/": {
-    "en": "7f80d694cdd16895",
-    "own": "f17706857610b0a5"
+    "en": "05a096d3934b984a",
+    "own": "ee92129bfea07571"
   },
   "/es/learn/does-claude-code-remember-between-sessions/": {
-    "en": "2f96715b4706f940",
-    "own": "661137587cdf1807"
+    "en": "5ee5b7e86c6d8e22",
+    "own": "1aa176b10461a778"
+  },
+  "/es/learn/import-ai-memory-safely/": {
+    "en": "fa34a6090fd8b7ea",
+    "own": "64e3c65bc9e36495"
   },
   "/es/learn/mem0-alternative/": {
-    "en": "33ac51027b1ae294",
-    "own": "4779d31e8d6dd363"
+    "en": "334134b71734c565",
+    "own": "08e9a0adbd8235a4"
   },
   "/es/learn/membase-alternative/": {
-    "en": "96724e83392536dd",
-    "own": "671e777b305f85d7"
+    "en": "7d50b07373bf6a3d",
+    "own": "3f75f0de7e6910e8"
   },
   "/es/learn/memoryplugin-alternative/": {
-    "en": "4f639dc42d9508ec",
-    "own": "527490875ac6c5a9"
+    "en": "2fd30206c7034f9d",
+    "own": "c0d9968d47a7f424"
   },
   "/es/learn/obsidian-vs-ai-memory-app/": {
-    "en": "ccb453749eb14fbe",
-    "own": "7e79f39b7d903cdd"
+    "en": "39475e4e817f0dfb",
+    "own": "81f37fd86d33ba17"
   },
   "/es/learn/one-memory-across-claude-code-cursor-and-codex/": {
     "en": "baf5bcc142bc101b",
     "own": "6469b0f3e7718259"
   },
   "/es/learn/share-memory-between-chatgpt-and-claude/": {
-    "en": "ced687d249c4e62d",
-    "own": "2d9875292a200a5c"
+    "en": "7dda51854ddfdf71",
+    "own": "518ae3a60ca222fe"
   },
   "/es/learn/supermemory-alternative/": {
-    "en": "53d16d616fb9b5ed",
-    "own": "40fe6c380a12fdcb"
+    "en": "8412e284a6507047",
+    "own": "17930e20efc3ec6b"
   },
   "/es/learn/switch-from-chatgpt-to-claude/": {
-    "en": "6de01c04de889215",
-    "own": "c6000695e4a4b0bd"
+    "en": "14be8bc9438a4d53",
+    "own": "0bf150ba4b404b07"
   },
   "/es/pricing/": {
-    "en": "ed1bc2da37719812",
-    "own": "33fe2a8c38d36518"
+    "en": "8fccaf1c0b20d779",
+    "own": "7cc41e5f599f30fa"
   },
   "/es/products/": {
     "en": "8425cdbc056f37ed",
@@ -284,64 +292,68 @@
     "own": "5ee36b4add9e3189"
   },
   "/fr/learn/": {
-    "en": "7e7ae9c080b73fc6",
-    "own": "0ca33ba23d0d5421"
+    "en": "857930e0364337c0",
+    "own": "7c3d9e19e0cfa45d"
   },
   "/fr/learn/ai-memory-apps-compared/": {
-    "en": "da9e026a7a3ebeff",
-    "own": "dd3669680d7ad877"
+    "en": "01c188192b844884",
+    "own": "8415b60edfe9c3a0"
   },
   "/fr/learn/ai-memory-tool-or-notes-file/": {
-    "en": "3a9ff2ff482bbb9e",
-    "own": "b2e5fc929b388431"
+    "en": "dc9e866ba112dbb3",
+    "own": "936781bc9d16796e"
   },
   "/fr/learn/best-memory-mcp-server-for-claude-code/": {
-    "en": "2061fc820912167b",
-    "own": "799aad1620b66245"
+    "en": "9921100de82f84e8",
+    "own": "74508e3ca76d93cc"
   },
   "/fr/learn/chatgpt-memory-vs-claude-memory/": {
-    "en": "7f80d694cdd16895",
-    "own": "69e06aeed1847678"
+    "en": "05a096d3934b984a",
+    "own": "72281c26357e57bb"
   },
   "/fr/learn/does-claude-code-remember-between-sessions/": {
-    "en": "2f96715b4706f940",
-    "own": "f5f61a9a1fd07597"
+    "en": "5ee5b7e86c6d8e22",
+    "own": "d677b2c25c1b5758"
+  },
+  "/fr/learn/import-ai-memory-safely/": {
+    "en": "fa34a6090fd8b7ea",
+    "own": "2bcfe4f324870d75"
   },
   "/fr/learn/mem0-alternative/": {
-    "en": "33ac51027b1ae294",
-    "own": "cf9bdb15c28419d9"
+    "en": "334134b71734c565",
+    "own": "21743d77a0e9f24e"
   },
   "/fr/learn/membase-alternative/": {
-    "en": "96724e83392536dd",
-    "own": "395f849254e02963"
+    "en": "7d50b07373bf6a3d",
+    "own": "af9efd8e56e77f8e"
   },
   "/fr/learn/memoryplugin-alternative/": {
-    "en": "4f639dc42d9508ec",
-    "own": "65b2bb00b938822a"
+    "en": "2fd30206c7034f9d",
+    "own": "87e4c0006ea2171b"
   },
   "/fr/learn/obsidian-vs-ai-memory-app/": {
-    "en": "ccb453749eb14fbe",
-    "own": "d1702e1388609084"
+    "en": "39475e4e817f0dfb",
+    "own": "e1f960984e3ae94e"
   },
   "/fr/learn/one-memory-across-claude-code-cursor-and-codex/": {
     "en": "baf5bcc142bc101b",
     "own": "88e2fa3de1b1e5ac"
   },
   "/fr/learn/share-memory-between-chatgpt-and-claude/": {
-    "en": "ced687d249c4e62d",
-    "own": "c7c169c52c2ca253"
+    "en": "7dda51854ddfdf71",
+    "own": "86540b07c3d775bb"
   },
   "/fr/learn/supermemory-alternative/": {
-    "en": "53d16d616fb9b5ed",
-    "own": "625b69746dd95e05"
+    "en": "8412e284a6507047",
+    "own": "7ef42a93ff4fa53c"
   },
   "/fr/learn/switch-from-chatgpt-to-claude/": {
-    "en": "6de01c04de889215",
-    "own": "1d7cce6a6b0eb017"
+    "en": "14be8bc9438a4d53",
+    "own": "96853c3598fd3f10"
   },
   "/fr/pricing/": {
-    "en": "ed1bc2da37719812",
-    "own": "4d4007977ba2c631"
+    "en": "8fccaf1c0b20d779",
+    "own": "371f3418bab8fd47"
   },
   "/fr/products/": {
     "en": "8425cdbc056f37ed",
@@ -400,64 +412,68 @@
     "own": "7a90014d3a798633"
   },
   "/pt/learn/": {
-    "en": "7e7ae9c080b73fc6",
-    "own": "2817b14ded516899"
+    "en": "857930e0364337c0",
+    "own": "71f0dd762c89ee61"
   },
   "/pt/learn/ai-memory-apps-compared/": {
-    "en": "da9e026a7a3ebeff",
-    "own": "2530a54b6c7dd7ce"
+    "en": "01c188192b844884",
+    "own": "81f4f354c58531bf"
   },
   "/pt/learn/ai-memory-tool-or-notes-file/": {
-    "en": "3a9ff2ff482bbb9e",
-    "own": "7ec089166531ed7b"
+    "en": "dc9e866ba112dbb3",
+    "own": "8dc21c4786c44955"
   },
   "/pt/learn/best-memory-mcp-server-for-claude-code/": {
-    "en": "2061fc820912167b",
-    "own": "0e8eb208fea63060"
+    "en": "9921100de82f84e8",
+    "own": "e8548e797b654880"
   },
   "/pt/learn/chatgpt-memory-vs-claude-memory/": {
-    "en": "7f80d694cdd16895",
-    "own": "fabbf34efe5e6051"
+    "en": "05a096d3934b984a",
+    "own": "32be2ae00d321fe9"
   },
   "/pt/learn/does-claude-code-remember-between-sessions/": {
-    "en": "2f96715b4706f940",
-    "own": "347a54dc73432092"
+    "en": "5ee5b7e86c6d8e22",
+    "own": "0d6566696e430e27"
+  },
+  "/pt/learn/import-ai-memory-safely/": {
+    "en": "fa34a6090fd8b7ea",
+    "own": "cad204c912058ff8"
   },
   "/pt/learn/mem0-alternative/": {
-    "en": "33ac51027b1ae294",
-    "own": "324ea9da9ff0f1fd"
+    "en": "334134b71734c565",
+    "own": "bbff791df1f0c6ae"
   },
   "/pt/learn/membase-alternative/": {
-    "en": "96724e83392536dd",
-    "own": "3b0d6c7f09fab245"
+    "en": "7d50b07373bf6a3d",
+    "own": "d80a365d93e2eb79"
   },
   "/pt/learn/memoryplugin-alternative/": {
-    "en": "4f639dc42d9508ec",
-    "own": "5da83826993802fd"
+    "en": "2fd30206c7034f9d",
+    "own": "1fd2aa82598e6037"
   },
   "/pt/learn/obsidian-vs-ai-memory-app/": {
-    "en": "ccb453749eb14fbe",
-    "own": "50397eef07c6c74b"
+    "en": "39475e4e817f0dfb",
+    "own": "65cf04a50f144a14"
   },
   "/pt/learn/one-memory-across-claude-code-cursor-and-codex/": {
     "en": "baf5bcc142bc101b",
     "own": "37c8b1d668e9d4ee"
   },
   "/pt/learn/share-memory-between-chatgpt-and-claude/": {
-    "en": "ced687d249c4e62d",
-    "own": "c1d2a96a09016818"
+    "en": "7dda51854ddfdf71",
+    "own": "bb1ce60a5c80accf"
   },
   "/pt/learn/supermemory-alternative/": {
-    "en": "53d16d616fb9b5ed",
-    "own": "f4b3bc569b29ca1a"
+    "en": "8412e284a6507047",
+    "own": "11958394da488fcd"
   },
   "/pt/learn/switch-from-chatgpt-to-claude/": {
-    "en": "6de01c04de889215",
-    "own": "2d886d1b965316ac"
+    "en": "14be8bc9438a4d53",
+    "own": "04a0afda3a2e88cf"
   },
   "/pt/pricing/": {
-    "en": "ed1bc2da37719812",
-    "own": "6e78b57b2b70e463"
+    "en": "8fccaf1c0b20d779",
+    "own": "b9841955863bb4a9"
   },
   "/pt/products/": {
     "en": "8425cdbc056f37ed",

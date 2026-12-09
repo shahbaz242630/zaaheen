@@ -789,6 +789,15 @@ export const PAGES: PageEntry[] = [
       'Membase keeps memory on its hosted service, which it says is not end-to-end encrypted. How Zaaheen differs, and where each one is better.',
     sources: ['src/pages/learn/membase-alternative.astro', 'src/layouts/Learn.astro'],
   },
+  {
+    path: '/learn/import-ai-memory-safely/',
+    crumb: 'Import AI memory safely',
+    heading: 'How to import your AI memory safely: what each app checks before saving',
+    title: 'Import your AI memory safely: the imports compared · Zaaheen',
+    description:
+      'Claude and Gemini can import your AI memory, but neither describes a check before saving. Zaaheen holds back passwords, card numbers and health lines first.',
+    sources: ['src/pages/learn/import-ai-memory-safely.astro', 'src/layouts/Learn.astro', 'src/components/learn/ImportCheck.astro'],
+  },
 ];
 
 // The Learn articles, newest last, for the /learn/ hub and the "People also
@@ -871,6 +880,11 @@ export const LEARN: readonly LearnArticle[] = [
     summary: 'Membase keeps memory on its service in Singapore, sorted by OpenAI. When an encrypted app on your own computer suits you better.',
     related: ['/learn/ai-memory-apps-compared/', '/learn/supermemory-alternative/'],
   },
+  {
+    path: '/learn/import-ai-memory-safely/',
+    summary: 'Claude, Gemini, ChatGPT, Copilot, the memory add-ons and Zaaheen compared on what gets checked before your old AI\'s memory is saved.',
+    related: ['/learn/switch-from-chatgpt-to-claude/', '/learn/share-memory-between-chatgpt-and-claude/', '/learn/ai-memory-apps-compared/'],
+  },
 ];
 
 // The comparison pages (s94), listed under the Pricing page's comparison table,
@@ -884,6 +898,7 @@ export const COMPARE_PAGES = [
   { path: '/learn/membase-alternative/', label: 'Membase' },
   { path: '/learn/best-memory-mcp-server-for-claude-code/', label: 'Memory servers for Claude Code' },
   { path: '/learn/obsidian-vs-ai-memory-app/', label: 'Obsidian' },
+  { path: '/learn/import-ai-memory-safely/', label: 'Importing AI memory safely' },
 ] as const;
 
 // The Learn articles for businesses (s129): the AI Readiness Assessment's
