@@ -10173,7 +10173,7 @@ checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 
 [[package]]
 name = "vault-account"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "apple-native-keyring-store",
  "base64 0.22.1",
@@ -10197,7 +10197,7 @@ dependencies = [
 
 [[package]]
 name = "vault-app"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "apple-native-keyring-store",
  "async-trait",
@@ -10238,7 +10238,7 @@ dependencies = [
 
 [[package]]
 name = "vault-cli"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "anyhow",
  "chrono",
@@ -10262,7 +10262,7 @@ dependencies = [
 
 [[package]]
 name = "vault-connectors"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "chrono",
  "proptest",
@@ -10272,7 +10272,7 @@ dependencies = [
 
 [[package]]
 name = "vault-consolidator"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "async-trait",
  "chrono",
@@ -10292,7 +10292,7 @@ dependencies = [
 
 [[package]]
 name = "vault-core"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "chrono",
  "proptest",
@@ -10304,7 +10304,7 @@ dependencies = [
 
 [[package]]
 name = "vault-embedding"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "async-trait",
  "half",
@@ -10321,7 +10321,7 @@ dependencies = [
 
 [[package]]
 name = "vault-llm"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -10342,7 +10342,7 @@ dependencies = [
 
 [[package]]
 name = "vault-mcp"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "async-trait",
  "chrono",
@@ -10363,7 +10363,7 @@ dependencies = [
 
 [[package]]
 name = "vault-retrieval"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -10386,7 +10386,7 @@ dependencies = [
 
 [[package]]
 name = "vault-scheduler"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "chrono",
  "serde",
@@ -10397,7 +10397,7 @@ dependencies = [
 
 [[package]]
 name = "vault-storage"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "arrow-array 57.2.0",
  "arrow-schema 57.2.0",
@@ -10430,14 +10430,14 @@ dependencies = [
 
 [[package]]
 name = "vault-sync"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "dryoc",
 ]
 
 [[package]]
 name = "vault-tauri"
-version = "0.3.9"
+version = "0.3.10"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
