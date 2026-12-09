@@ -42,6 +42,7 @@ const OUTLINE = [
     { id: 'location', title: 'Where your memories are kept' },
     { id: 'consolidation', title: 'What tidying up does' },
     { id: 'download', title: 'How to take your memories with you' },
+    { id: 'import', title: 'How to bring your memories from another AI app' },
     { id: 'undo', title: 'How to undo a delete or an edit' },
     { id: 'delete', title: 'How to delete everything' },
   ] },
@@ -256,6 +257,19 @@ const topic = (id: string) =>
               <p>Choose <em>Download my memories</em>. It saves everything you've kept as one file.
                  It's yours, whether or not you subscribe: the button stays available even after a
                  trial or subscription ends.</p>
+            </div>
+          </div>
+
+          <div id="import" class="set-row">
+            <div class="set-text">
+              <div class="set-head">
+                <h3 class="set-name">{topic('import')}</h3>
+                <span class="set-where">Memories › Bring memories from another AI</span>
+              </div>
+              <p>Open <em>Memories</em> and choose <em>Bring memories from another AI</em>. Copy the
+                 question Zaaheen gives you, ask it in the AI app you used before, and paste its whole
+                 answer back. Nothing is saved until you tick it, and you can undo the whole import
+                 later. <a href="/docs/import-memories/">Full guide: bring your memories from another AI app</a>.</p>
             </div>
           </div>
 

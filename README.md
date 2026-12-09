@@ -30,18 +30,19 @@ Your memories are stored and encrypted on your own computer and are never upload
 - **One memory, every app.** Claude, Cursor, ChatGPT and other apps that support MCP all read from and add to the same memory.
 - **Stays on your computer.** Memories are encrypted with a key that never leaves your device. Our servers could not read them if they tried.
 - **No online AI, no training.** The small models that find and tidy your memories run on your own computer. Nothing is sent to an online AI, and nothing is used to train one.
+- **Bring what your old AI knew.** Ask ChatGPT, Claude, Gemini or Copilot one question, paste the answer into Zaaheen, and keep only the facts you tick. You can undo a whole import.
 - **Yours to take or destroy.** Download a copy of everything at any time, or delete it all in one step.
 
 ## Get Zaaheen
 
 | | |
 |---|---|
-| **Platform** | Windows (64-bit), tested on Windows 11. macOS and Linux are not available yet. |
-| **Download** | Coming soon for Windows at [zaaheen.com](https://zaaheen.com). |
+| **Platform** | Windows (64-bit), tested on Windows 11, and Macs with an Apple chip (M1 or newer), tested on macOS 26. Linux is not available yet. |
+| **Download** | [zaaheen.com](https://zaaheen.com). Zaaheen updates itself after that. |
 | **Price** | 30 days free, no card needed. Then $5 a month or $48 a year. |
 | **Works with** | Claude, Cursor, ChatGPT, and other apps that support MCP. |
 
-Setting up takes about three minutes: [Install and set up Zaaheen on Windows](https://zaaheen.com/docs/getting-started/).
+Setting up takes about three minutes: [Install and set up Zaaheen on Windows](https://zaaheen.com/docs/getting-started/). Moving from another AI app: [Bring your memories from another AI app](https://zaaheen.com/docs/import-memories/).
 
 ## About this repository
 

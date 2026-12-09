@@ -39,6 +39,7 @@ const OUTLINE = [
     { id: 'location', title: 'Où sont gardés vos souvenirs' },
     { id: 'consolidation', title: 'À quoi sert le rangement' },
     { id: 'download', title: 'Comment emporter vos souvenirs' },
+    { id: 'import', title: 'Comment importer vos souvenirs d’une autre application d’IA' },
     { id: 'undo', title: 'Comment annuler une suppression ou une modification' },
     { id: 'delete', title: 'Comment tout supprimer' },
   ] },
@@ -262,6 +263,19 @@ const topic = (id: string) =>
               <p>Choisissez <em>Download my memories</em>. Tout ce que vous avez gardé est enregistré dans un
                  seul fichier. Il vous appartient, que vous soyez abonné ou non : le bouton reste disponible
                  même après la fin d’un essai ou d’un abonnement.</p>
+            </div>
+          </div>
+
+          <div id="import" class="set-row">
+            <div class="set-text">
+              <div class="set-head">
+                <h3 class="set-name">{topic('import')}</h3>
+                <span class="set-where">Memories › Bring memories from another AI</span>
+              </div>
+              <p>Ouvrez <em>Memories</em> et choisissez <em>Bring memories from another AI</em>. Copiez la
+                 question que Zaaheen vous donne, posez-la dans l’application d’IA que vous utilisiez, puis
+                 collez sa réponse complète. Rien n’est enregistré sans votre coche, et vous pouvez annuler
+                 toute l’importation plus tard. <a href={L('/docs/import-memories/')}>Guide complet (en anglais)</a>.</p>
             </div>
           </div>
 
