@@ -250,6 +250,18 @@ const CONTENT_ARGUMENTS: &[&str] = &[
     "items",
     "paste",
     "candidates",
+    // ADR-SEC-059 item 8 (import step 2): where the user's files are and
+    // what they are called.
+    "path",
+    "paths",
+    "root",
+    "dir",
+    "folder",
+    "file",
+    "files",
+    "file_name",
+    "entry",
+    "project_name",
 ];
 
 /// One instrumented function: the attribute text and its argument names.
@@ -431,4 +443,122 @@ fn the_instrument_scanner_sees_recorded_and_skipped_arguments() {
     let all = "#[tracing::instrument(skip_all)]\nfn f(content: String) {}\n";
     let found = instrumented_functions(all);
     assert!(skips(&found[0].attribute, "content"));
+}
+
+// ---- The coding-tools reader logs no place (ADR-SEC-059 item 8) -----------
+//
+// The reader opens files in the user's home. Their paths and names say who
+// the user is and what they work on, so its log lines carry counts and
+// reason codes only. The workspace-wide FORBIDDEN_FIELDS list cannot hold
+// these field names: other crates log the app's own folders (the vault, the
+// models) under `path =` and `folder =` on purpose. So this list applies to
+// the reader's files alone.
+
+/// The reader's source files.
+const READER_SOURCES: &[(&str, &str)] = &[
+    (
+        "import_files.rs",
+        include_str!("../src/commands/import_files.rs"),
+    ),
+    (
+        "import_files/reader.rs",
+        include_str!("../src/commands/import_files/reader.rs"),
+    ),
+    (
+        "import_files/checks.rs",
+        include_str!("../src/commands/import_files/checks.rs"),
+    ),
+    (
+        "import_files/safe.rs",
+        include_str!("../src/commands/import_files/safe.rs"),
+    ),
+    (
+        "import_files/codes.rs",
+        include_str!("../src/commands/import_files/codes.rs"),
+    ),
+];
+
+/// What a reader log line must not hold: a place field, a path printed.
+const READER_FORBIDDEN: &[&str] = &[
+    ".display()",
+    "?path",
+    "%path",
+    "?root",
+    "%root",
+    "?folder",
+    "%folder",
+    "?target",
+    "%target",
+    "?name",
+    "%name",
+    "?shown",
+    "%shown",
+    "path =",
+    "path=",
+    "paths =",
+    "paths=",
+    "root =",
+    "root=",
+    "dir =",
+    "dir=",
+    "folder =",
+    "folder=",
+    "file =",
+    "file=",
+    "files =",
+    "files=",
+    "file_name =",
+    "file_name=",
+    "entry =",
+    "entry=",
+    "project_name =",
+    "project_name=",
+    "name =",
+    "name=",
+    "text =",
+    "text=",
+];
+
+fn reader_violations(source: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for (line, body) in tracing_call_bodies(source) {
+        for forbidden in READER_FORBIDDEN {
+            if body.contains(forbidden) {
+                found.push(format!("{line}: `{forbidden}`"));
+            }
+        }
+    }
+    found
+}
+
+#[test]
+fn the_coding_tools_reader_logs_no_place() {
+    let mut scanned = 0usize;
+    for (file, source) in READER_SOURCES {
+        scanned += tracing_call_bodies(source).len();
+        let found = reader_violations(source);
+        assert!(
+            found.is_empty(),
+            "ADR-SEC-059 item 8: commands/{file} logs where the user's files are \
+             or what they hold:\n  {}\nLog counts and reason codes only.",
+            found.join("\n  ")
+        );
+    }
+    assert!(
+        scanned >= 3,
+        "expected the reader's own log lines, found {scanned}: the scan reads nothing"
+    );
+}
+
+#[test]
+fn the_reader_scan_catches_a_path_in_a_log_line() {
+    for bad in [
+        "    tracing::debug!(path = %p.display(), \"read\");\n",
+        "    tracing::info!(\n        ?path,\n        \"read\"\n    );\n",
+        "    tracing::warn!(folder = ?f, \"x\");\n",
+    ] {
+        assert!(!reader_violations(bad).is_empty(), "missed: {bad}");
+    }
+    let clean = "    tracing::debug!(reason = reason.code(), \"not read\");\n";
+    assert!(reader_violations(clean).is_empty());
 }

@@ -134,6 +134,7 @@ fn main() {
             vault_tauri::commands::import::import_save,
             vault_tauri::commands::import::import_undo,
             vault_tauri::commands::import::import_list,
+            vault_tauri::commands::import_files::import_find_coding_tools,
             vault_tauri::commands::memory::search_memories,
             vault_tauri::commands::memory::update_memory,
             vault_tauri::commands::memory::delete_memory,
