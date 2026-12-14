@@ -3,8 +3,10 @@
 
 use serde::Serialize;
 
+use super::super::flags::{clean_hidden, is_hidden, is_text_joiner};
 use super::inline::{clean_inline, is_heading, list_item};
 use super::markdown::{front_matter, skip_front_matter};
+use super::raw::RawLine;
 use super::{finish_line, raw_lines, SkipReason, PREFIX};
 
 /// What a note gives: one line, or why it gives none.
@@ -36,11 +38,12 @@ pub fn auto_memory_line(file_text: &str) -> AutoMemory {
         Some("reference") => return AutoMemory::Skipped(SkipReason::ReferenceNote),
         _ => return AutoMemory::Skipped(SkipReason::NoType),
     };
+    let says_something = |t: &str| clean_hidden(t).0.chars().any(char::is_alphanumeric);
     let mut text = first_paragraph(skip_front_matter(&lines));
-    if !text.chars().any(char::is_alphanumeric) {
+    if !says_something(&text) {
         text = clean_inline(meta.description.as_deref().unwrap_or(""));
     }
-    if !text.chars().any(char::is_alphanumeric) {
+    if !says_something(&text) {
         return AutoMemory::Skipped(SkipReason::Empty);
     }
     match finish_line(&format!("{prefix}{text}")) {
@@ -49,11 +52,12 @@ pub fn auto_memory_line(file_text: &str) -> AutoMemory {
     }
 }
 
-/// The first paragraph of the body, soft wraps joined, inline marks gone.
-fn first_paragraph(body: &[String]) -> String {
+/// The first paragraph of the body, soft wraps joined, inline marks gone
+/// (raw text: hidden characters kept for the paste reader's flag).
+fn first_paragraph(body: &[RawLine]) -> String {
     let mut parts: Vec<String> = Vec::new();
     for line in body {
-        let t = line.trim();
+        let t = line.clean().trim();
         if parts.is_empty() && (t.is_empty() || is_heading(t)) {
             continue;
         }
@@ -66,7 +70,7 @@ fn first_paragraph(body: &[String]) -> String {
         {
             break;
         }
-        parts.push(list_item(t).unwrap_or(t).to_string());
+        parts.push(line.raw_of(list_item(t).unwrap_or(t)));
     }
     clean_inline(&parts.join(" "))
 }
@@ -80,27 +84,31 @@ struct Meta {
 /// `type` and `description`, top level first, else under `metadata:`.
 /// Enough YAML for these files: `key: value`, quoted values, block
 /// scalars (`>`, `|`) and plain values continued on indented lines.
-fn read_front_matter(lines: &[String]) -> Meta {
-    let mut top: Vec<(String, String)> = Vec::new();
-    let mut nested: Vec<(String, String)> = Vec::new();
+fn read_front_matter(lines: &[RawLine]) -> Meta {
+    // (key, value as seen, value raw)
+    let mut top: Vec<(String, String, String)> = Vec::new();
+    let mut nested: Vec<(String, String, String)> = Vec::new();
     let mut in_metadata = false;
     // Which list the last key went to, and its indent.
     let mut last: Option<(bool, usize)> = None;
     for line in lines {
-        let indent = line.chars().take_while(|c| *c == ' ').count();
-        let t = line.trim();
+        let clean = line.clean();
+        let indent = clean.chars().take_while(|c| *c == ' ').count();
+        let t = clean.trim();
         if t.is_empty() || t.starts_with('#') {
             continue;
         }
         let key_value = t.split_once(':').filter(|(k, _)| is_key(k));
         match (indent, key_value) {
             (0, Some((k, v))) => {
-                in_metadata = k == "metadata" && v.trim().is_empty();
-                top.push((k.to_string(), v.trim().to_string()));
+                let v = v.trim();
+                in_metadata = k == "metadata" && v.is_empty();
+                top.push((k.to_string(), v.to_string(), line.raw_of(v)));
                 last = Some((false, 0));
             }
             (i, Some((k, v))) if in_metadata && last.map_or(true, |(n, d)| !n || i <= d) => {
-                nested.push((k.to_string(), v.trim().to_string()));
+                let v = v.trim();
+                nested.push((k.to_string(), v.to_string(), line.raw_of(v)));
                 last = Some((true, i));
             }
             (i, _) if i > 0 => {
@@ -110,11 +118,13 @@ fn read_front_matter(lines: &[String]) -> Meta {
                     Some((false, _)) => top.last_mut(),
                     None => None,
                 };
-                if let Some((_, v)) = list {
-                    if !v.is_empty() {
-                        v.push(' ');
+                if let Some((_, seen, raw)) = list {
+                    if !seen.is_empty() {
+                        seen.push(' ');
+                        raw.push(' ');
                     }
-                    v.push_str(t);
+                    seen.push_str(t);
+                    raw.push_str(&line.raw_of(t));
                 }
             }
             _ => {}
@@ -123,13 +133,23 @@ fn read_front_matter(lines: &[String]) -> Meta {
     let get = |key: &str| {
         top.iter()
             .chain(nested.iter())
-            .find(|(k, v)| k == key && !v.is_empty())
-            .map(|(_, v)| unquote(v))
+            .find(|(k, seen, _)| k == key && !seen.is_empty())
     };
     Meta {
-        kind: get("type").map(|v| v.trim().to_lowercase()),
-        description: get("description"),
+        kind: get("type").map(|(_, seen, _)| unquote(seen).trim().to_lowercase()),
+        description: get("description").map(|(_, _, raw)| unquote_raw(raw)),
     }
+}
+
+/// [`unquote`] of a raw value: hidden characters at its edges stay at the
+/// edges, so the quotes are still found and the flag still fires.
+fn unquote_raw(v: &str) -> String {
+    let edge = |c: char| c.is_whitespace() || is_hidden(c) || is_text_joiner(c);
+    let core = v.trim_matches(edge);
+    let start = v.len() - v.trim_start_matches(edge).len();
+    let lead = &v[..start];
+    let trail = &v[start + core.len()..];
+    format!("{lead}{}{trail}", unquote(core))
 }
 
 fn is_key(k: &str) -> bool {

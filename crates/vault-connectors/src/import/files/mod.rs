@@ -5,13 +5,15 @@
 //! The rendered text goes through the step-1 paste path unchanged
 //! ([`crate::import::paste::parse`], then the keeper's check and save), so
 //! every line is made safe for that parser here: one line break definition
-//! shared with it ([`split_lines`]), hidden characters cleaned first, no
-//! line that opens a code fence, and each line read back exactly as written
-//! and undated (D-5).
+//! shared with it ([`split_lines`]), structure read on the text with hidden
+//! characters cleaned, no line that opens a code fence, and each line read
+//! back as its cleaned text and undated (D-5). Lines keep their hidden
+//! characters, so the review flags them (Rules File Backdoor).
 
 mod inline;
 mod markdown;
 mod memory;
+mod raw;
 
 use chrono::NaiveDate;
 use serde::Serialize;
@@ -207,27 +209,38 @@ pub fn display_name(name: &str) -> String {
     clean.trim().chars().take(MAX_NAME_CHARS).collect()
 }
 
-/// Every raw line of a file, hidden characters cleaned (indentation kept),
-/// split on the paste parser's own line breaks.
-fn raw_lines(text: &str) -> Vec<String> {
+/// Every line of a file, split on the paste parser's own line breaks.
+fn raw_lines(text: &str) -> Vec<raw::RawLine> {
     split_lines(text)
         .into_iter()
-        .map(|l| clean_hidden(l).0)
+        .map(raw::RawLine::new)
         .collect()
 }
 
-/// The finished form of a line, or `None` when the paste parser would not
-/// read it back exactly as written and undated: no line break, no code
-/// fence, hidden characters and edge marks gone, whitespace collapsed.
+/// The text the paste reader shows for `line`: hidden characters and
+/// edge marks gone, as its own line reader does.
+fn seen_text(line: &str) -> String {
+    clean_hidden(trim_line_ends(line)).0.trim().to_string()
+}
+
+/// The finished form of a line, or `None` when the paste reader would not
+/// read it back as written and undated. The line keeps its hidden
+/// characters (the reader flags them for the user, ADR-SEC-058); it must
+/// hold no line break, open no code fence, and read back as exactly its
+/// cleaned text (no list mark or date taken from it).
 fn finish_line(line: &str) -> Option<String> {
-    let (clean, _) = clean_hidden(line);
-    let collapsed = clean.split_whitespace().collect::<Vec<_>>().join(" ");
+    let collapsed = line.split_whitespace().collect::<Vec<_>>().join(" ");
     let t = trim_line_ends(&collapsed);
-    if !t.chars().any(char::is_alphanumeric) || t.contains(LINE_BREAKS) || is_fence_line(t) {
+    let seen = seen_text(t);
+    if !seen.chars().any(char::is_alphanumeric)
+        || t.contains(LINE_BREAKS)
+        || is_fence_line(t)
+        || is_fence_line(&seen)
+    {
         return None;
     }
     let read = parse_line(1, t, NaiveDate::MAX)?;
-    (read.text == t && read.date.is_none()).then(|| t.to_string())
+    (read.text == seen && read.date.is_none()).then(|| t.to_string())
 }
 
 #[cfg(test)]

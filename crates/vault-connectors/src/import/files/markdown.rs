@@ -2,7 +2,9 @@
 //! lines (ADR-126 D-4). Only prose and list items become lines; code,
 //! comments, tables, pictures, rules, tags, `@imports` and headings go.
 
+use super::super::flags::clean_hidden;
 use super::inline::{clean_inline, is_heading, list_item, quote_body};
+use super::raw::RawLine;
 use super::{finish_line, raw_lines, MAX_LINES, PREFIX};
 
 /// Turn an instruction file into lines, each starting with
@@ -25,17 +27,22 @@ pub fn instruction_lines(markdown: &str) -> Vec<String> {
         // An HTML comment (it may span lines) is removed first, outside code.
         let mut line = raw.clone();
         if fence.is_none() {
-            let (kept, still_open) = strip_comments(&line, in_comment);
+            let (kept, still_open) = comment_free(line.clean(), in_comment);
             if in_comment && still_open {
                 continue;
             }
             in_comment = still_open;
-            if kept.trim().is_empty() && !line.trim().is_empty() {
+            let kept_blank = kept
+                .iter()
+                .all(|(a, b)| line.clean()[*a..*b].trim().is_empty());
+            if kept_blank && !line.clean().trim().is_empty() {
                 continue; // a comment-only line is not a paragraph break
             }
-            line = kept;
+            if kept != [(0, line.clean().len())] {
+                line = line.select(&kept);
+            }
         }
-        let (quoted, text) = quote_body(&line);
+        let (quoted, text) = quote_body(line.clean());
         let trimmed = text.trim();
         let indent = indent_of(text);
 
@@ -102,7 +109,7 @@ pub fn instruction_lines(markdown: &str) -> Vec<String> {
                 continue;
             }
             b.item_leads.retain(|(i, _)| *i < indent);
-            b.item = Some((indent, item.to_string()));
+            b.item = Some((indent, line.raw_of(item)));
             continue;
         }
         if is_junk(trimmed) {
@@ -112,7 +119,7 @@ pub fn instruction_lines(markdown: &str) -> Vec<String> {
             // A soft-wrapped list item.
             if let Some((_, t)) = b.item.as_mut() {
                 t.push(' ');
-                t.push_str(trimmed);
+                t.push_str(&line.raw_of(trimmed));
             }
             continue;
         }
@@ -127,7 +134,7 @@ pub fn instruction_lines(markdown: &str) -> Vec<String> {
         if b.para.is_empty() {
             b.para_in_list = b.in_list;
         }
-        b.para.push(trimmed.to_string());
+        b.para.push(line.raw_of(trimmed));
         b.prev_blank = false;
     }
     b.flush();
@@ -136,13 +143,13 @@ pub fn instruction_lines(markdown: &str) -> Vec<String> {
 
 /// The lines after a leading `---` ... `---` (or `...`) block. Without a
 /// closing line there is no front matter.
-pub(super) fn skip_front_matter(lines: &[String]) -> &[String] {
-    if lines.first().map(|l| l.trim()) != Some("---") {
+pub(super) fn skip_front_matter(lines: &[RawLine]) -> &[RawLine] {
+    if lines.first().map(|l| l.clean().trim()) != Some("---") {
         return lines;
     }
     match lines[1..]
         .iter()
-        .position(|l| matches!(l.trim(), "---" | "..."))
+        .position(|l| matches!(l.clean().trim(), "---" | "..."))
     {
         Some(end) => &lines[end + 2..],
         None => lines,
@@ -150,20 +157,22 @@ pub(super) fn skip_front_matter(lines: &[String]) -> &[String] {
 }
 
 /// The lines of the front matter (without the `---` lines), if any.
-pub(super) fn front_matter(lines: &[String]) -> Option<&[String]> {
-    if lines.first().map(|l| l.trim()) != Some("---") {
+pub(super) fn front_matter(lines: &[RawLine]) -> Option<&[RawLine]> {
+    if lines.first().map(|l| l.clean().trim()) != Some("---") {
         return None;
     }
     let end = lines[1..]
         .iter()
-        .position(|l| matches!(l.trim(), "---" | "..."))?;
+        .position(|l| matches!(l.clean().trim(), "---" | "..."))?;
     Some(&lines[1..=end])
 }
 
 #[derive(Default)]
 struct Builder {
     out: Vec<String>,
-    /// The paragraph being read (soft-wrapped lines).
+    /// The paragraph being read (soft-wrapped lines). Texts here are raw:
+    /// hidden characters kept for the paste reader's flag; decisions read
+    /// them through [`ends_with_colon`].
     para: Vec<String>,
     /// The paragraph started inside a list (it continues an item).
     para_in_list: bool,
@@ -194,7 +203,7 @@ impl Builder {
     fn flush(&mut self) {
         if let Some((indent, text)) = self.item.take() {
             let text = clean_inline(&text);
-            if text.ends_with(':') {
+            if ends_with_colon(&text) {
                 self.item_leads.push((indent, text));
             } else {
                 let mut parts: Vec<&str> = Vec::new();
@@ -212,7 +221,7 @@ impl Builder {
             if self.para_in_list {
                 // A further paragraph of a list item keeps the list's lead.
                 self.emit(&text);
-            } else if text.ends_with(':') {
+            } else if ends_with_colon(&text) {
                 self.lead = Some(text);
                 self.item_leads.clear();
             } else {
@@ -256,16 +265,22 @@ fn closes_fence(t: &str, ch: char, len: usize) -> bool {
     run >= len && t.chars().skip(run).all(char::is_whitespace)
 }
 
-/// Remove `<!-- ... -->`. Returns the kept text and whether a comment is
-/// still open at the end of the line.
-fn strip_comments(line: &str, mut open: bool) -> (String, bool) {
-    let mut kept = String::new();
-    let mut rest = line;
+/// `true` when the text, as the user sees it, ends with `:` (a lead-in).
+fn ends_with_colon(text: &str) -> bool {
+    clean_hidden(text).0.trim_end().ends_with(':')
+}
+
+/// The byte ranges of `line` outside `<!-- ... -->`, and whether a comment
+/// is still open at the end of the line.
+fn comment_free(line: &str, mut open: bool) -> (Vec<(usize, usize)>, bool) {
+    let mut kept = Vec::new();
+    let mut at = 0;
     loop {
+        let rest = &line[at..];
         if open {
             match rest.find("-->") {
                 Some(end) => {
-                    rest = &rest[end + 3..];
+                    at += end + 3;
                     open = false;
                 }
                 None => return (kept, true),
@@ -273,12 +288,12 @@ fn strip_comments(line: &str, mut open: bool) -> (String, bool) {
         } else {
             match rest.find("<!--") {
                 Some(start) => {
-                    kept.push_str(&rest[..start]);
-                    rest = &rest[start + 4..];
+                    kept.push((at, at + start));
+                    at += start + 4;
                     open = true;
                 }
                 None => {
-                    kept.push_str(rest);
+                    kept.push((at, line.len()));
                     return (kept, false);
                 }
             }

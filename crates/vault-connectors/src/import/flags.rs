@@ -131,9 +131,24 @@ pub fn trim_line_ends(s: &str) -> &str {
 /// Everything else is removed. The flag is `true` when anything was.
 #[must_use]
 pub fn clean_hidden(raw: &str) -> (String, bool) {
+    let mask = hidden_mask(raw);
+    let removed = mask.iter().any(|keep| !keep);
+    let out = raw
+        .chars()
+        .zip(mask)
+        .filter_map(|(c, keep)| keep.then_some(c))
+        .collect();
+    (out, removed)
+}
+
+/// For each character of `raw`, whether [`clean_hidden`] keeps it (the
+/// file reader uses it to keep the raw text of what it imports, so the
+/// paste reader can still flag the hidden characters).
+#[must_use]
+pub fn hidden_mask(raw: &str) -> Vec<bool> {
     let chars: Vec<char> = raw.chars().collect();
     let mut out: Vec<char> = Vec::with_capacity(chars.len());
-    let mut removed = false;
+    let mut mask = Vec::with_capacity(chars.len());
     for (i, &c) in chars.iter().enumerate() {
         let prev = out.last().copied(); // last character kept
         let next = chars.get(i + 1).copied();
@@ -168,11 +183,10 @@ pub fn clean_hidden(raw: &str) -> (String, bool) {
         };
         if keep {
             out.push(c);
-        } else {
-            removed = true;
         }
+        mask.push(keep);
     }
-    (out.into_iter().collect(), removed)
+    mask
 }
 
 /// The text the flags and the duplicate checks look at: every joiner
