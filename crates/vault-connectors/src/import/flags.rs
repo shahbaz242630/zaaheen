@@ -5,6 +5,8 @@
 
 use serde::Serialize;
 
+mod dev;
+
 /// Why a line needs the user's own decision.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -129,11 +131,28 @@ pub fn trim_line_ends(s: &str) -> &str {
 /// Everything else is removed. The flag is `true` when anything was.
 #[must_use]
 pub fn clean_hidden(raw: &str) -> (String, bool) {
+    let mask = hidden_mask(raw);
+    let removed = mask.iter().any(|keep| !keep);
+    let out = raw
+        .chars()
+        .zip(mask)
+        .filter_map(|(c, keep)| keep.then_some(c))
+        .collect();
+    (out, removed)
+}
+
+/// For each character of `raw`, whether [`clean_hidden`] keeps it (the
+/// file reader uses it to keep the raw text of what it imports, so the
+/// paste reader can still flag the hidden characters).
+#[must_use]
+pub fn hidden_mask(raw: &str) -> Vec<bool> {
     let chars: Vec<char> = raw.chars().collect();
-    let mut out: Vec<char> = Vec::with_capacity(chars.len());
-    let mut removed = false;
+    let mut prev: Option<char> = None; // last character kept
+                                       // Last kept character that is neither whitespace nor ASCII punctuation
+                                       // (kept as it goes: a backwards scan per mark was quadratic).
+    let mut back: Option<char> = None;
+    let mut mask = Vec::with_capacity(chars.len());
     for (i, &c) in chars.iter().enumerate() {
-        let prev = out.last().copied(); // last character kept
         let next = chars.get(i + 1).copied();
         let wide = |x: Option<char>| x.is_some_and(|x| is_base(x) && !x.is_ascii());
         let keep = if is_hidden(c) {
@@ -154,23 +173,20 @@ pub fn clean_hidden(raw: &str) -> (String, bool) {
                             && wide(next))
                 }
                 _ => {
-                    let back = out
-                        .iter()
-                        .rev()
-                        .find(|x| !x.is_whitespace() && !x.is_ascii_punctuation())
-                        .copied();
                     !prev.is_some_and(is_direction_mark)
                         && (next.is_some_and(is_rtl) || back.is_some_and(is_rtl))
                 }
             }
         };
         if keep {
-            out.push(c);
-        } else {
-            removed = true;
+            prev = Some(c);
+            if !c.is_whitespace() && !c.is_ascii_punctuation() {
+                back = Some(c);
+            }
         }
+        mask.push(keep);
     }
-    (out.into_iter().collect(), removed)
+    mask
 }
 
 /// The text the flags and the duplicate checks look at: every joiner
@@ -267,6 +283,7 @@ pub fn is_secret_like(text: &str) -> bool {
         || has_iban(text)
         || text.split_whitespace().any(is_long_key_run)
         || is_seed_phrase(text)
+        || dev::is_dev_secret(text)
 }
 
 /// `<word>: x`, `PIN = 1234`, `my <word> is x` (word = password and friends).
@@ -354,6 +371,11 @@ fn has_card_number(text: &str) -> bool {
                     }
                     digits.push_str(g);
                     let n = digits.len();
+                    if n > 19 {
+                        // No card is longer; stop, or a long line of
+                        // 4-digit groups would take quadratic time.
+                        break;
+                    }
                     let shaped = (together && k == 0) || (k >= 2 && (13..=19).contains(&n));
                     if shaped && luhn_str(&digits) {
                         return true;

@@ -20,7 +20,15 @@ use vault_storage::{MemoryFilter, StorageBackend};
 pub use vault_connectors::import::MAX_PASTE_BYTES;
 
 /// Where an import may say it came from (stored as `source_kind`).
-pub const SOURCE_KINDS: &[&str] = &["chatgpt", "claude", "gemini", "copilot", "other"];
+/// `coding_tools`: the files of AI coding tools (ADR-126 D-2).
+pub const SOURCE_KINDS: &[&str] = &[
+    "chatgpt",
+    "claude",
+    "gemini",
+    "copilot",
+    "other",
+    "coding_tools",
+];
 /// `source_agent` of every imported memory.
 pub const IMPORT_SOURCE_AGENT: &str = "import";
 /// Most texts one "similar" call takes.
