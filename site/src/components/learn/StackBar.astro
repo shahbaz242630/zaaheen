@@ -1,0 +1,55 @@
+---
+// A 100% stacked bar for a business Learn article (s137): how one whole splits
+// into parts, e.g. where an AI budget goes. SVG sized by attributes, the parts
+// slide in by CSS (global.css, .stack), no script, passes the CSP; still with
+// reduced motion. A legend in HTML and a table for screen readers carry the same
+// numbers. Real numbers only, from a named source.
+interface Part {
+  label: string;
+  value: number;
+  /** One line under the legend label. */
+  note?: string;
+}
+interface Props {
+  id: string;
+  title: string;
+  /** What the numbers are, for the table header, e.g. "% of effort". */
+  measure: string;
+  parts: Part[];
+  source: { text: string; href?: string };
+}
+const { id, title, measure, parts, source } = Astro.props;
+if (parts.length < 2 || parts.length > 5) throw new Error(`stack bar ${id}: 2 to 5 parts`);
+const total = parts.reduce((s, p) => s + p.value, 0);
+if (!(total > 0)) throw new Error(`stack bar ${id}: needs a positive total`);
+const WIDTH = 640;
+let x = 0;
+const segs = parts.map((p, i) => {
+  const w = (p.value / total) * WIDTH;
+  const seg = { ...p, x, w, i, pct: Math.round((p.value / total) * 100) };
+  x += w;
+  return seg;
+});
+---
+<figure class="stack" id={id} aria-labelledby={`${id}-title`}>
+  <figcaption id={`${id}-title`} class="chart-title">{title}</figcaption>
+  <svg viewBox={`0 0 ${WIDTH} 64`} role="img" aria-labelledby={`${id}-title`} class="stack-svg">
+    {segs.map((s) => (
+      <g class={`stack-seg stack-seg-${s.i}`}>
+        <rect x={s.x} y="4" width={Math.max(1, s.w - 3)} height="56" rx="8" />
+        {s.w > 70 && <text x={s.x + s.w / 2} y="40" text-anchor="middle">{s.pct}%</text>}
+      </g>
+    ))}
+  </svg>
+  <ul class="stack-legend">
+    {segs.map((s) => (
+      <li><span class={`stack-key stack-key-${s.i}`} aria-hidden="true"></span><strong>{s.label}</strong> <span class="stack-pct">{s.pct}%</span>{s.note && <small>{s.note}</small>}</li>
+    ))}
+  </ul>
+  <table class="sr-only">
+    <caption>{title}</caption>
+    <thead><tr><th scope="col">Part</th><th scope="col">{measure}</th></tr></thead>
+    <tbody>{parts.map((p) => <tr><th scope="row">{p.label}</th><td>{p.value}</td></tr>)}</tbody>
+  </table>
+  <p class="chart-source">{source.href ? <a href={source.href}>{source.text}</a> : source.text}</p>
+</figure>

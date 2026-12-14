@@ -1,0 +1,34 @@
+---
+// A numbered path of steps for a business Learn article (s137): a line draws
+// down the side and each step lights up in turn (global.css, .path), no script,
+// passes the CSP; a still list with reduced motion. Real HTML, so every step is
+// readable by screen readers, crawlers and AI page readers.
+interface StepItem {
+  /** A short tag above the step, e.g. "Week 1". */
+  when?: string;
+  title: string;
+  text: string;
+}
+interface Props {
+  id: string;
+  title: string;
+  steps: StepItem[];
+}
+const { id, title, steps } = Astro.props;
+if (steps.length < 3 || steps.length > 8) throw new Error(`step path ${id}: 3 to 8 steps`);
+---
+<figure class="path" id={id} aria-labelledby={`${id}-title`}>
+  <figcaption id={`${id}-title`} class="chart-title">{title}</figcaption>
+  <ol class="path-list">
+    {steps.map((s, i) => (
+      <li class={`path-step path-at-${i}`}>
+        <span class="path-dot" aria-hidden="true">{i + 1}</span>
+        <div class="path-body">
+          {s.when && <p class="path-when">{s.when}</p>}
+          <p class="path-title">{s.title}</p>
+          <p class="path-text">{s.text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</figure>
