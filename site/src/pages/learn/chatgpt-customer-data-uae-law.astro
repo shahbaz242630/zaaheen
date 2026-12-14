@@ -1,0 +1,407 @@
+---
+import Learn from '../../layouts/Learn.astro';
+import MemoryFlow from '../../components/learn/MemoryFlow.astro';
+import BarChart from '../../components/learn/BarChart.astro';
+import DecisionFlow from '../../components/learn/DecisionFlow.astro';
+import Scorecard from '../../components/learn/Scorecard.astro';
+import StatTiles from '../../components/learn/StatTiles.astro';
+import StepPath from '../../components/learn/StepPath.astro';
+import { CONSULTING } from '../../data/site';
+
+// Learn business article (s137, research scratchpad seo-research/02-chatgpt-law.md,
+// to be kept in notes ai-assessment/RESEARCH-CONSULTING-SEO-S137.md). General
+// information, not legal advice; we are not a law firm. Every fact below was
+// read on the primary page on 14 December 2026 unless noted.
+// - UAE PDPL, Federal Decree-Law No. 45 of 2021, UAE Legislations portal
+//   (English text; "In case of conflict, the Arabic text will prevail"):
+//   issued 20 Sep 2021, effective 2 Jan 2022, state "Active", no Executive
+//   Regulations listed, last update 20 Sep 2021. Art 1 (personal data, sensitive
+//   data), Art 2(2) exclusions incl. (e) health and (f) banking data with their
+//   own law and (g) free zones with their own data protection law; Art 4 consent
+//   and exceptions incl. 4(9) contract; Art 5(2)-(3) purpose and minimum; Art 6
+//   provable, withdrawable consent; Art 7(4) record incl. cross-border movement;
+//   Art 7(5) processor with "sufficient guarantees"; Art 18 right to object to
+//   automated decisions, human review on request; Art 20 encryption and
+//   pseudonymisation; Art 21 impact assessment; Art 22 transfer to a country with
+//   data protection law (approved); Art 23 contract, explicit consent, or
+//   necessary for a contract; Art 26 penalties left to a Cabinet decision (none
+//   found); Art 28 regulations due within six months; Art 29 six-month
+//   regularisation period runs from the regulations' issue.
+// - DIFC Data Protection Regulations, Regulation 10 (autonomous and
+//   semi-autonomous systems): notice to users on first use, records and
+//   evidence of compliance. Read through index copies (difc.com unreachable
+//   14 Dec 2026), so no dates or fine amounts are stated.
+// - ADGM DPR 2021 Guidance Part 6 (VER2.0, 14 Sep 2021): onshore UAE counts as
+//   outside ADGM; "Any transfer of personal data outside of the ADGM, however
+//   small" must follow Part V; anonymising first is suggested.
+// - Saudi Arabia, SDAIA Regulation on Personal Data Transfer outside the Kingdom
+//   (Arabic, read on dgp.sdaia.gov.sa): adequacy list, standard contractual
+//   clauses, binding common rules, accreditation certificates.
+// - OpenAI: supported countries list includes the UAE, Saudi Arabia and Qatar
+//   (help.openai.com 7947663); Free, Plus, Pro share data for training by
+//   default (help 7730893); Business, Enterprise, Edu, API not used by default
+//   (help 7039943); DPA available (openai.com/enterprise-privacy, updated 8 Jan
+//   2026; DPA effective 1 Jan 2026); storage and inference residency in the
+//   UAE for eligible API and new Enterprise/Edu customers, with limits such as
+//   no workspace agents (help 9903489); Business picks a storage region only at
+//   checkout, no inference residency, a copy of prompts in the US for a limited
+//   time (help 20001418). Stargate UAE, 22 May 2025: "first partnership under
+//   OpenAI for Countries"; the "ChatGPT nationwide" line is a plan, not stated
+//   here as live.
+// - Microsoft: Copilot covered by the Microsoft DPA with Microsoft as processor,
+//   prompts and responses not used to train foundation models (Enterprise data
+//   protection page, updated 9 Dec 2026); Advanced Data Residency add-on covers
+//   Copilot stored content, UAE and Qatar eligible (m365-dr-adr-overview,
+//   m365-dr-commitments); UAE in-country processing announced 14 Oct 2025 for
+//   early 2026, then "expected ... by the end of 2026" (note of 3 Apr 2026).
+// - Anthropic: consumer plans chose by 8 Oct 2025, five-year retention if
+//   training on (28 Aug 2025); commercial products not used for training by
+//   default (privacy.claude.com, 18 Aug 2026); no Gulf data region (us or
+//   global inference; privacy.claude.com 7996890 and the data residency docs).
+// - Cisco Data Privacy Benchmark, 25 Jan 2024: 48% entered non-public company
+//   information, 45% employee information, 27% of organisations had banned
+//   GenAI at least temporarily. Sample size not stated on the release.
+// - Harmonic Security, 31 Jul 2025: 1 million prompts and 20,000 files,
+//   Apr-Jun 2025; 4.37% of prompts and nearly 22% of files held sensitive
+//   content. Harmonic customers' browsers only.
+// - Cyberhaven, 11 Feb 2026 (2026 AI Adoption and Risk Report): 39.7% of AI
+//   interactions involve sensitive data. Sample size not stated.
+// - UAE Charter for the Development and Use of AI, July 2024, 12 principles
+//   (ai.gov.ae PDF): guidance, no penalties.
+const OUTLINE = [
+  { id: 'legal', title: 'Is ChatGPT legal in the UAE?' },
+  { id: 'plan', title: 'Which plan changes the answer' },
+  { id: 'law', title: 'Which law applies to you' },
+  { id: 'abroad', title: 'Sending data abroad' },
+  { id: 'residency', title: 'Keeping data in the UAE' },
+  { id: 'check', title: 'The check before you paste' },
+  { id: 'staff', title: 'What staff already do' },
+  { id: 'week', title: 'Five things to do this week' },
+  { id: 'faq', title: 'Questions' },
+];
+const PDPL = 'https://uaelegislation.gov.ae/en/legislations/1972';
+const OAI_COUNTRIES = 'https://help.openai.com/en/articles/7947663-chatgpt-supported-countries';
+const OAI_CONTROLS = 'https://help.openai.com/en/articles/7730893-data-controls-faq';
+const OAI_BUSINESS = 'https://help.openai.com/en/articles/7039943-how-openai-handles-data-in-consumer-services';
+const OAI_PRIVACY = 'https://openai.com/enterprise-privacy/';
+const OAI_RESIDENCY = 'https://help.openai.com/en/articles/9903489-data-residency-and-inference-residency-for-chatgpt';
+const OAI_BUSINESS_STORE = 'https://help.openai.com/en/articles/20001418-where-your-chatgpt-business-content-is-stored';
+const STARGATE = 'https://openai.com/index/introducing-stargate-uae/';
+const MS_EDP = 'https://learn.microsoft.com/en-us/copilot/microsoft-365/enterprise-data-protection';
+const MS_ADR = 'https://learn.microsoft.com/en-us/microsoft-365/enterprise/m365-dr-adr-overview';
+const MS_UAE = 'https://www.microsoft.com/en-us/microsoft-365/blog/2025/11/04/microsoft-offers-in-country-data-processing-to-15-countries-to-strengthen-sovereign-controls-for-microsoft-365-copilot/';
+const ANT_CONSUMER = 'https://www.anthropic.com/news/updates-to-our-consumer-terms';
+const ANT_COMMERCIAL = 'https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training';
+const ADGM_GUIDE = 'https://assets.adgm.com/download/assets/ADGM+DPR+2021+Guidance+Part+6.pdf/e743e728595711ef80b936e29b0f3a63';
+const SDAIA = 'https://dgp.sdaia.gov.sa/wps/portal/pdp/knowledgecenter/details/RegulationonPersonalDataTransferOutsidetheKingdom';
+const CHARTER = 'https://ai.gov.ae/wp-content/uploads/2024/07/UAEAI-Methaq-EN2-3.pdf';
+const CISCO = 'https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2024/m01/organizations-ban-use-of-generative-ai-over-data-privacy-security-cisco-study.html';
+const HARMONIC = 'https://harmonic.security/resources/genai-data-exposure-report-fa6wt';
+const CYBERHAVEN = 'https://www.cyberhaven.com/blog/4-2-of-workers-have-pasted-company-data-into-chatgpt';
+---
+<Learn
+  path="/learn/chatgpt-customer-data-uae-law/"
+  lede="Yes, ChatGPT is legal in the UAE: the UAE is on OpenAI's own list of supported countries. Putting customer data into it is a different question. Under the UAE's data protection law, that depends on which ChatGPT plan your staff use, which law covers your company, and where the data ends up."
+  outline={OUTLINE}
+  business
+>
+  <p class="learn-note">This guide is general information, not legal advice. We are not a law firm. For a
+     decision about your own customers' data, speak to a lawyer who knows your licence and your sector.
+     Every fact here was checked on the original source on 14 December 2026, or on an indexed copy where the site was down.</p>
+
+  <section id="legal">
+    <h2>Is ChatGPT legal in the UAE?</h2>
+    <p>Yes. ChatGPT is legal and available in the UAE, and it is not banned. The United Arab Emirates,
+       Saudi Arabia and Qatar all appear on <a href={OAI_COUNTRIES}>OpenAI's list of supported
+       countries</a>, and OpenAI warns that using it from a country not on that list can get an account
+       blocked. The UAE is also the first partner in OpenAI's "OpenAI for Countries" programme, through
+       <a href={STARGATE}>Stargate UAE, announced on 22 May 2025</a>, a large computing cluster planned
+       for Abu Dhabi.</p>
+    <p>So the question people really mean is narrower: can my team paste a customer's name, phone number,
+       order history or complaint into ChatGPT? That is where the UAE's Personal Data Protection Law, the
+       PDPL, comes in. The same question applies to Microsoft Copilot, Claude, Gemini and any other AI
+       tool, so this guide covers them too.</p>
+
+    <MemoryFlow
+      id="flow-customer-data"
+      from="Staff prompt"
+      to="AI provider"
+      fact="A customer's order history"
+      hub="Which plan?"
+      hubNote="trained on, or not"
+      saved="Stored where?"
+      caption="The same paste is safe or risky depending on the plan it goes through and where the provider keeps it."
+    />
+
+    <p>The <a href={PDPL}>PDPL, Federal Decree-Law No. 45 of 2021</a>, has been in force since 2 January
+       2022 and is listed as active on the UAE's official legislation portal. Two things are still
+       missing as of 14 December 2026: the Executive Regulations that set the details, and the Cabinet
+       decision that sets the penalties (Article 26). The law says companies get six months to put
+       themselves in order once those regulations are issued (Article 29), and that period has not
+       started, as far as the official portal shows.</p>
+    <p>That does not make the law optional. Its duties already exist on paper, regulations can appear
+       at any time, and your customers and business partners will expect you to meet them. Treat it as
+       a law with a short runway, not as a law that does not apply.</p>
+  </section>
+
+  <section id="plan">
+    <h2>Does ChatGPT use your customer data for training?</h2>
+    <p>On the free and personal plans it can, by default; on the business plans it does not. That single
+       fact changes the answer more than anything else in this guide.</p>
+    <ul>
+      <li><strong>ChatGPT Free, Plus and Pro</strong> (personal accounts): data sharing for model
+          training is switched on by default. Users can turn off "Improve the model for everyone",
+          according to <a href={OAI_CONTROLS}>OpenAI's data controls page</a>. There is no data
+          processing agreement between OpenAI and your company.</li>
+      <li><strong>ChatGPT Business, Enterprise, Edu and the API</strong>: OpenAI says that by default it
+          does not use this content to improve its models (<a href={OAI_BUSINESS}>OpenAI help
+          centre</a>), and it can sign a data processing agreement with your company
+          (<a href={OAI_PRIVACY}>OpenAI enterprise privacy page</a>).</li>
+      <li><strong>Microsoft 365 Copilot</strong>: prompts and responses are not used to train
+          foundation models, and Microsoft acts as your data processor under its own agreement
+          (<a href={MS_EDP}>Microsoft Learn, updated 9 December 2026</a>).</li>
+      <li><strong>Claude</strong>: personal plans (Free, Pro and Max) had to choose by 8 October 2025
+          whether chats train the models, with five years of retention if they say yes
+          (<a href={ANT_CONSUMER}>Anthropic, 28 August 2025</a>). Business products such as Claude Team
+          are not used for training by default (<a href={ANT_COMMERCIAL}>Anthropic privacy
+          centre</a>).</li>
+    </ul>
+    <p>Why this matters under UAE law: Article 7(5) of the PDPL says a company must choose a processor
+       "which has sufficient guarantees" to protect the data. A staff member's personal ChatGPT account,
+       with training switched on and no agreement with your company, is very hard to describe that
+       way. A business plan with a signed agreement is a much easier case to make.</p>
+
+    <Scorecard
+      id="score-plans"
+      title="Five ways staff use AI, side by side"
+      options={['ChatGPT Free, Plus, Pro', 'ChatGPT Business', 'ChatGPT Enterprise', 'Microsoft 365 Copilot', 'Claude Team']}
+      rows={[
+        { criterion: 'Kept out of model training by default', cells: [
+          { mark: 'no', text: 'On unless the user turns it off' },
+          { mark: 'yes', text: 'Not used by default' },
+          { mark: 'yes', text: 'Not used by default' },
+          { mark: 'yes', text: 'Not used to train foundation models' },
+          { mark: 'yes', text: 'Not used by default' },
+        ] },
+        { criterion: 'Data processing agreement with your company', cells: [
+          { mark: 'no', text: 'Personal account, no agreement' },
+          { mark: 'yes', text: 'OpenAI offers one' },
+          { mark: 'yes', text: 'OpenAI offers one' },
+          { mark: 'yes', text: 'Microsoft acts as processor' },
+          { mark: 'info', text: 'Under commercial terms; read the data terms before you sign' },
+        ] },
+        { criterion: 'Stored in the UAE', cells: [
+          { mark: 'no', text: 'No choice of region' },
+          { mark: 'no', text: "No UAE region confirmed; OpenAI's pricing table says no residency on Business" },
+          { mark: 'yes', text: 'UAE storage for eligible new customers' },
+          { mark: 'yes', text: 'With the Advanced Data Residency add-on (UAE and Qatar)' },
+          { mark: 'no', text: 'No Gulf region offered' },
+        ] },
+        { criterion: 'Processed in the UAE', cells: [
+          { mark: 'no', text: 'No' },
+          { mark: 'no', text: 'Not included' },
+          { mark: 'yes', text: 'UAE processing available, with some features off' },
+          { mark: 'part', text: 'Announced; Microsoft expects it by the end of 2026' },
+          { mark: 'no', text: 'No Gulf region offered' },
+        ] },
+      ]}
+      source={{ text: 'Read on OpenAI, Microsoft and Anthropic pages, 14 December 2026. Providers change these terms; check before you buy.', href: OAI_RESIDENCY }}
+    />
+
+    <p>Choosing between the business products on price, features and Arabic is a separate question,
+       covered in our <a href="/learn/copilot-vs-chatgpt-vs-claude-for-business/">comparison of
+       Copilot, ChatGPT, Claude and Gemini for business</a>.</p>
+  </section>
+
+  <section id="law">
+    <h2>Which data protection law applies to your company?</h2>
+    <p>It depends on where your company is licensed and what kind of data you hold. The PDPL is the
+       default for most of the UAE, but it lists its own exceptions in Article 2(2).</p>
+    <table class="learn-table">
+      <thead>
+        <tr><th scope="col">Where you are</th><th scope="col">The main law</th><th scope="col">What to know for AI</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Mainland UAE, or a free zone without its own data law</th><td>PDPL, Federal Decree-Law No. 45 of 2021</td><td>Consent or another lawful reason, limits on transfers abroad, a right to object to automated decisions</td></tr>
+        <tr><th scope="row">DIFC (Dubai International Financial Centre)</th><td>DIFC Data Protection Law and its Regulations</td><td>Regulation 10 deals directly with AI systems that process personal data: users must be told about them when they first use them, and you must keep evidence that you comply</td></tr>
+        <tr><th scope="row">ADGM (Abu Dhabi Global Market)</th><td>ADGM Data Protection Regulations 2021</td><td>Even onshore UAE counts as outside ADGM, and every transfer out, however small, needs a lawful route</td></tr>
+        <tr><th scope="row">Health, banking or credit data with its own law</th><td>The sector's own law</td><td>The PDPL steps aside (Article 2(2)(e) and (f)); the sector's own rules apply instead</td></tr>
+        <tr><th scope="row">Customers in Saudi Arabia</th><td>Saudi PDPL, supervised by SDAIA</td><td>Transfers abroad follow SDAIA's transfer regulation: an approved country, standard clauses, group rules or a certificate</td></tr>
+      </tbody>
+    </table>
+    <p>A common mistake is to assume every free zone is exempt. The PDPL only excludes free zones "that
+       have special legislations regarding Personal Data protection" (Article 2(2)(g)), which in practice
+       means places like DIFC and ADGM. A company in a free zone without its own data law is under the
+       PDPL like any mainland firm. The ADGM point comes straight from its
+       <a href={ADGM_GUIDE}>own guidance on international transfers</a>; the Saudi rules are in
+       <a href={SDAIA}>SDAIA's transfer regulation</a>.</p>
+    <p>On top of the law sits the <a href={CHARTER}>UAE Charter for the Development and Use of AI</a>,
+       published in July 2024. Its twelve principles include data privacy and human oversight. It is
+       guidance and carries no penalties, but it tells you what the UAE expects, and it is a good spine
+       for an internal policy.</p>
+  </section>
+
+  <section id="abroad">
+    <h2>Can customer data leave the UAE when you use AI?</h2>
+    <p>Yes, but only through one of the routes the PDPL allows, and most AI tools send data abroad unless
+       you choose otherwise. In plain words, the two articles say:</p>
+    <ul>
+      <li><strong>Article 22:</strong> data may go to a country that has its own data protection law, or
+          that has signed an agreement with the UAE on it, in cases approved by the regulator.</li>
+      <li><strong>Article 23:</strong> where that is not the case, data may still go abroad if there is a
+          contract that binds the receiving company to PDPL-level protection, if the customer has given
+          explicit consent to the transfer, or if the transfer is needed to carry out a contract that
+          serves the customer.</li>
+    </ul>
+    <p>For a business using AI, a business plan with a data processing agreement is the usual starting
+       point; check with your lawyer that it covers what Article 23 asks. Asking every customer for explicit consent to send their details to an AI
+       provider is possible, but clumsy, and consent under Article 6 must be provable and easy to
+       withdraw. Whatever route you use, Article 7(4) asks you to keep a record of processing that
+       includes "the cross-border movement" of the data.</p>
+    <p>The simplest way to reduce the problem is to send less. Article 5(3) says personal data must be
+       "limited to what is necessary". A complaint summary with the name, phone number and account number
+       removed is usually just as useful to the AI, and it may not be personal data at all.</p>
+  </section>
+
+  <section id="residency">
+    <h2>Can you keep AI data inside the UAE?</h2>
+    <p>Partly, and only on some plans. Two things are worth separating: where your data is stored, and
+       where the AI actually processes it.</p>
+    <ul>
+      <li><strong>ChatGPT Enterprise, Edu and the API:</strong> eligible customers can store data in the
+          UAE and also have it processed in the UAE. OpenAI lists limits, such as workspace agents not
+          being available in UAE processing, and some things, like sign-ins and billing, stay outside the
+          region (<a href={OAI_RESIDENCY}>OpenAI help centre</a>).</li>
+      <li><strong>ChatGPT Business:</strong> a storage region can be chosen only when a new workspace is
+          set up, where available, with no list of regions published, processing is not included, and outside the US "a copy of every prompt and response is
+          also stored in the United States for a limited time" for abuse monitoring
+          (<a href={OAI_BUSINESS_STORE}>OpenAI help centre</a>).</li>
+      <li><strong>Microsoft 365 Copilot:</strong> the <a href={MS_ADR}>Advanced Data Residency add-on</a>
+          keeps stored Copilot content in the UAE or Qatar. Processing inside the UAE was announced in
+          October 2025 for early 2026; Microsoft's latest note says it is expected
+          <a href={MS_UAE}>"by the end of 2026"</a>. Check with Microsoft whether it is live for you.</li>
+      <li><strong>Claude and Gemini:</strong> neither offered a Gulf data region when we checked.</li>
+    </ul>
+    <p>If keeping everything in the country is a hard rule for you, the other option is to run a model
+       on your own hardware or in a reserved cloud setup. That has real costs and real limits, which our
+       guide on <a href="/learn/run-your-own-ai-model-uae/">whether your business should run its own AI
+       model</a> sets out.</p>
+  </section>
+
+  <section id="check">
+    <h2>Can I paste this into an AI tool? A yes or no check</h2>
+    <p>Ask these questions in order, before anyone pastes customer information into any AI tool. Each
+       one comes from an article of the PDPL.</p>
+
+    <DecisionFlow
+      id="flow-paste-check"
+      title="Before you paste customer data into an AI tool"
+      steps={[
+        { q: 'Can you remove the names, numbers and anything else that points to a person?', yes: { label: 'Remove them, then go ahead', note: 'Data that identifies no one is outside the PDPL (Article 1)', tone: 'go' }, yesWord: 'Yes', noWord: 'No' },
+        { q: 'Is it health, biometric, religious or criminal record data?', yes: { label: 'Stop: take advice first', note: 'Sensitive data; at volume it needs an impact assessment (Article 21)', tone: 'stop' } },
+        { q: 'Is it going into a personal or free account?', yes: { label: 'Stop: use a business plan', note: 'No agreement with your company, training may be on (Article 7(5))', tone: 'stop' } },
+        { q: 'Will the AI help decide something about the person, like credit, hiring or price?', yes: { label: 'Careful: the customer can object and ask for a person to review it', note: 'Right to object and to human review (Article 18)', tone: 'wait' } },
+        { q: 'Was the data collected for a purpose this use fits?', yes: { label: 'Go ahead on a business plan', note: 'Record it, including where the data goes (Article 7(4))', tone: 'go' }, noWord: 'No or unsure' },
+      ]}
+      end={{ label: 'Stop: check your lawful basis', note: 'New purposes need consent or another reason (Articles 4 to 6)', tone: 'stop' }}
+      caption="Our reading of the PDPL as a quick check for staff. It is not legal advice, and DIFC and ADGM firms have their own rules."
+    />
+
+    <p>Put this check in writing and make it part of your staff rules. Our
+       <a href="/learn/ai-policy-template-uae/">free AI policy template for UAE businesses</a> includes
+       a section built on it, ready to copy.</p>
+  </section>
+
+  <section id="staff">
+    <h2>Are employees already putting company data into AI?</h2>
+    <p>Yes, and in large numbers. Studies using very different methods all find that sensitive
+       information is already going into AI tools, often through personal accounts.</p>
+
+    <BarChart
+      id="chart-cisco-genai"
+      title="What people admitted, and what organisations did, per Cisco"
+      measure="% of respondents"
+      max={100}
+      bars={[
+        { label: 'Entered non-public company information', value: 48, note: '%' },
+        { label: 'Entered employee information', value: 45, note: '%' },
+        { label: 'Organisation banned GenAI, at least for a time', value: 27, note: '%' },
+      ]}
+      source={{ text: 'Cisco Data Privacy Benchmark Study, 25 January 2024. Sample size not stated on the release.', href: CISCO }}
+    />
+
+    <StatTiles
+      id="tiles-leak-studies"
+      title="Three studies, three methods, one direction"
+      tiles={[
+        { shown: '39.7%', percent: 39.7, label: 'of AI interactions involved sensitive data', source: 'Cyberhaven, Feb 2026', href: CYBERHAVEN },
+        { shown: '22%', percent: 22, label: 'of files uploaded to AI tools held sensitive content', source: 'Harmonic, Apr to Jun 2025', href: HARMONIC },
+        { shown: '4.37%', percent: 4.37, label: 'of prompts held sensitive content', source: 'Harmonic, Apr to Jun 2025', href: HARMONIC },
+      ]}
+    />
+
+    <p>Read these carefully, because they measure different things. Cisco asked people what they had
+       done. Harmonic looked at one million prompts and 20,000 files from its own customers' browsers
+       between April and June 2025. Cyberhaven reported on AI interactions it observed, without a
+       published sample size. None of them is a UAE study. But they agree on the direction: if you have
+       not set rules, your staff are making their own.</p>
+    <p>Banning AI outright rarely works either. Cisco found 27% of organisations had banned generative AI
+       at least for a while, and use can simply move to phones and personal accounts, where you
+       can see even less. A clear rule, a paid business plan and a short training session do more.</p>
+  </section>
+
+  <section id="week">
+    <h2>What should a UAE business do about it this week?</h2>
+
+    <StepPath
+      id="path-this-week"
+      title="Five things to do this week"
+      steps={[
+        { when: 'Day 1', title: 'Find out which AI tools people use', text: 'Ask openly, with no blame. Personal ChatGPT, Claude and Gemini accounts on work tasks are the ones to find.' },
+        { when: 'Day 2', title: 'Check which law covers you', text: 'Mainland, DIFC, ADGM, or a sector law for health or banking. Note any Saudi customers.' },
+        { when: 'Day 3', title: 'Pick one business plan', text: 'With no training on your data by default and a data processing agreement. Decide if UAE storage matters to you.' },
+        { when: 'Day 4', title: 'Write the paste rule', text: 'Remove names and numbers first; never sensitive data; a person reviews any decision about a customer.' },
+        { when: 'Day 5', title: 'Record it', text: 'Which tool, which data, which country it goes to, and on what basis. Article 7(4) asks for this record.' },
+      ]}
+    />
+
+    <p>None of this needs a large budget. The harder question is where AI should be used in your
+       business at all, and that depends on how each team actually works. That is what our
+       <a href="/consulting/">AI Readiness Assessment</a> looks at, on site, team by team. We do not install, resell or build AI systems for clients, and we take no commissions, so the
+       advice is not shaped by a product. We use AI tools on
+       our own notes too, and our <a href="/consulting/privacy/#ai-tools">privacy policy</a> says
+       exactly which ones and on what terms; the
+       <a href="/learn/ai-readiness-assessment-uae/#data">data protection section of our assessment
+       guide</a> covers what to ask of any adviser.</p>
+    <p>Zaaheen, based in Dubai, runs on-site AI readiness assessments for businesses across the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain and Oman.</p>
+  </section>
+
+  <section id="faq">
+    <h2>What else do people ask about ChatGPT and UAE data law?</h2>
+
+    <h3>Is ChatGPT banned in the UAE?</h3>
+    <p>No. The UAE is on OpenAI's supported countries list, and the country is OpenAI's first partner in
+       its "OpenAI for Countries" programme. What the law controls is how companies use personal data in
+       it, not whether people may use the tool.</p>
+
+    <h3>What are the fines under the UAE PDPL?</h3>
+    <p>None have been published yet. Article 26 leaves penalties to a Cabinet decision, and as of 14 December
+       2026 neither that decision nor the Executive Regulations appear on the official legislation
+       portal. Figures you see quoted online are not from the law. DIFC sets its own fines, and ADGM has its own
+       enforcement under its own regulations.</p>
+
+    <h3>Is ChatGPT Plus safe for customer data?</h3>
+    <p>It is a personal plan. Training on your chats is on by default unless the user turns it off, and
+       there is no data processing agreement with your company. For customer data, use a business plan
+       such as ChatGPT Business or Enterprise, Microsoft 365 Copilot or Claude Team.</p>
+
+    <h3>Does the Dubai AI Seal cover this?</h3>
+    <p>No. The Dubai AI Seal classifies AI providers; it does not approve how your company uses data.
+       Our guide to the <a href="/learn/dubai-ai-seal-explained/">Dubai AI Seal</a> explains what it
+       does cover.</p>
+
+    <p>More answers, including how our assessment handles your data, are in the
+       <a href="/consulting/#questions">questions on our assessment page</a>. Start with a free
+       30-minute call: <a href={CONSULTING.enquiryUrl}>book it here</a>.</p>
+  </section>
+</Learn>
