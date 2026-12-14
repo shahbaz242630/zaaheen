@@ -8,8 +8,11 @@ import Row from '../../components/Row.astro';
 // (crates/vault-mcp/src/guide/memories.md). The source app names (ChatGPT,
 // Claude, Gemini, Copilot) are the one place the site names other AI apps as
 // places to import from, in plain text, no logos. English only for now.
+// "Your AI coding tools" (ADR-126, import step 2): the same plain-text rule
+// for Claude Code, Codex and Gemini CLI.
 const OUTLINE = [
   { id: 'steps', title: 'Bring your memories over' },
+  { id: 'coding-tools', title: 'Your AI coding tools' },
   { id: 'review', title: 'What the lists mean' },
   { id: 'check', title: 'Lines under "Check these"' },
   { id: 'undo', title: 'Undo an import' },
@@ -38,6 +41,27 @@ const OUTLINE = [
             tells you what it added and what it skipped.</li>
       </ol>
       <p>Zaaheen checks up to 1,000 facts at a time. If the answer is longer, paste it in two parts.</p>
+    </Row>
+
+    <Row level={2} id="coding-tools" title="Your AI coding tools" where="Memories">
+      <p>Claude Code, Codex and Gemini CLI keep notes about you on your computer. Zaaheen can bring
+         those in without any copy and paste:</p>
+      <ol>
+        <li>Open <em>Bring memories from another AI</em> and, next to <em>From:</em>, choose
+            <em>Your AI coding tools</em>.</li>
+        <li>Next to <em>Save into:</em>, choose the area, then click <em>Look for them</em>.</li>
+        <li>Zaaheen says what it found, for example how many Claude Code notes from how many
+            projects, and your instructions files. Then the same lists, <em>Save</em> and
+            <em>Undo this import</em> follow as for a pasted answer.</li>
+      </ol>
+      <p>What it reads: Claude Code's notes about you and how you like to work, and your own
+         instructions file for Claude Code, Codex and Gemini CLI. Each instruction is saved as
+         "How the user wants AI apps to work: ...", so every AI app you connect follows it.</p>
+      <p>What it skips: notes about a project and reference notes, such as links. The screen counts
+         them under <em>Not brought in</em>. Nothing else on your computer is opened, nothing is run,
+         and nothing leaves your computer.</p>
+      <p>These facts come in without a date, so they never overrule anything you already have. If
+         none of the three tools has written notes about you yet, Zaaheen says <em>None found</em>.</p>
     </Row>
 
     <Row level={2} id="review" title="What the lists mean" where="Choose what to keep">
@@ -81,7 +105,7 @@ const OUTLINE = [
     </Row>
 
     <Row level={2} id="private" title="Nothing leaves your computer" where="Privacy">
-      <p>Zaaheen reads the pasted answer itself, on your computer. Nothing you paste is sent to us or
+      <p>Zaaheen reads the pasted answer, or your AI coding tools' notes, itself, on your computer. Nothing you paste is sent to us or
          to any other company. The only place your old memories travel is from your old AI app's
          window to Zaaheen's, by your own copy and paste.</p>
     </Row>

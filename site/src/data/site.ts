@@ -183,7 +183,7 @@ export const FAQ: readonly Faq[] = [
   },
   {
     q: 'Can I use one memory across Claude Code, Cursor and Codex?',
-    a: 'Yes. Connect each of them to Zaaheen once, and they all read from and save to the same memory on your computer. A preference you tell Claude Code is there when you open Cursor or Codex.',
+    a: 'Yes. Connect each of them to Zaaheen once, and they all read from and save to the same memory on your computer. A preference you tell Claude Code is there when you open Cursor or Codex. The notes Claude Code, Codex and Gemini CLI already keep about you can come in too: in the Zaaheen app, open "Bring memories from another AI" and choose "Your AI coding tools".',
     // The full answer is the Learn article (s91).
     link: { href: '/learn/one-memory-across-claude-code-cursor-and-codex/', text: 'One memory across Claude Code, Cursor and Codex' },
   },
