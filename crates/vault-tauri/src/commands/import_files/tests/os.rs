@@ -80,11 +80,13 @@ fn a_junction_is_refused() {
     write(&outside.join("feedback_y.md"), FEEDBACK.as_bytes());
     let projects = home.join(".claude/projects");
     fs::create_dir_all(projects.join("real")).unwrap();
+    // `mklink` reads a `/` inside a path as a switch, so hand it `\` only.
+    let plain = |p: &Path| p.to_string_lossy().replace('/', "\\");
     let junction = |link: &Path, target: &Path| {
         std::process::Command::new("cmd")
             .args(["/C", "mklink", "/J"])
-            .arg(link)
-            .arg(target)
+            .arg(plain(link))
+            .arg(plain(target))
             .output()
             .map(|o| o.status.success())
             .unwrap_or(false)
