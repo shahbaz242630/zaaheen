@@ -43,7 +43,9 @@ pub enum Refused {
     NotRegular,
     /// Its real place is outside the tool's folder.
     Outside,
-    /// A file with more than one name (a hard link).
+    /// A file with more than one name (a hard link). Checked on Unix only:
+    /// stable Rust gives no link count on Windows (ADR-SEC-059).
+    #[cfg_attr(not(unix), allow(dead_code))]
     HardLink,
     /// A folder named by `CLAUDE_CONFIG_DIR` that is unsafe to read from: a
     /// drive's top level, the home folder itself, or (Unix) owned by someone
