@@ -1,0 +1,395 @@
+---
+import Learn from '../../layouts/Learn.astro';
+import MemoryFlow from '../../components/learn/MemoryFlow.astro';
+import BarChart from '../../components/learn/BarChart.astro';
+import Scorecard from '../../components/learn/Scorecard.astro';
+import StatTiles from '../../components/learn/StatTiles.astro';
+import DecisionFlow from '../../components/learn/DecisionFlow.astro';
+
+// Learn business article (s137, research notes ai-assessment/RESEARCH-CONSULTING-SEO-S137.md,
+// scratchpad 04-assistants.md). Every figure was read on the vendor's own page
+// on 2026-12-14 (US-English pages, prices in USD). AED = USD x 3.6725, the
+// fixed peg, rounded to 2 dp: conversions, not local list prices. VAT extra.
+// - Microsoft 365 Copilot $30 user/month paid yearly ($31.50 monthly, annual
+//   commitment); Copilot Business $21 (promotion $18 to 31 Dec 2026), up to 300
+//   users; usage-based billing for select advanced features on every plan:
+//   microsoft.com/en-us/microsoft-365/copilot/enterprise, /copilot/solutions/business.
+// - Copilot Chat at no extra cost with an eligible Microsoft 365 subscription:
+//   microsoft.com/en-us/microsoft-365/copilot/chat. Prerequisite wording differs
+//   between that page and learn.microsoft.com (requirements): we say "check with Microsoft".
+// - Copilot privacy: prompts, responses and Graph data not used to train
+//   foundation models; ISO 27001, ISO 42001, ISO 27018, HIPAA (no SOC 2 named,
+//   so none claimed): learn.microsoft.com/.../microsoft-365-copilot-privacy.
+// - Advanced Data Residency add-on covers Copilot; local regions include UAE and
+//   Qatar, not Saudi Arabia: learn.microsoft.com/.../m365-dr-adr-overview.
+//   UAE in-country processing announced 14 Oct 2025 (news.microsoft.com); the
+//   "expected ... by the end of 2026" editor's note (3 Apr 2026) is on the
+//   4 Nov 2025 Microsoft 365 blog (MS_BLOG): not verified live, written as announced.
+// - Arabic listed for Copilot: support.microsoft.com supported languages page.
+// - ChatGPT Business $20 seat/month annual, $25 monthly; Premium $100/$125;
+//   1 to 200 seats; Enterprise custom price; no training on business data by
+//   default; data residency "No" for Business, UAE among 10 regions for
+//   Enterprise (storage, plus inference with limits): openai.com/business/chatgpt-pricing,
+//   help.openai.com 9903489. A help article (20001418) says Business can pick a
+//   storage region "where available" with a copy of prompts kept in the US for
+//   abuse monitoring: we take the cautious reading, no Gulf residency on Business.
+// - OpenAI certifications: SOC 2 Type 2; ISO 27001 on Enterprise, not Business:
+//   openai.com/security-and-privacy. Arabic listed as a menu language only.
+// - Claude Team $20 seat/month annual, $25 monthly, 2 to 150; Premium $100/$125;
+//   Enterprise $20/seat plus usage at API rates, 20-seat minimum; no training on
+//   content by default: claude.com/pricing. Routing to the US, Europe, Asia,
+//   Australia; no Gulf residency: privacy.claude.com 7996890. SOC 2 Type II,
+//   ISO 27001, ISO 42001: trust.anthropic.com. Arabic 96.6 to 99.6% of English
+//   on Anthropic's own Global-MMLU table (vendor data).
+// - Google Workspace Starter $7, Standard $14, Plus $22 (shown under the annual
+//   toggle; billing basis not certain, so written "from"); Gemini in Docs,
+//   Sheets, Meet from Standard; data regions US or EU only:
+//   workspace.google.com/pricing, support.google.com/a/answer/7630496. Gemini
+//   Team from $20, 1 to 200 users, "without data residency controls":
+//   cloud.google.com/gemini. Certifications (SOC 1/2/3, ISO 27001, 42001 ...) do
+//   not cover the Gemini Team plan: Workspace privacy hub. Arabic "available
+//   now" in Gmail, Docs, Sheets, Slides, Drive, Meet: Workspace language support.
+// - All four available in UAE, KSA, Qatar, Kuwait, Bahrain, Oman: OpenAI,
+//   Anthropic and Gemini country lists (no Microsoft country list read).
+// - Ramp AI Index, Nov 2026, US businesses on Ramp only, card and bill spend:
+//   57.8% pay for AI; Anthropic 45.6%, OpenAI 40.6%. Copilot and Gemini bought
+//   inside Microsoft 365 or Workspace bills are not counted: ramp.com/data/ai-index.
+// - SILMA Arabic Broad Benchmark (out of 10), raw results files on Hugging Face:
+//   Gemini 4 Neon 9.28 (11 Dec 2026), GPT-6.2 Astra Pro 9.14 (17 Nov), Claude
+//   Fable 5.2 9.11 (10 Nov), Claude Sonnet 5.5 8.91 (5 Oct). API models, not the
+//   business products; one benchmark.
+// 20-seat sums: ChatGPT Business or Claude Team 20 x $20 = $400 = AED 1,469.00
+// a month, AED 17,628.00 a year; Copilot Business 20 x $21 = $420 = AED 1,542.45,
+// AED 18,509.40; Microsoft 365 Copilot 20 x $30 = $600 = AED 2,203.50, AED 26,442.00;
+// Workspace Standard 20 x $14 = $280 = AED 1,028.30, AED 12,339.60.
+const OUTLINE = [
+  { id: 'short', title: 'The short answer' },
+  { id: 'compare', title: 'Side by side' },
+  { id: 'cost', title: 'What a 20-person team pays' },
+  { id: 'data', title: 'Where your data lives' },
+  { id: 'arabic', title: 'Arabic' },
+  { id: 'fit', title: 'Which fits which team' },
+  { id: 'independent', title: 'Who we are' },
+  { id: 'faq', title: 'Questions' },
+];
+const COPILOT = 'https://www.microsoft.com/en-us/copilot/solutions/business';
+const COPILOT_ENT = 'https://www.microsoft.com/en-us/microsoft-365/copilot/enterprise';
+const COPILOT_CHAT = 'https://www.microsoft.com/en-us/microsoft-365/copilot/chat';
+const MS_ADR = 'https://learn.microsoft.com/en-us/microsoft-365/enterprise/m365-dr-adr-overview';
+const MS_UAE = 'https://news.microsoft.com/source/emea/2025/10/microsoft-announces-in-country-data-processing-for-microsoft-365-copilot-in-the-uae-to-accelerate-ai-adoption/';
+const MS_BLOG = 'https://www.microsoft.com/en-us/microsoft-365/blog/2025/11/04/microsoft-offers-in-country-data-processing-to-15-countries-to-strengthen-sovereign-controls-for-microsoft-365-copilot/';
+const OPENAI ='https://openai.com/business/chatgpt-pricing/';
+const OPENAI_RES = 'https://help.openai.com/en/articles/9903489-data-residency-and-inference-residency-for-chatgpt';
+const OPENAI_BIZ_STORE = 'https://help.openai.com/en/articles/20001418-where-your-chatgpt-business-content-is-stored';
+const CLAUDE = 'https://claude.com/pricing';
+const CLAUDE_ROUTING = 'https://privacy.claude.com/en/articles/7996890';
+const WORKSPACE = 'https://workspace.google.com/pricing';
+const WORKSPACE_REGIONS = 'https://support.google.com/a/answer/7630496';
+const GEMINI_TEAM = 'https://cloud.google.com/gemini';
+const RAMP = 'https://ramp.com/data/ai-index';
+const SILMA = 'https://huggingface.co/spaces/silma-ai/Arabic-LLM-Leaderboard';
+---
+<Learn
+  path="/learn/copilot-vs-chatgpt-vs-claude-for-business/"
+  lede="For most Gulf businesses the choice is made by what you already use: Copilot if you run on Microsoft 365, Gemini if you run on Google Workspace, and ChatGPT or Claude if you need a standalone assistant for writing and analysis. If your data must be stored in the UAE, only Microsoft's add-on and ChatGPT Enterprise offer that today; only ChatGPT Enterprise also processes it there."
+  outline={OUTLINE}
+  business
+>
+  <section id="short">
+    <h2>Which AI assistant is best for a business in the UAE?</h2>
+    <p>There is no single best one. All four are capable, they cost about the same per person, and
+       none of them trains its models on your business data by default. What separates them for a
+       company in Dubai, Abu Dhabi or Riyadh is three things: the software your staff already live
+       in, where your data has to be stored, and what kind of work you want help with.</p>
+    <p>This guide compares Microsoft 365 Copilot, ChatGPT Business, Claude Team and Gemini on the
+       points a Gulf buyer actually asks about. Every price and promise below was read on the
+       maker's own page on 14 December 2026. Prices are in US dollars, as the makers publish them,
+       with dirhams worked out at the fixed rate of 3.6725. Your local invoice may differ, and UAE
+       VAT at 5% comes on top.</p>
+
+    <StatTiles
+      id="tiles-assistants"
+      title="Four assistants, at a glance (read 14 December 2026)"
+      tiles={[
+        { shown: 'AED 73.45', label: 'The same yearly seat price per month for ChatGPT Business and Claude Team ($20)', source: 'OpenAI and Anthropic pricing pages', href: OPENAI },
+        { shown: '2 of 4', label: 'Offer storage inside the UAE: Microsoft (add-on) and ChatGPT Enterprise', source: 'Microsoft and OpenAI residency pages', href: MS_ADR },
+        { shown: '0 of 4', label: 'Offer in-country storage in Saudi Arabia', source: 'All four makers\' residency pages', href: OPENAI_RES },
+        { shown: '0.37', label: 'Points out of 10 between the highest and lowest of the four models charted in the SILMA Arabic test', source: 'SILMA Arabic benchmark, Oct to Dec 2026', href: SILMA },
+      ]}
+    />
+  </section>
+
+  <section id="compare">
+    <h2>How do Copilot, ChatGPT, Claude and Gemini compare for business?</h2>
+    <p>They compare closely on price and privacy, and differ on what you need to own already and
+       where your data can live. The scorecard sets out the facts, with green for a clear yes, amber
+       for a partial one and red for no.</p>
+
+    <Scorecard
+      id="score-assistants"
+      title="Business AI assistants compared, for a Gulf buyer"
+      options={['Microsoft 365 Copilot', 'ChatGPT Business', 'Claude Team', 'Gemini']}
+      rows={[
+        { criterion: 'Price per user a month, paid yearly', cells: [
+          { mark: 'info', text: 'Copilot Business $21 (about AED 77); Microsoft 365 Copilot $30 (about AED 110)' },
+          { mark: 'info', text: '$20 (about AED 73); $25 paid monthly' },
+          { mark: 'info', text: '$20 (about AED 73); $25 paid monthly' },
+          { mark: 'info', text: 'Inside Google Workspace, from $14 (about AED 51) for Gemini in Docs and Sheets; Gemini Team from $20 (billing basis not stated)' },
+        ] },
+        { criterion: 'Team size', cells: [
+          { mark: 'info', text: 'No minimum stated; Business plans up to 300 users' },
+          { mark: 'info', text: '1 to 200 seats' },
+          { mark: 'info', text: '2 to 150 seats; Enterprise from 20' },
+          { mark: 'info', text: 'Workspace Business up to 300; Gemini Team 1 to 200' },
+        ] },
+        { criterion: 'Works without another subscription', cells: [
+          { mark: 'part', text: 'You need Microsoft 365 for Copilot inside Word, Outlook and Teams' },
+          { mark: 'yes', text: 'Standalone' },
+          { mark: 'yes', text: 'Standalone' },
+          { mark: 'part', text: 'Workspace for Gemini in Gmail and Docs; Gemini Team needs only a work email' },
+        ] },
+        { criterion: 'Your business data kept out of model training by default', cells: [
+          { mark: 'yes', text: 'Yes' },
+          { mark: 'yes', text: 'Yes' },
+          { mark: 'yes', text: 'Yes' },
+          { mark: 'yes', text: 'Yes' },
+        ] },
+        { criterion: 'Data stored in the UAE', cells: [
+          { mark: 'yes', text: 'UAE and Qatar storage, with the Advanced Data Residency add-on; UAE processing announced, not confirmed live' },
+          { mark: 'part', text: 'Enterprise only (UAE storage and processing); not on Business' },
+          { mark: 'no', text: 'No Gulf option' },
+          { mark: 'no', text: 'US or EU regions only' },
+        ] },
+        { criterion: 'Data stored in Saudi Arabia', cells: [
+          { mark: 'no', text: 'Not on the list' },
+          { mark: 'no', text: 'Not offered' },
+          { mark: 'no', text: 'Not offered' },
+          { mark: 'no', text: 'Not offered' },
+        ] },
+        { criterion: 'Arabic, per the maker', cells: [
+          { mark: 'yes', text: 'Listed as a supported language' },
+          { mark: 'part', text: 'Arabic menus; no statement on answer quality' },
+          { mark: 'part', text: 'Its own test: 96.6% to 99.6% of its English score' },
+          { mark: 'yes', text: 'Available in Arabic in Gmail, Docs, Sheets, Slides, Drive and Meet' },
+        ] },
+        { criterion: 'Works inside your email and documents', cells: [
+          { mark: 'yes', text: 'Word, Excel, PowerPoint, Outlook, Teams' },
+          { mark: 'info', text: 'Its own app and website' },
+          { mark: 'info', text: 'Its own app and website' },
+          { mark: 'yes', text: 'Gmail, Docs, Sheets, Slides, Meet' },
+        ] },
+        { criterion: 'Security certificates named by the maker', cells: [
+          { mark: 'info', text: 'ISO 27001, ISO 42001, ISO 27018' },
+          { mark: 'info', text: 'SOC 2 Type 2; ISO 27001 on Enterprise only' },
+          { mark: 'info', text: 'SOC 2 Type II, ISO 27001, ISO 42001' },
+          { mark: 'info', text: 'SOC 2, ISO 27001, ISO 42001 (not for the Gemini Team plan)' },
+        ] },
+        { criterion: 'Suits best', cells: [
+          { mark: 'info', text: 'Teams that live in Outlook, Excel and Teams' },
+          { mark: 'info', text: 'Writing, research and analysis, standalone' },
+          { mark: 'info', text: 'Writing, research and analysis, standalone' },
+          { mark: 'info', text: 'Teams that live in Gmail and Google Docs' },
+        ] },
+      ]}
+      source={{ text: 'Read on each maker\'s pricing, privacy and residency pages, 14 December 2026. Dirhams at 3.6725 to the dollar, before 5% VAT.' }}
+    />
+
+    <p>Two points in that table catch buyers out. First, Copilot is an add-on: Microsoft's own pages
+       word the requirement differently, but in practice you need Microsoft 365 for Copilot to work
+       inside Word, Excel, Outlook and Teams, so check with Microsoft or your reseller before you
+       budget (<a href={COPILOT}>Microsoft Copilot Business</a>). Every Copilot plan also carries
+       usage charges for some advanced features, so the seat price is not the whole bill. Second,
+       Claude Enterprise is not a flat fee: it is $20 a seat plus usage at the published rates, with
+       a 20-seat minimum (<a href={CLAUDE}>Claude pricing</a>).</p>
+  </section>
+
+  <section id="cost">
+    <h2>How much does an AI assistant cost a 20-person team in the UAE?</h2>
+    <p>At list price, between about AED 1,028 and AED 2,204 a month for 20 people, before VAT. That
+       is roughly AED 12,300 to AED 26,400 a year, and the low end assumes you also want email and
+       file storage from Google.</p>
+
+    <BarChart
+      id="chart-seat-aed"
+      title="Price per user a month, paid yearly, in dirhams"
+      measure="AED per user a month (list price, converted)"
+      bars={[
+        { label: 'Workspace Standard', value: 51.42, shown: '51.42', note: 'incl. email' },
+        { label: 'ChatGPT Business', value: 73.45, shown: '73.45' },
+        { label: 'Claude Team', value: 73.45, shown: '73.45' },
+        { label: 'Copilot Business', value: 77.12, shown: '77.12', note: '+ M365' },
+        { label: 'Microsoft 365 Copilot', value: 110.18, shown: '110.18', note: '+ M365' },
+      ]}
+      source={{ text: 'Makers\' US list prices read 14 December 2026, times 3.6725. Not like for like: the Workspace price includes email and storage; Copilot needs Microsoft 365 underneath.', href: WORKSPACE }}
+    />
+
+    <p>Here is the plain arithmetic for 20 people, at list price paid yearly:</p>
+    <table class="learn-table">
+      <thead>
+        <tr><th scope="col">Plan</th><th scope="col">Per user a month</th><th scope="col">20 users a month</th><th scope="col">20 users a year</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Google Workspace Business Standard (Gemini included)</th><td>$14</td><td>$280 = AED 1,028.30</td><td>AED 12,339.60</td></tr>
+        <tr><th scope="row">ChatGPT Business</th><td>$20</td><td>$400 = AED 1,469.00</td><td>AED 17,628.00</td></tr>
+        <tr><th scope="row">Claude Team</th><td>$20</td><td>$400 = AED 1,469.00</td><td>AED 17,628.00</td></tr>
+        <tr><th scope="row">Copilot Business (on top of Microsoft 365)</th><td>$21</td><td>$420 = AED 1,542.45</td><td>AED 18,509.40</td></tr>
+        <tr><th scope="row">Microsoft 365 Copilot (on top of Microsoft 365)</th><td>$30</td><td>$600 = AED 2,203.50</td><td>AED 26,442.00</td></tr>
+      </tbody>
+    </table>
+    <p>Microsoft is selling Copilot Business at $18 until 31 December 2026 for a first-year
+       commitment; after that the list price above applies. Google's page shows the Workspace price
+       under its yearly option, so confirm whether $14 is the yearly or monthly price before you
+       sign. And not everyone needs a seat on day one: Copilot Chat comes at no extra cost with an
+       eligible Microsoft 365 plan (<a href={COPILOT_CHAT}>Microsoft</a>), and Gemini chat is in every
+       Workspace plan.</p>
+    <p>Seats are the visible part of the bill. Training, setting up, writing the rules and checking
+       the answers cost more, and our guide to <a href="/learn/ai-cost-uae-business/">what AI
+       really costs a UAE business</a> lists every line. To see whether the spend pays back, use the
+       method in <a href="/learn/ai-roi-before-you-buy/">AI ROI before you buy</a>.</p>
+  </section>
+
+  <section id="data">
+    <h2>Which AI assistant stores your data in the UAE?</h2>
+    <p>Two options store it there today: Microsoft 365 Copilot with Microsoft's Advanced Data
+       Residency add-on, which stores Copilot conversations in the UAE or Qatar, and ChatGPT
+       Enterprise, which offers UAE storage and is the only one that also processes requests in
+       the UAE today. Claude and Gemini offer no Gulf region, and none of the four
+       offers storage inside Saudi Arabia.</p>
+    <p>The details matter if a regulator or a client contract says where data must stay:</p>
+    <ul>
+      <li><strong>Microsoft:</strong> the add-on covers Copilot and lists the UAE and Qatar as local
+          regions (<a href={MS_ADR}>Microsoft Learn</a>). Microsoft announced in October 2025 that
+          Copilot would also process requests inside the UAE for qualified organisations, and said
+          in April 2026 it expected this by the end of 2026 (<a href={MS_UAE}>Microsoft, October 2025</a>;
+          <a href={MS_BLOG}>Microsoft 365 blog</a>). Ask
+          your reseller whether it is live for you.</li>
+      <li><strong>ChatGPT:</strong> the UAE is one of ten residency regions, but on Enterprise only,
+          and processing in the UAE comes with feature limits (<a href={OPENAI_RES}>OpenAI</a>).
+          OpenAI's pricing table says Business has no data residency; a help article says some new
+          Business workspaces can pick a storage region where available, but a copy of every prompt
+          and answer is kept in the US for a limited time for abuse checks
+          (<a href={OPENAI_BIZ_STORE}>OpenAI</a>). Read that as no Gulf residency on Business.</li>
+      <li><strong>Claude:</strong> traffic may be routed to the US, Europe, Asia and Australia, and
+          Claude Enterprise can choose US-only processing; there is no Gulf option
+          (<a href={CLAUDE_ROUTING}>Anthropic</a>).</li>
+      <li><strong>Gemini:</strong> Workspace data regions are the US or the EU
+          (<a href={WORKSPACE_REGIONS}>Google</a>), and the new Gemini Team plan runs "without data
+          residency controls" (<a href={GEMINI_TEAM}>Google Cloud</a>).</li>
+    </ul>
+    <p>Storage location is only one question. Whether staff may paste customer details into any of
+       these tools at all depends on the UAE data protection law and your free zone's rules; our
+       guide on <a href="/learn/chatgpt-customer-data-uae-law/">ChatGPT and customer data in the
+       UAE</a> covers that, and if no cloud option fits, <a href="/learn/run-your-own-ai-model-uae/">running
+       your own AI model</a> is the alternative, with its own costs.</p>
+  </section>
+
+  <section id="arabic">
+    <h2>Which AI assistant is best in Arabic?</h2>
+    <p>On published evidence, Arabic should not decide between them. In the independent SILMA Arabic
+       benchmark, the latest models from Google, OpenAI and Anthropic all scored between 8.91 and
+       9.28 out of 10.</p>
+
+    <BarChart
+      id="chart-arabic"
+      title="Arabic ability, SILMA Arabic Broad Benchmark (out of 10)"
+      measure="Score out of 10"
+      max={10}
+      bars={[
+        { label: 'Gemini 4 Neon (Google)', value: 9.28, shown: '9.28' },
+        { label: 'GPT-6.2 Astra Pro (OpenAI)', value: 9.14, shown: '9.14' },
+        { label: 'Claude Fable 5.2', value: 9.11, shown: '9.11' },
+        { label: 'Claude Sonnet 5.5', value: 8.91, shown: '8.91' },
+      ]}
+      source={{ text: 'SILMA Arabic Broad Benchmark results files, runs from 5 October to 11 December 2026. One benchmark of 470 questions; these are the makers\' models, not the business products themselves.', href: SILMA }}
+    />
+
+    <p>Microsoft lists Arabic as a supported language for Copilot, and Google says Gemini works in
+       Arabic in Gmail, Docs, Sheets, Slides, Drive and Meet. OpenAI lists Arabic as a menu
+       language. Anthropic publishes its own test showing its models' Arabic at 96.6% to 99.6% of
+       their English scores, which is useful but is the maker's own figure. The honest advice is to
+       run a short trial on your own Arabic documents, including Gulf dialect in customer messages,
+       before you choose.</p>
+  </section>
+
+  <section id="fit">
+    <h2>Should a Gulf business choose Copilot, ChatGPT, Claude or Gemini?</h2>
+    <p>Answer four questions in order, and the first "yes" gives you your shortlist.</p>
+
+    <DecisionFlow
+      id="flow-which-assistant"
+      title="Which assistant fits your business?"
+      steps={[
+        { q: 'Must your data be stored in the UAE or Qatar, because of a regulator or a client contract?', yes: { label: 'Copilot with Advanced Data Residency, or ChatGPT Enterprise', note: 'Both need the right licence. Check processing as well as storage.', tone: 'wait' } },
+        { q: 'Does your company already run on Microsoft 365: Outlook, Teams, Excel?', yes: { label: 'Start with Copilot Chat, then add Copilot seats', note: 'Free with eligible plans; pay for seats where it earns its keep.', tone: 'go' } },
+        { q: 'Does your company run on Google Workspace: Gmail, Docs, Sheets?', yes: { label: 'Use the Gemini already in your plan first', note: 'Standard and Plus include Gemini in Docs and Sheets.', tone: 'go' } },
+        { q: 'Is the work mostly long writing, analysis, reports or code?', yes: { label: 'Trial ChatGPT Business and Claude Team side by side', note: 'Same price; let the team that will use it choose.', tone: 'go' } },
+      ]}
+      end={{ label: 'Fix the process before you buy a tool', note: 'If nobody can say what the tool is for, no tool will help.', tone: 'stop' }}
+      caption="The first yes is your shortlist. A short trial with real work decides the rest."
+    />
+
+    <p>Most businesses do not need the same tool for every team. A finance team living in Excel may
+       get more from Copilot, while a marketing team writing long proposals may prefer ChatGPT or
+       Claude. Buying one licence for everyone is simpler, but paying for seats nobody opens is
+       an easy way to waste an AI budget.</p>
+
+    <MemoryFlow
+      id="flow-assistant-fit"
+      from="Your teams' work"
+      to="Right assistant"
+      fact="Emails, reports, meetings"
+      hub="Assessment"
+      hubNote="how each team works"
+      saved="One fit per team"
+      caption="We watch how each team really works, then match the tool to the work, not the other way round."
+    />
+
+    <p>Popularity is a weak guide. Ramp's AI Index, which tracks what US businesses pay for on
+       Ramp's cards and bills, found in November 2026 that 57.8% of them pay for AI, with 45.6%
+       paying Anthropic and 40.6% paying OpenAI (<a href={RAMP}>Ramp AI Index</a>). It only covers
+       US firms, and it cannot see Copilot or Gemini bought inside a Microsoft 365 or Workspace
+       bill, so it says nothing about the Gulf, or about which tool fits your teams.</p>
+    <p>Whichever you pick, write down what staff may and may not put into it before the first seat
+       goes live. Our <a href="/learn/ai-policy-template-uae/">free AI policy template for UAE
+       businesses</a> is a starting point.</p>
+  </section>
+
+  <section id="independent">
+    <h2>Why trust this comparison?</h2>
+    <p>Because we earn nothing from any of these products. We do not install, resell or build AI systems for clients,
+       we are not a partner or reseller of Microsoft, OpenAI, Anthropic or Google, and we take no
+       commissions or referral fees. The only money we make from advice is the fee our clients pay us.</p>
+    <p>For our own work we use Claude and ChatGPT, as our <a href="/consulting/privacy/#ai-tools">privacy
+       policy</a> says. That is a choice for a small consultancy, not a recommendation for your
+       business: a 200-person firm on Microsoft 365 is a different case.</p>
+    <p>Zaaheen, based in Dubai, runs on-site AI readiness assessments for businesses across the UAE,
+       Saudi Arabia, Qatar, Kuwait, Bahrain and Oman. We sit with each team, time how the work is
+       done, and tell you which tool fits which team, which needs plain automation instead, and
+       which should be left alone. You can read <a href="/consulting/">how the assessment works</a>.</p>
+  </section>
+
+  <section id="faq">
+    <h2>What else do businesses ask about AI assistants?</h2>
+
+    <h3>Is ChatGPT or Copilot better for a small business in Dubai?</h3>
+    <p>If your staff already use Outlook, Teams and Excel every day, Copilot fits into that work and
+       Copilot Chat costs nothing extra with an eligible plan. If they do not, ChatGPT Business is
+       standalone, starts at one seat and costs $20 a seat a month paid yearly, about AED 73.</p>
+
+    <h3>Do these tools use our company data to train their AI?</h3>
+    <p>Not by default on the business plans. Microsoft, OpenAI, Anthropic and Google all say so on
+       their own pages. Free personal accounts are different, which is why staff should use the
+       company's plan, not their own.</p>
+
+    <h3>Can we use more than one?</h3>
+    <p>Yes. Keep it to a short, named list, set one policy for all of them, and
+       review usage after three months so you stop paying for seats nobody opens.</p>
+
+    <h3>Will these prices stay the same?</h3>
+    <p>No. Prices and plans change often; these were read on 14 December 2026. Check the maker's page
+       on the day you buy, and ask for the invoice currency and whether VAT is added.</p>
+
+    <p>More answers about how we work are in the <a href="/consulting/#questions">questions on our
+       assessment page</a>. Start with a free 30-minute call.</p>
+  </section>
+</Learn>

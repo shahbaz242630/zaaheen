@@ -1,0 +1,55 @@
+---
+// A comparison scorecard for a business Learn article (s137): options across
+// the top, criteria down the side, each cell a mark (yes / part / no / info)
+// plus a few words. A real <table>, so screen readers, crawlers and AI page
+// readers get every cell; the marks are drawn by CSS (global.css, .score) and
+// the rows arrive one by one (still with reduced motion). Wide tables scroll
+// sideways on a phone with the criteria column pinned.
+type Mark = 'yes' | 'part' | 'no' | 'info';
+interface Cell {
+  mark: Mark;
+  text: string;
+}
+interface Row {
+  criterion: string;
+  cells: Cell[];
+}
+interface Props {
+  id: string;
+  title: string;
+  options: string[];
+  rows: Row[];
+  /** Where the facts come from and when they were read. */
+  source: { text: string; href?: string };
+}
+const { id, title, options, rows, source } = Astro.props;
+for (const r of rows) {
+  if (r.cells.length !== options.length) throw new Error(`scorecard ${id}: row "${r.criterion}" needs ${options.length} cells`);
+}
+const markWord: Record<Mark, string> = { yes: 'Yes', part: 'Partly', no: 'No', info: '' };
+---
+<figure class="score" id={id} aria-labelledby={`${id}-title`}>
+  <figcaption id={`${id}-title`} class="chart-title">{title}</figcaption>
+  <div class="score-wrap" tabindex="0" role="region" aria-labelledby={`${id}-title`}>
+    <table class="score-table">
+      <thead>
+        <tr><th scope="col"><span class="sr-only">Criterion</span></th>{options.map((o) => <th scope="col">{o}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr class={`score-row score-at-${Math.min(i, 9)}`}>
+            <th scope="row">{r.criterion}</th>
+            {r.cells.map((c) => (
+              <td>
+                {c.mark !== 'info' && <span class={`score-mark is-${c.mark}`} aria-hidden="true"></span>}
+                {c.mark !== 'info' && <span class="sr-only">{markWord[c.mark]}: </span>}
+                <span class="score-text">{c.text}</span>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="chart-source">{source.href ? <a href={source.href}>{source.text}</a> : source.text}</p>
+</figure>

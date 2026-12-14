@@ -1,0 +1,48 @@
+---
+// Big-number tiles for a business Learn article (s137): each tile is one
+// published figure with a ring that fills to it (a percentage) or no ring (a
+// plain number, e.g. a price). SVG ring sized by attributes, filled by CSS
+// (global.css, .stat), no script, passes the CSP; with reduced motion the rings
+// are drawn full at once. Real numbers only, each with its own source line (the
+// project rule: correctness of output is the product).
+interface Tile {
+  /** The number as written, e.g. "75%" or "AED 110". */
+  shown: string;
+  /** 0 to 100 draws a ring to that share; leave out for no ring. */
+  percent?: number;
+  label: string;
+  /** Who said it and when, short, e.g. "Microsoft, May 2024". */
+  source: string;
+  href?: string;
+}
+interface Props {
+  id: string;
+  title: string;
+  tiles: Tile[];
+}
+const { id, title, tiles } = Astro.props;
+if (tiles.length < 2 || tiles.length > 4) throw new Error(`stat tiles ${id}: 2 to 4 tiles`);
+for (const t of tiles) {
+  if (t.percent !== undefined && !(t.percent >= 0 && t.percent <= 100)) throw new Error(`stat tiles ${id}: percent out of range`);
+}
+---
+<figure class="stats" id={id} aria-labelledby={`${id}-title`}>
+  <figcaption id={`${id}-title`} class="chart-title">{title}</figcaption>
+  <ul class={`stats-grid is-${tiles.length}`}>
+    {tiles.map((t, i) => (
+      <li class={`stat stat-at-${i}`}>
+        {t.percent !== undefined ? (
+          <svg viewBox="0 0 120 120" class="stat-ring" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" pathLength="100" class="stat-track" />
+            <circle cx="60" cy="60" r="50" pathLength="100" class="stat-fill" stroke-dasharray={`${t.percent} 100`} transform="rotate(-90 60 60)" />
+            <text x="60" y="68" text-anchor="middle" class="stat-num">{t.shown}</text>
+          </svg>
+        ) : (
+          <p class="stat-big">{t.shown}</p>
+        )}
+        <p class="stat-label">{t.percent !== undefined && <span class="sr-only">{t.shown}: </span>}{t.label}</p>
+        <p class="stat-source">{t.href ? <a href={t.href}>{t.source}</a> : t.source}</p>
+      </li>
+    ))}
+  </ul>
+</figure>
