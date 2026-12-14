@@ -1,0 +1,423 @@
+---
+import Learn from '../../layouts/Learn.astro';
+import BarChart from '../../components/learn/BarChart.astro';
+import MemoryFlow from '../../components/learn/MemoryFlow.astro';
+import StatTiles from '../../components/learn/StatTiles.astro';
+import Scorecard from '../../components/learn/Scorecard.astro';
+import DecisionFlow from '../../components/learn/DecisionFlow.astro';
+import StepPath from '../../components/learn/StepPath.astro';
+import CopyBox from '../../components/CopyBox.astro';
+
+// Learn business article (s137, notes ai-assessment/RESEARCH-CONSULTING-SEO-S137.md;
+// fact sheet scratchpad seo-research/03-ai-policy.md). Searches: "ai policy for
+// company template", "ai usage policy for companies", "generative ai policy for
+// companies", "ai governance framework uae". Not legal advice; no UAE law makes
+// a private company write an AI policy (none found), so the page never says so.
+// Figures read on the publisher's pages on 2026-12-14:
+// - KPMG and the University of Melbourne, "Trust, attitudes and use of AI: a
+//   global study 2025" (48,000+ people, 47 countries, Nov 2024 to Jan 2025;
+//   workplace questions 32,352 employees). UAE page p.96: 84% intentionally use
+//   AI at work regularly; 56% used AI in ways that contravene policies and
+//   guidelines; 72% relied on AI output without evaluating its accuracy; 67%
+//   presented AI content as their own; 64% made mistakes due to AI. Global p.3-4:
+//   58% regularly use AI; 44% contravene policies; 66% rely without evaluating;
+//   34% report a policy or guidance on generative AI (the KPMG press release says
+//   40%; the report's own 34% is used). Global, authors in The Conversation,
+//   28 Apr 2025: 48% have uploaded sensitive company or customer information
+//   into public generative AI tools.
+// - Microsoft and LinkedIn Work Trend Index, 8 May 2024 (31,000 knowledge
+//   workers, 31 markets, no Gulf country): 75% use AI at work; 78% of AI users
+//   bring their own AI tools, 80% at small and medium-sized companies.
+// - ISACA AI Pulse Poll (digital trust professionals, not a random sample of
+//   firms): formal, comprehensive AI policy 15% (2024, as stated in 2025), 28%
+//   (2025, 3,029 respondents, 7 Jul 2025), 38% (2026, 3,400+, 5 May 2026); 2026:
+//   30% limited, 25% none, 90% believe employees use AI, 33% train all staff.
+// - Samsung: three leaks to a public chatbot reported (Engadget, 7 Apr 2023);
+//   generative AI tools restricted on company devices from 1 May 2023
+//   (TechCrunch, 2 May 2023, first reported by Bloomberg).
+// - UAE Charter for the Development and Use of AI, July 2024, launched 30 Jul
+//   2024, 12 principles. PDPL: Federal Decree-Law No. 45 of 2021, in force 2 Jan
+//   2022 (u.ae). DIFC Regulation 10 (AI) in the Data Protection Regulations
+//   enacted 1 Sep 2023. ADGM Data Protection Regulations 2021 (no AI-specific
+//   guidance found). SDAIA AI Ethics Principles, Sep 2023.
+// - ISO/IEC 42001:2023; NIST AI RMF 1.0, 26 Jan 2023; NIST AI 600-1 Generative
+//   AI Profile, 26 Jul 2024. (A draft NIST "SI RMF 2.0" of 9 Dec 2026 is open for
+//   comment; not cited, it is a draft.)
+// Left out: the 7% of ISACA 2026 answers not reported (so no 100% split), the
+// KPMG UAE governance perceptions (75/77/73%, employee views, a different
+// question from ISACA's), the "27% of content is sensitive" line (third-party
+// study not read).
+const OUTLINE = [
+  { id: 'need', title: 'Do you need one?' },
+  { id: 'law', title: 'What the law says' },
+  { id: 'ban', title: 'Ban it or write rules?' },
+  { id: 'template', title: 'The free template' },
+  { id: 'check', title: 'The one-minute check' },
+  { id: 'rollout', title: 'Rolling it out' },
+  { id: 'standards', title: 'ISO 42001 and NIST' },
+  { id: 'faq', title: 'Questions' },
+];
+const KPMG = 'https://mbs.edu/-/media/PDF/Research/Trust-attitudes-and-use-of-AI_Country-Insights-Report.pdf';
+const KPMG_CONV = 'https://theconversation.com/major-survey-finds-most-people-use-ai-regularly-at-work-but-almost-half-admit-to-doing-so-inappropriately-255405';
+const WTI = 'https://www.microsoft.com/en-us/worklab/work-trend-index/ai-at-work-is-here-now-comes-the-hard-part';
+const ISACA_2026 = 'https://www.isaca.org/about-us/newsroom/press-releases/2026/ai-use-accelerates-while-governance-and-roi-lag-says-new-isaca-research';
+const ISACA_2025 = 'https://www.isaca.org/resources/news-and-trends/newsletters/atisaca/2025/volume-13/isaca-research-ai-use-booms-while-training-lags';
+const SAMSUNG = 'https://techcrunch.com/2023/05/02/samsung-bans-use-of-generative-ai-tools-like-chatgpt-after-april-internal-data-leak/';
+const CHARTER = 'https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/Ai/The-UAE-Charter-for-the-Development-and-Use-of-Artificial-Intelligence';
+const PDPL = 'https://u.ae/en/about-the-uae/digital-uae/data/data-protection-laws';
+const DIFC = 'https://www.difc.com/business/registrars-and-commissioners/commissioner-of-data-protection/regulation-10';
+const ADGM = 'https://www.adgm.com/operating-in-adgm/office-of-data-protection/guidance';
+const ISO = 'https://www.iso.org/standard/42001';
+const NIST = 'https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10';
+const NIST_GENAI = 'https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence';
+
+// The template: one list, shown as readable sections and as plain text to copy.
+const POLICY: { title: string; lines: string[] }[] = [
+  { title: 'Purpose and who this covers', lines: [
+    '[Company name] wants staff to use AI tools where they save time, without putting our customers, our clients or our business at risk. This policy sets the rules.',
+    'It covers everyone who works for us or on our behalf: employees, contractors, interns and anyone using a [Company name] account or device.',
+  ] },
+  { title: 'The tools you may use', lines: [
+    'Use only the AI tools on the approved list: [list each tool and the plan, for example "AI chat assistant, business plan, company account"].',
+    'Use them only through a [Company name] account, never a personal one.',
+    'To ask for a new tool, email [Policy owner] with what you want it for. Do not sign up first and ask later. AI features that appear inside software we already use count as new tools.',
+  ] },
+  { title: 'What never goes into an AI tool', lines: [
+    'Passwords, keys, PINs or anything used to log in.',
+    'Emirates ID, passport, bank card or bank account numbers.',
+    'Health, payroll or disciplinary details about anyone.',
+    'Religion, ethnic origin, political views, criminal records, biometric data or family details about anyone.',
+    'A client\'s confidential documents, unless the client has agreed in writing and the tool is approved for it.',
+    'Our own unreleased prices, contracts, financial results or plans marked confidential.',
+  ] },
+  { title: 'Personal data', lines: [
+    'Personal data means any information about a person who can be identified from it, directly or indirectly: a name, a phone number, an email address, an ID number, a photo, a voice recording, a location or a customer record.',
+    'Remove names and details before you paste. Write "the customer" instead of the name.',
+    'Only tools that [Policy owner] has cleared for personal data may receive it, only when the task needs it, and only where we have a lawful reason to use the data this way and any transfer abroad is covered. We follow [the UAE Personal Data Protection Law / the DIFC Data Protection Law / the ADGM Data Protection Regulations: keep the one that applies to us].',
+  ] },
+  { title: 'Check everything before you use it', lines: [
+    'AI tools make mistakes and invent facts, names, figures and sources. You are responsible for anything you send, publish or act on.',
+    'Check every fact, number, date, legal point and quote against a source you trust before it leaves your hands.',
+  ] },
+  { title: 'Be open about AI use', lines: [
+    'Tell your manager when AI did a large part of a piece of work.',
+    'Tell customers when they are talking to an AI tool and not a person, and give them a way to reach a person.',
+    'Do not present AI work as your own original work where that matters, for example in a client report or a tender.',
+  ] },
+  { title: 'What AI must not be used for', lines: [
+    'Deciding on hiring, pay, promotion, credit or a complaint about a person without a person reviewing the decision.',
+    'Making images, audio or video of a real person without their permission.',
+    'Anything that misleads a customer, breaks a contract or breaks the law.',
+  ] },
+  { title: 'Uses that need sign-off first', lines: [
+    'Ask [Policy owner] before you: put an AI tool in front of customers (a chat assistant, automatic replies); use AI on personal data at volume; connect an AI tool to our systems, email or files.',
+    'For these, [Policy owner] writes down what the tool does, what data it sees and who checks it, before it goes live. Where the law requires it, this includes a data protection impact assessment before the tool goes live.',
+  ] },
+  { title: 'Accounts and security', lines: [
+    'Turn on two-step sign-in for every AI account.',
+    'Where a tool lets you stop it training on your chats, make sure training is switched off. [Policy owner] checks the settings when a tool is added.',
+  ] },
+  { title: 'Training', lines: [
+    'Everyone reads this policy and does a short AI training session in their first month, and again every year.',
+  ] },
+  { title: 'Mistakes and leaks: tell us fast', lines: [
+    'If you pasted something you should not have, or an AI answer caused a mistake, tell [Policy owner] within [24 hours]. Nobody is punished for reporting quickly; hiding it is what we treat as serious.',
+    'Where personal data is involved, [Policy owner] decides whether customers or the regulator must be told.',
+  ] },
+  { title: 'Breaking this policy', lines: [
+    'Breaking this policy on purpose, or again after a warning, is handled under [the disciplinary procedure in your employment contract or staff handbook].',
+  ] },
+  { title: 'Owner, review and sign-off', lines: [
+    'Owner: [Policy owner, name and role]. Version [1.0], approved [date]. Next review: [date, at most 12 months away, or sooner if we add a new tool].',
+    'I have read and understood this policy. Name: ______ Signature: ______ Date: ______',
+  ] },
+];
+const policyText = [
+  '[Company name] AI usage policy',
+  '',
+  ...POLICY.flatMap((s, i) => [`${i + 1}. ${s.title}`, ...s.lines.map((l) => `- ${l}`), '']),
+].join('\n');
+---
+<Learn
+  path="/learn/ai-policy-template-uae/"
+  lede="An AI policy tells your staff which AI tools they may use, what they must never paste into them, and who checks the answers. No UAE law makes a private company write one, but most UAE staff already use AI at work, often outside the rules. Below is a free template you can copy, with each section tied to UAE data protection law and the UAE AI Charter."
+  outline={OUTLINE}
+  business
+>
+  <section id="need">
+    <h2>Does my company need an AI policy?</h2>
+    <p>Yes, if anyone on your team uses AI tools for work, and in the UAE that is almost certainly
+       the case already. Without a policy, each person decides alone what is safe to paste into a
+       chatbot.</p>
+    <p>The best UAE figures come from the global study on trust in AI run by KPMG and the
+       University of Melbourne, which asked employees in 47 countries, the UAE among them, between
+       November 2024 and January 2025.</p>
+
+    <StatTiles
+      id="tiles-uae-employees"
+      title="UAE employees and AI at work, per KPMG and the University of Melbourne (2025)"
+      tiles={[
+        { shown: '84%', percent: 84, label: 'use AI at work regularly, on purpose', source: 'KPMG and Melbourne, 2025, UAE', href: KPMG },
+        { shown: '56%', percent: 56, label: 'have used AI against their workplace\'s policies or guidelines', source: 'KPMG and Melbourne, 2025, UAE', href: KPMG },
+        { shown: '72%', percent: 72, label: 'have relied on AI output without checking it', source: 'KPMG and Melbourne, 2025, UAE', href: KPMG },
+        { shown: '67%', percent: 67, label: 'have presented AI content as their own', source: 'KPMG and Melbourne, 2025, UAE', href: KPMG },
+      ]}
+    />
+
+    <p>UAE employees use AI more than the world average, and they step outside the rules more
+       often too. The same study puts the global figures at 58% using AI regularly, 44% using it
+       against policy and 66% relying on it unchecked.</p>
+
+    <BarChart
+      id="chart-uae-vs-world"
+      title="UAE employees compared with the global average, same study, same questions"
+      measure="% of employees"
+      max={100}
+      bars={[
+        { label: 'Use AI regularly: UAE', value: 84, note: '%' },
+        { label: 'Use AI regularly: world', value: 58, note: '%' },
+        { label: 'Against policy: UAE', value: 56, note: '%' },
+        { label: 'Against policy: world', value: 44, note: '%' },
+        { label: 'Output unchecked: UAE', value: 72, note: '%' },
+        { label: 'Output unchecked: world', value: 66, note: '%' },
+      ]}
+      source={{ text: 'KPMG and the University of Melbourne, Trust, attitudes and use of AI: a global study 2025, country insights report (UAE page and global findings). 32,352 employees in 47 countries.', href: KPMG }}
+    />
+
+    <p>Most of that use happens in free public tools. Globally, most employees who use AI at work
+       use free public tools (70%) rather than tools their employer provides (42%), and the authors
+       reported that 48% had uploaded sensitive company or customer information into public AI
+       tools (<a href={KPMG_CONV}>The Conversation, 28 April 2025</a>). Microsoft and LinkedIn
+       found the same pattern in May 2024: 78% of people who use AI at work bring their own tools,
+       and 80% at small and medium-sized companies (<a href={WTI}>Work Trend Index 2024</a>, 31,000
+       knowledge workers in 31 markets; no Gulf country was surveyed, so treat these as global
+       figures).</p>
+    <p>Companies are catching up, but slowly. In ISACA's yearly poll of IT, audit and risk
+       professionals, the share whose organisation has a formal, comprehensive AI policy went from
+       15% in 2024 to 38% in 2026, while 90% believe their staff use AI.</p>
+
+    <BarChart
+      id="chart-isaca-policy"
+      title="Organisations with a formal, comprehensive AI policy, per ISACA"
+      measure="% of respondents' organisations"
+      max={100}
+      bars={[
+        { label: '2024', value: 15, note: '%' },
+        { label: '2025', value: 28, note: '%' },
+        { label: '2026', value: 38, note: '%' },
+        { label: '2026: believe staff use AI', value: 90, note: '%' },
+      ]}
+      source={{ text: 'ISACA AI Pulse Poll: 3,029 digital trust professionals (2025, which also gives the 2024 figure) and 3,400+ (5 May 2026). Respondents are IT, audit and risk professionals, not a random sample of companies.', href: ISACA_2026 }}
+    />
+
+    <p>In 2026, ISACA also found 30% had only a limited policy, 25% had none, and only 33% train
+       all their staff on AI (<a href={ISACA_2026}>ISACA, 5 May 2026</a>;
+       <a href={ISACA_2025}>2025 poll</a>).</p>
+  </section>
+
+  <section id="law">
+    <h2>Is an AI policy required by law in the UAE?</h2>
+    <p>No. We found no UAE law that makes a private company write an AI policy. What the law does
+       require is that you protect personal data, and an AI policy is the simplest way to show your
+       staff how to do that when they use AI tools. If you are in DIFC and deploy AI systems that
+       process personal data, Regulation 10 expects written evidence of compliance, and a policy is
+       the usual form. This section is general information, not legal advice.</p>
+    <p>Which rules apply depends on where your company is licensed:</p>
+    <table class="learn-table">
+      <thead>
+        <tr><th scope="col">Where you are licensed</th><th scope="col">Data protection rules</th><th scope="col">What it means for AI use</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">UAE mainland</th><td>Personal Data Protection Law, Federal Decree-Law No. 45 of 2021, in force since 2 January 2022 (<a href={PDPL}>u.ae</a>)</td><td>Consent and lawful reasons for processing, rules on sending data abroad, and keeping it secure. Most public AI tools process data outside the UAE.</td></tr>
+        <tr><th scope="row">DIFC</th><td>DIFC Data Protection Law No. 5 of 2020, with Regulation 10 on AI systems, enacted 1 September 2023 (<a href={DIFC}>DIFC</a>)</td><td>Regulation 10 sets specific rules for processing personal data through autonomous and semi-autonomous systems, which covers AI.</td></tr>
+        <tr><th scope="row">ADGM</th><td>ADGM Data Protection Regulations 2021 (<a href={ADGM}>ADGM guidance</a>)</td><td>An impact assessment is required for new projects likely to be high risk; we found no AI-specific ADGM guidance.</td></tr>
+        <tr><th scope="row">Saudi Arabia</th><td>Saudi Arabia's own Personal Data Protection Law, and SDAIA's AI Ethics Principles (September 2023)</td><td>If you also operate in the Kingdom, take advice on both.</td></tr>
+      </tbody>
+    </table>
+    <p>For the headings of the policy itself, the best UAE guide is the
+       <a href={CHARTER}>UAE Charter for the Development and Use of Artificial Intelligence</a>,
+       launched on 30 July 2024. It is a set of 12 principles, not a law, and several map straight
+       onto a company policy: data privacy, transparency, human oversight, governance and
+       accountability, and awareness. Our template follows them. For the detail on customer data,
+       read our plain-words guide on <a href="/learn/chatgpt-customer-data-uae-law/">using ChatGPT
+       with customer data in the UAE</a>.</p>
+  </section>
+
+  <section id="ban">
+    <h2>Should we just ban ChatGPT instead?</h2>
+    <p>A ban is quick to announce and hard to enforce: staff can still use AI on their own phones,
+       where you can see nothing. Clear rules on approved tools usually protect you better.</p>
+    <p>Samsung is the case everyone cites. In 2023, staff reportedly pasted confidential source code
+       and a recorded meeting into a public chatbot on three occasions, and from 1 May 2023 Samsung
+       restricted generative AI tools on company devices
+       (<a href={SAMSUNG}>TechCrunch, 2 May 2023</a>). A ban on company devices does not reach
+       personal phones, and the KPMG figures above show how far use runs ahead of the rules.</p>
+
+    <Scorecard
+      id="score-policy-options"
+      title="Three ways to handle AI at work"
+      options={['No policy', 'Ban all AI tools', 'A clear policy']}
+      rows={[
+        { criterion: 'Customer data protected', cells: [
+          { mark: 'no', text: 'Each person decides alone' },
+          { mark: 'part', text: 'On company devices only' },
+          { mark: 'yes', text: 'Written rules and approved tools' },
+        ] },
+        { criterion: 'You can see how AI is used', cells: [
+          { mark: 'no', text: 'Personal accounts, unseen' },
+          { mark: 'no', text: 'Use can move to personal phones' },
+          { mark: 'yes', text: 'Company accounts, one list' },
+        ] },
+        { criterion: 'Staff save time with AI', cells: [
+          { mark: 'part', text: 'Yes, with the risk unmanaged' },
+          { mark: 'no', text: 'Officially, no' },
+          { mark: 'yes', text: 'Where it is safe' },
+        ] },
+        { criterion: 'Staff know what is allowed', cells: [
+          { mark: 'no', text: 'Nobody has said' },
+          { mark: 'yes', text: 'Nothing is allowed' },
+          { mark: 'yes', text: 'Clear dos and don\'ts' },
+        ] },
+        { criterion: 'Answer ready when a client asks', cells: [
+          { mark: 'no', text: 'No written answer' },
+          { mark: 'part', text: 'A ban, hard to prove' },
+          { mark: 'yes', text: 'Send the policy' },
+        ] },
+      ]}
+      source={{ text: 'Our assessment, based on the studies cited in this article (KPMG and Melbourne 2025, Microsoft 2024, ISACA 2026) and the Samsung case.' }}
+    />
+
+    <p>If you are choosing which tool to approve, our <a href="/learn/copilot-vs-chatgpt-vs-claude-for-business/">independent
+       comparison of Copilot, ChatGPT, Claude and Gemini for Gulf businesses</a> covers price per
+       seat, data handling and where each keeps your data.</p>
+  </section>
+
+  <section id="template">
+    <h2>What should an AI policy include? The free template</h2>
+    <p>A good AI policy for a small or medium business fits on two pages and covers thirteen
+       things: who it covers, the approved tools, what never goes in, personal data, checking the
+       output, being open, banned uses, uses that need sign-off, security, training, reporting
+       mistakes, breaches and who owns it.</p>
+    <p>Copy it, fill in the parts in square brackets, delete what does not apply and have someone
+       you trust read it against your own contracts. It is written in our own words, drawing on the
+       UAE AI Charter, UAE data protection rules and the headings used in public templates.</p>
+
+    <ol class="policy-sections">
+      {POLICY.map((s) => (
+        <li>
+          <h3>{s.title}</h3>
+          <ul>{s.lines.map((l) => <li>{l}</li>)}</ul>
+        </li>
+      ))}
+    </ol>
+
+    <p>The whole template as plain text, ready to paste into your own document:</p>
+    <CopyBox text={policyText} label="Copy the template" />
+  </section>
+
+  <section id="check">
+    <h2>Can I put this into an AI tool? The one-minute check</h2>
+    <p>Give staff this check alongside the policy. Four questions, in order, before anything is
+       pasted into an AI tool:</p>
+
+    <DecisionFlow
+      id="flow-can-i-paste"
+      title="Can I put this into an AI tool?"
+      steps={[
+        { q: 'Does it contain a password, an ID or card number, or health, payroll or other sensitive details?', yes: { label: 'Stop', note: 'Passwords never; other sensitive records only with the policy owner\'s written approval.', tone: 'stop' } },
+        { q: 'Does it name or identify a customer or a colleague?', yes: { label: 'Remove the names first', note: 'Or use a tool cleared for personal data.', tone: 'wait' } },
+        { q: 'Is it a client\'s confidential material?', yes: { label: 'Check the contract first', note: 'Many contracts forbid it.', tone: 'wait' } },
+        { q: 'Is the tool on the approved list?', yesWord: 'No', noWord: 'Yes', yes: { label: 'Ask the policy owner', note: 'Do not sign up first.', tone: 'stop' } },
+      ]}
+      end={{ label: 'Go ahead', note: 'Then check the answer before you use it.', tone: 'go' }}
+      caption="The four questions in the order staff should ask them. Print it and put it next to the policy."
+    />
+  </section>
+
+  <section id="rollout">
+    <h2>How do you roll out an AI policy?</h2>
+    <p>Find out how AI is really used today, write the rules around that, and explain them face to
+       face. A policy nobody has read protects nobody.</p>
+
+    <StepPath
+      id="path-rollout"
+      title="Rolling out an AI policy in about a month"
+      steps={[
+        { when: 'Week 1', title: 'Ask, without blame', text: 'Ask each team which AI tools they already use and for what. You will hear about tools nobody approved; that is the point.' },
+        { when: 'Week 1', title: 'Pick the approved tools', text: 'Choose a small list of business plans with company accounts, and check each one\'s data settings.' },
+        { when: 'Week 2', title: 'Fill in the template', text: 'Name the owner, list the tools, choose the data protection law that applies to your licence.' },
+        { when: 'Week 3', title: 'Explain it in person', text: 'A short session per team: what is allowed, the one-minute check, how to report a mistake.' },
+        { when: 'Week 4', title: 'Collect signatures', text: 'Everyone signs that they have read it. New staff sign in their first week.' },
+        { when: 'Every year', title: 'Review it', text: 'Or sooner, whenever you add a tool or the law changes.' },
+      ]}
+    />
+
+    <p>Once the policy is live, every AI request goes through the same short path: the person, the
+       policy's check, then an approved tool.</p>
+
+    <MemoryFlow
+      id="flow-policy-path"
+      from="Staff member"
+      to="Approved tool"
+      fact="Draft reply, names removed"
+      hub="Your AI policy"
+      hubNote="checked before it goes"
+      saved="Safe to send"
+      caption="With a policy, a request passes the same check every time before it reaches an approved tool."
+    />
+
+    <p>Week 1 can be an eye-opener. Asking how people really work is also the first step of
+       finding where AI should be used at all, which is what our
+       <a href="/consulting/">AI Readiness Assessment</a> does on site, team by team. A policy says
+       how to use AI safely; the assessment tells you where it is worth using, and where it is not.
+       Our article on <a href="/learn/why-ai-projects-fail/">why AI projects fail</a> shows why that
+       order matters.</p>
+  </section>
+
+  <section id="standards">
+    <h2>Do we need ISO 42001 or the NIST framework?</h2>
+    <p>Most small and medium businesses do not, but larger clients may ask about them. They are
+       voluntary frameworks for managing AI in an organisation of any size.</p>
+    <ul>
+      <li><strong><a href={ISO}>ISO/IEC 42001:2023</a></strong> is the first management system
+          standard for AI: it sets requirements for running and improving how an organisation
+          manages AI, and it can be certified.</li>
+      <li><strong><a href={NIST}>NIST AI Risk Management Framework 1.0</a></strong> (26 January 2023)
+          is a free, voluntary US framework for managing AI risk, with a
+          <a href={NIST_GENAI}>Generative AI Profile</a> added on 26 July 2024.</li>
+    </ul>
+    <p>If you sell AI-based services yourself, the <a href="/learn/dubai-ai-seal-explained/">Dubai
+       AI Seal</a> is the local scheme to know about. For everyone else, a clear two-page policy
+       that staff have read does more than a certificate on the wall.</p>
+  </section>
+
+  <section id="faq">
+    <h2>What else do people ask about AI policies?</h2>
+
+    <h3>Does a ten-person company need an AI policy?</h3>
+    <p>Yes, a short one. Small firms are where people most often bring their own AI tools: 80% of AI
+       users at small and medium-sized companies do, per Microsoft and LinkedIn's 2024 Work Trend
+       Index. One page with the approved tools, the never-paste list and a named owner is
+       enough.</p>
+
+    <h3>Who should own the AI policy?</h3>
+    <p>One named person, not a committee. In a small firm that is often the operations manager or
+       the managing director. They keep the approved list, answer questions and handle reports.</p>
+
+    <h3>How often should we update it?</h3>
+    <p>At least once a year, and whenever you add a new tool, a tool changes how it handles your
+       data, or the rules that apply to your licence change.</p>
+
+    <h3>Can you write our AI policy for us?</h3>
+    <p>We do not sell policy writing on its own; the template above is free to use. Our assessment
+       looks at how your teams really work and gives each team a verdict on where AI helps and where
+       it does not. You
+       can also ask the <a href="/learn/how-to-choose-an-ai-consultant-uae/">questions we suggest
+       for choosing any AI consultant</a>. More answers are in the
+       <a href="/consulting/#questions">questions on our assessment page</a>.</p>
+
+    <p>Zaaheen, based in Dubai, runs on-site AI readiness assessments for businesses across the UAE,
+       Saudi Arabia, Qatar, Kuwait, Bahrain and Oman. We do not install, resell or build AI systems for
+       clients, and we take no commissions. Start with a free 30-minute call.</p>
+  </section>
+</Learn>
