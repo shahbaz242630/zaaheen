@@ -15,10 +15,13 @@ mod codes;
 mod reader;
 mod safe;
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use serde::Serialize;
 use tauri::State;
+use tokio::sync::Semaphore;
+use tokio::task::JoinHandle;
 use tracing::instrument;
 use vault_app::import::files::{self, LeftOutReason, SkipReason};
 
@@ -28,6 +31,8 @@ pub use reader::{Limits, Places};
 
 /// The stable code for a read that ran past its time.
 const ERR_TIMEOUT: &str = "import_find_timeout";
+/// The stable code for a second read while one is running.
+pub const ERR_BUSY: &str = "import_find_busy";
 /// The stable code for a read that stopped unexpectedly.
 const ERR_FAILED: &str = "import_find_failed";
 /// Extra time the command waits for the reader beyond its own budget.
@@ -155,10 +160,53 @@ fn left_out_code(reason: LeftOutReason) -> &'static str {
     }
 }
 
+/// One coding-tools read at a time (security review M1): a second click
+/// while a read runs is answered "busy" instead of starting a second thread
+/// over the same files. Managed by the app; the permit travels into the
+/// blocking thread, so it is given back only when that thread really ends,
+/// even after the command stopped waiting for it.
+#[derive(Clone, Debug)]
+pub struct ReaderSlot(Arc<Semaphore>);
+
+impl ReaderSlot {
+    /// A free slot.
+    #[must_use]
+    pub fn new() -> Self {
+        Self(Arc::new(Semaphore::new(1)))
+    }
+}
+
+impl Default for ReaderSlot {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// Start a read on a blocking thread if no other is running.
+///
+/// # Errors
+///
+/// [`ERR_BUSY`] while another read holds the slot.
+pub fn start_read(
+    slot: &ReaderSlot,
+    places: Places,
+    limits: Limits,
+) -> Result<JoinHandle<FindResult>, &'static str> {
+    let Ok(permit) = Arc::clone(&slot.0).try_acquire_owned() else {
+        return Err(ERR_BUSY);
+    };
+    Ok(tokio::task::spawn_blocking(move || {
+        let result = find(&places, &limits);
+        drop(permit);
+        result
+    }))
+}
+
 /// `import_find_coding_tools` without the Tauri state: `places` `None`
 /// (no home folder) finds nothing.
 pub async fn import_find_coding_tools_inner(
     _entitled: &Entitled,
+    slot: &ReaderSlot,
     places: Option<Places>,
 ) -> Result<FindResult, String> {
     let Some(places) = places else {
@@ -166,7 +214,7 @@ pub async fn import_find_coding_tools_inner(
     };
     let limits = Limits::default();
     let wait = limits.budget.saturating_add(GRACE);
-    let task = tokio::task::spawn_blocking(move || find(&places, &limits));
+    let task = start_read(slot, places, limits).map_err(str::to_string)?;
     match tokio::time::timeout(wait, task).await {
         Ok(Ok(result)) => Ok(result),
         Ok(Err(_)) => {
@@ -183,9 +231,10 @@ pub async fn import_find_coding_tools_inner(
 #[tauri::command]
 pub async fn import_find_coding_tools(
     entitlement: State<'_, Entitlement>,
+    slot: State<'_, ReaderSlot>,
 ) -> Result<FindResult, String> {
     let entitled = entitlement.require().await?;
-    import_find_coding_tools_inner(&entitled, Places::from_env()).await
+    import_find_coding_tools_inner(&entitled, slot.inner(), Places::from_env()).await
 }
 
 #[cfg(test)]

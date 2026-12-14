@@ -7,8 +7,11 @@ use std::time::Duration;
 
 use tempfile::TempDir;
 
+use std::sync::Arc;
+
+use super::checks::encode_path;
 use super::reader::{collect, Collected, LeftOutWhy, Limits, Places, Refused, Tool};
-use super::{find, FindResult};
+use super::{find, start_read, FindResult, ReaderSlot, ERR_BUSY};
 
 const FEEDBACK: &str = "---\ntype: feedback\n---\nWrite failing tests first.\n";
 const USER: &str = "---\ntype: user\n---\nThe user lives in Porto.\n";
@@ -140,10 +143,16 @@ fn claude_config_dir_is_honoured() {
         &custom.join("projects/-Users-me-app/memory/feedback_a.md"),
         FEEDBACK.as_bytes(),
     );
+    // Not writable by others, whatever the runner's umask.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&custom, fs::Permissions::from_mode(0o755)).unwrap();
+    }
     places.claude_config_dir = Some(custom);
 
     let c = collect(&places, &Limits::default());
-    assert_eq!(names(&c), vec!["CLAUDE.md", "Users-me-app/feedback_a.md"]);
+    assert_eq!(names(&c), vec!["CLAUDE.md", "me-app/feedback_a.md"]);
     assert!(c.files.iter().all(|f| !f.text.contains(SENTINEL)));
 }
 
@@ -178,7 +187,7 @@ fn oversize_nul_and_invalid_utf8_are_left_out_and_named() {
     let c = collect(&places, &limits);
     assert_eq!(names(&c), vec!["p/feedback_edge.md"]);
     let mut out = left_out(&c);
-    out.sort_by(|a, b| a.0.cmp(&b.0));
+    out.sort_by_key(|(name, _)| name.clone());
     assert_eq!(
         out,
         vec![
@@ -258,6 +267,16 @@ fn the_caps_hold() {
     let c = collect(&places, &limits);
     assert_eq!(c.files.len(), 4);
     assert_eq!(refused(&c, Refused::TooManyEntries), 3);
+    // The first names in order, whatever order the disk lists them in.
+    assert_eq!(
+        names(&c),
+        vec![
+            "proj0/feedback_0.md",
+            "proj0/feedback_1.md",
+            "proj1/feedback_0.md",
+            "proj1/feedback_1.md",
+        ]
+    );
 
     // Bytes in all: room for two notes (50 bytes each).
     let limits = Limits {
@@ -287,165 +306,79 @@ fn the_time_budget_stops_the_read() {
     assert_eq!(refused(&c, Refused::TimeLimit), 1);
 }
 
-/// Make a file link; `false` where this computer does not allow it (a
-/// Windows account without the symlink privilege or Developer Mode).
-fn try_symlink_file(target: &Path, link: &Path) -> bool {
-    #[cfg(unix)]
-    let made = std::os::unix::fs::symlink(target, link);
-    #[cfg(windows)]
-    let made = std::os::windows::fs::symlink_file(target, link);
-    made.is_ok()
-}
-
-fn try_symlink_dir(target: &Path, link: &Path) -> bool {
-    #[cfg(unix)]
-    let made = std::os::unix::fs::symlink(target, link);
-    #[cfg(windows)]
-    let made = std::os::windows::fs::symlink_dir(target, link);
-    made.is_ok()
-}
-
-#[test]
-fn links_are_refused() {
-    let (_dir, places) = fake_home();
-    let home = places.home.clone();
-    let outside = home.join("elsewhere");
-    write(&outside.join("secret.md"), FEEDBACK.as_bytes());
-    write(&outside.join("memory/feedback_x.md"), FEEDBACK.as_bytes());
-    fs::create_dir_all(home.join(".claude")).unwrap();
-    let memory = memory_dir(&home, "p");
-    fs::create_dir_all(&memory).unwrap();
-
-    if !try_symlink_file(&outside.join("secret.md"), &home.join(".claude/CLAUDE.md")) {
-        eprintln!("skipped: this account cannot create links");
-        return;
-    }
-    assert!(try_symlink_file(
-        &outside.join("secret.md"),
-        &memory.join("feedback_link.md")
-    ));
-    assert!(try_symlink_dir(
-        &outside,
-        &home.join(".claude/projects/linked")
-    ));
-
-    let c = collect(&places, &Limits::default());
-    assert!(c.files.is_empty(), "read {:?}", names(&c));
-    assert_eq!(refused(&c, Refused::Link), 3);
-}
-
-#[cfg(unix)]
-#[test]
-fn the_safe_open_refuses_a_link_itself() {
-    let (_dir, places) = fake_home();
-    let target = places.home.join("t.md");
-    write(&target, b"x");
-    let link = places.home.join("l.md");
-    std::os::unix::fs::symlink(&target, &link).unwrap();
-    assert!(super::safe::open_no_follow(&target).is_ok());
-    assert!(
-        super::safe::open_no_follow(&link).is_err(),
-        "O_NOFOLLOW must refuse a final link"
-    );
-}
-
-#[cfg(windows)]
-#[test]
-fn a_junction_is_refused() {
-    let (_dir, places) = fake_home();
-    let home = places.home.clone();
-    let outside = home.join("elsewhere");
-    write(&outside.join("memory/feedback_x.md"), FEEDBACK.as_bytes());
-    write(&outside.join("feedback_y.md"), FEEDBACK.as_bytes());
-    let projects = home.join(".claude/projects");
-    fs::create_dir_all(projects.join("real")).unwrap();
-    let junction = |link: &Path, target: &Path| {
-        std::process::Command::new("cmd")
-            .args(["/C", "mklink", "/J"])
-            .arg(link)
-            .arg(target)
-            .output()
-            .map(|o| o.status.success())
-            .unwrap_or(false)
-    };
-    // A project folder that is a junction, and a notes folder that is one.
-    assert!(junction(&projects.join("joined"), &outside));
-    assert!(junction(&projects.join("real/memory"), &outside));
-
-    let c = collect(&places, &Limits::default());
-    assert!(c.files.is_empty(), "read {:?}", names(&c));
-    assert_eq!(refused(&c, Refused::Link), 2);
-}
-
-#[cfg(windows)]
-#[test]
-fn the_safe_open_does_not_follow_a_link() {
-    use std::os::windows::fs::symlink_file;
-    let (_dir, places) = fake_home();
-    let target = places.home.join("t.md");
-    write(&target, b"x");
-    let link = places.home.join("l.md");
-    if symlink_file(&target, &link).is_err() {
-        eprintln!("skipped: this account cannot create links");
-        return;
-    }
-    // FILE_FLAG_OPEN_REPARSE_POINT opens the link itself, which the
-    // handle check then refuses.
-    let file = super::safe::open_no_follow(&link).unwrap();
-    assert!(file.metadata().unwrap().file_type().is_symlink());
-}
-
-#[cfg(unix)]
-#[test]
-fn a_fifo_does_not_hang() {
-    use std::sync::mpsc;
-    let (_dir, places) = fake_home();
-    let memory = memory_dir(&places.home, "p");
-    fs::create_dir_all(&memory).unwrap();
-    fs::create_dir_all(places.home.join(".claude")).unwrap();
-    let fifos = [
-        memory.join("feedback_pipe.md"),
-        places.home.join(".claude/CLAUDE.md"),
-    ];
-    for fifo in &fifos {
-        let made = std::process::Command::new("mkfifo")
-            .arg(fifo)
-            .status()
-            .map(|s| s.success())
-            .unwrap_or(false);
-        if !made {
-            eprintln!("skipped: mkfifo is not available");
-            return;
-        }
-    }
-    let (tx, rx) = mpsc::channel();
-    let fifo = fifos[0].clone();
-    std::thread::spawn(move || {
-        let c = collect(&places, &Limits::default());
-        // Even a direct open of the FIFO returns at once (O_NONBLOCK).
-        let opened = super::safe::open_no_follow(&fifo).is_ok();
-        let _ = tx.send((c.files.len(), refused(&c, Refused::NotRegular), opened));
-    });
-    let (read, not_regular, opened) = rx
-        .recv_timeout(Duration::from_secs(4))
-        .expect("the reader hung on a FIFO");
-    assert_eq!(read, 0);
-    assert_eq!(not_regular, 2);
-    assert!(opened);
-}
-
 #[test]
 fn left_out_names_are_relative_and_cleaned() {
     let (_dir, places) = fake_home();
-    let memory = memory_dir(&places.home, "C--Projects-App");
+    // A folder named the way Claude Code names one under the home folder.
+    let folder = format!("{}-code-app", encode_path(&places.home.to_string_lossy()));
+    let memory = memory_dir(&places.home, &folder);
     let long = format!("feedback_{}\u{200B}.md", "x".repeat(100));
     write(&memory.join(&long), b"\0");
     let result = find(&places, &Limits::default());
     assert_eq!(result.left_out.len(), 1);
     let name = &result.left_out[0].name;
-    assert!(name.starts_with("Projects-App/feedback_x"));
+    assert!(name.starts_with("code-app/feedback_x"), "{name}");
     assert!(!name.contains('\u{200B}'));
     assert!(name.chars().count() <= 80);
     let home = places.home.to_string_lossy().into_owned();
     assert!(!name.contains(&home));
+    // Not even the home folder's own name (on a real computer, the account).
+    let account = places
+        .home
+        .file_name()
+        .unwrap()
+        .to_string_lossy()
+        .into_owned();
+    let account = encode_path(&account);
+    assert!(!name.contains(account.trim_matches('-')));
 }
+
+#[test]
+fn notes_kept_for_the_home_folder_itself_are_named_home() {
+    let (_dir, places) = fake_home();
+    let folder = encode_path(&places.home.to_string_lossy());
+    write(
+        &memory_dir(&places.home, &folder).join("feedback_a.md"),
+        FEEDBACK.as_bytes(),
+    );
+    let c = collect(&places, &Limits::default());
+    assert_eq!(names(&c), vec!["home/feedback_a.md"]);
+}
+
+#[tokio::test]
+async fn a_second_read_while_one_runs_is_busy() {
+    let (_dir, places) = fake_home();
+    let slot = ReaderSlot::new();
+    // Stand in for a read in progress: hold the one permit.
+    let held = Arc::clone(&slot.0).try_acquire_owned().unwrap();
+    assert_eq!(
+        start_read(&slot, places.clone(), Limits::default()).err(),
+        Some(ERR_BUSY)
+    );
+    drop(held);
+    let first = start_read(&slot, places.clone(), Limits::default()).unwrap();
+    assert_eq!(first.await.unwrap(), FindResult::default());
+    // The thread has ended, so its permit is back.
+    let again = start_read(&slot, places, Limits::default()).unwrap();
+    assert_eq!(again.await.unwrap(), FindResult::default());
+    assert_eq!(slot.0.available_permits(), 1);
+}
+
+#[test]
+fn an_unsafe_claude_config_dir_is_refused() {
+    let (_dir, mut places) = fake_home();
+    write(&places.home.join("CLAUDE.md"), b"Be brief.\n");
+    // The home folder itself.
+    places.claude_config_dir = Some(places.home.clone());
+    let c = collect(&places, &Limits::default());
+    assert!(c.files.is_empty(), "read {:?}", names(&c));
+    assert_eq!(refused(&c, Refused::UnsafeFolder), 1);
+    // A drive's (or the file system's) top level.
+    let top = places.home.ancestors().last().unwrap().to_path_buf();
+    places.claude_config_dir = Some(top);
+    let c = collect(&places, &Limits::default());
+    assert!(c.files.is_empty(), "read {:?}", names(&c));
+    assert_eq!(refused(&c, Refused::UnsafeFolder), 1);
+}
+
+mod os;

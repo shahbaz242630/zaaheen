@@ -101,7 +101,9 @@ pub(crate) fn new_id() -> io::Result<String> {
 /// is accepted: it is what `canonicalize` returns on Windows.
 ///
 /// Public for the desktop's coding-tools reader (ADR-SEC-059 item 4), which
-/// refuses a folder whose final form is on another computer.
+/// refuses a folder whose final form is on another computer. Lexical only:
+/// canonicalize the path and check again (a mapped drive or a junction to a
+/// share looks local until then).
 pub fn is_plain_local(p: &Path) -> bool {
     if !p.is_absolute() {
         return false;

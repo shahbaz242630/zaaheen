@@ -35,6 +35,15 @@ pub(super) fn check_file(meta: &Metadata) -> Result<(), Refused> {
     if !meta.is_file() {
         return Err(Refused::NotRegular);
     }
+    // A second name for the same file can sit anywhere on the disk, so a
+    // hard-linked file is not known to belong to the tool's folder.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if meta.nlink() > 1 {
+            return Err(Refused::HardLink);
+        }
+    }
     Ok(())
 }
 
@@ -57,8 +66,11 @@ fn cloud_only(meta: &Metadata) -> bool {
     }
 }
 
-/// The open handle is still a regular, non-link, local file, and on Unix
-/// the very file that was checked (same device and inode).
+/// The open handle is still a regular, non-link, local file, and the very
+/// file that was checked: on Unix the same device and inode; on Windows
+/// (whose file id is not in stable std) the same creation time, last write
+/// time and size, so a file swapped in between the check and the open is
+/// refused.
 pub(super) fn same_regular_file(before: &Metadata, after: &Metadata) -> bool {
     if check_file(after).is_err() {
         return false;
@@ -68,10 +80,17 @@ pub(super) fn same_regular_file(before: &Metadata, after: &Metadata) -> bool {
         use std::os::unix::fs::MetadataExt;
         before.dev() == after.dev() && before.ino() == after.ino()
     }
-    #[cfg(not(unix))]
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        before.creation_time() == after.creation_time()
+            && before.last_write_time() == after.last_write_time()
+            && before.file_size() == after.file_size()
+    }
+    #[cfg(not(any(unix, windows)))]
     {
         let _ = before;
-        true
+        false
     }
 }
 

@@ -121,6 +121,11 @@ pub fn collect(places: &Places, limits: &Limits) -> Collected {
         timed_out: false,
         bytes: 0,
         notes: 0,
+        // Claude Code's name for the home folder (no trailing separator),
+        // dropped from project names so the account name never shows.
+        encoded_home: checks::encode_path(&places.home.to_string_lossy())
+            .trim_end_matches('-')
+            .to_string(),
         out: Collected::default(),
     };
     let claude = places
@@ -129,7 +134,11 @@ pub fn collect(places: &Places, limits: &Limits) -> Collected {
         .unwrap_or_else(|| places.home.join(".claude"));
     let codex = places.home.join(".codex");
     let gemini = places.home.join(".gemini");
-    let claude_root = walk.root(&claude);
+    let claude_root = if places.claude_config_dir.is_some() {
+        walk.config_root(&claude, &places.home)
+    } else {
+        walk.root(&claude)
+    };
     let codex_root = walk.root(&codex);
     let gemini_root = walk.root(&gemini);
     let instruction_files = [
@@ -168,9 +177,10 @@ pub fn collect(places: &Places, limits: &Limits) -> Collected {
         walk.notes(&root, &claude.join("projects"));
     }
     let out = walk.out;
+    let note_folders = out.projects;
     tracing::info!(
         notes_read = out.found.get(&Tool::ClaudeCodeNotes).copied().unwrap_or(0),
-        projects_read = out.projects,
+        note_folders_read = note_folders,
         instructions_read = out
             .found
             .iter()
@@ -193,6 +203,8 @@ struct Walk<'a> {
     bytes: u64,
     /// Notes attempted so far (against [`Limits::notes`]).
     notes: usize,
+    /// The home folder as Claude Code encodes it ([`checks::encode_path`]).
+    encoded_home: String,
     out: Collected,
 }
 
@@ -235,6 +247,34 @@ impl Walk<'_> {
         Some(canonical)
     }
 
+    /// The folder `CLAUDE_CONFIG_DIR` names, canonical, when it is a tool
+    /// folder and not one that would let the reader roam: never a drive's
+    /// top level or the home folder itself, and on Unix owned by the home
+    /// folder's owner and writable by nobody else.
+    #[instrument(skip_all)]
+    fn config_root(&mut self, folder: &Path, home: &Path) -> Option<PathBuf> {
+        let canonical = self.root(folder)?;
+        let home = fs::canonicalize(home).ok();
+        if canonical.parent().is_none() || home.as_deref() == Some(canonical.as_path()) {
+            self.refuse(Refused::UnsafeFolder);
+            return None;
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            let owner = home.as_deref().and_then(|h| fs::metadata(h).ok());
+            let safe = match (fs::metadata(&canonical), owner) {
+                (Ok(dir), Some(owner)) => dir.uid() == owner.uid() && dir.mode() & 0o022 == 0,
+                _ => false,
+            };
+            if !safe {
+                self.refuse(Refused::UnsafeFolder);
+                return None;
+            }
+        }
+        Some(canonical)
+    }
+
     /// `Some(())` when `folder` is a real local folder that may be listed:
     /// there, not a link, not online-only. Silent when it is not there.
     fn dir_ok(&mut self, folder: &Path) -> Option<()> {
@@ -256,7 +296,9 @@ impl Walk<'_> {
     }
 
     /// The entries of a checked folder, sorted by name, at most
-    /// [`Limits::entries_per_dir`] of them.
+    /// [`Limits::entries_per_dir`] of them. Up to ten times that many names
+    /// are listed and sorted first, so which ones are kept does not depend
+    /// on the order the disk lists them in (for any folder that size).
     #[instrument(skip_all)]
     fn list(&mut self, folder: &Path) -> Option<Vec<(String, PathBuf)>> {
         self.dir_ok(folder)?;
@@ -264,10 +306,13 @@ impl Walk<'_> {
             self.refuse(Refused::Unreadable);
             return None;
         };
+        let keep = self.limits.entries_per_dir;
+        let scan = keep.saturating_mul(10);
         let mut out = Vec::new();
+        let mut more = false;
         for entry in entries {
-            if out.len() == self.limits.entries_per_dir {
-                self.refuse(Refused::TooManyEntries);
+            if out.len() == scan {
+                more = true;
                 break;
             }
             match entry {
@@ -276,6 +321,10 @@ impl Walk<'_> {
             }
         }
         out.sort();
+        if more || out.len() > keep {
+            out.truncate(keep);
+            self.refuse(Refused::TooManyEntries);
+        }
         Some(out)
     }
 
@@ -307,7 +356,7 @@ impl Walk<'_> {
                 continue;
             }
             looked_into += 1;
-            let group = checks::project_name(&folder_name);
+            let group = checks::project_name(&folder_name, &self.encoded_home);
             if self.project_notes(root, &project.join("memory"), &group) {
                 self.out.projects += 1;
             }

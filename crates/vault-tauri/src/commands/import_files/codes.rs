@@ -43,6 +43,12 @@ pub enum Refused {
     NotRegular,
     /// Its real place is outside the tool's folder.
     Outside,
+    /// A file with more than one name (a hard link).
+    HardLink,
+    /// A folder named by `CLAUDE_CONFIG_DIR` that is unsafe to read from: a
+    /// drive's top level, the home folder itself, or (Unix) owned by someone
+    /// else or writable by others.
+    UnsafeFolder,
     /// It changed between the check and the open.
     Changed,
     /// It could not be read.
@@ -66,6 +72,8 @@ impl Refused {
             Self::CloudOnly => "cloud_only",
             Self::NotRegular => "not_regular",
             Self::Outside => "outside",
+            Self::HardLink => "hard_link",
+            Self::UnsafeFolder => "unsafe_folder",
             Self::Changed => "changed",
             Self::Unreadable => "unreadable",
             Self::TooManyEntries => "too_many_entries",

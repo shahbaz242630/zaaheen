@@ -132,25 +132,54 @@ fn utf16(bytes: &[u8], unit: fn([u8; 2]) -> u16) -> Option<String> {
     (!text.contains('\0')).then_some(text)
 }
 
-/// The project a Claude Code notes folder belongs to, for ordering and for
-/// naming a left-out note. Claude Code names the folder after the project's
-/// path with separators turned into `-` (`C--Projects-GitHub-Memory-Vault`,
-/// `-Users-me-code-app`); the path cannot be recovered exactly, so this only
-/// drops the drive (`C--`) or the leading `-`. Falls back to the folder name.
+/// How Claude Code names a folder after a path: every character that is
+/// not an ASCII letter or digit becomes `-` (`C:\Users\me` gives
+/// `C--Users-me`, `/home/me` gives `-home-me`).
 #[must_use]
-pub fn project_name(folder: &str) -> String {
-    let mut chars = folder.chars();
-    let drive = matches!(chars.next(), Some(c) if c.is_ascii_alphabetic())
-        && folder.get(1..3) == Some("--");
-    let rest = if drive {
-        folder.get(3..).unwrap_or("")
-    } else {
-        folder.trim_start_matches('-')
-    };
-    if rest.is_empty() {
+pub fn encode_path(path: &str) -> String {
+    path.chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
+        .collect()
+}
+
+/// The name given to notes Claude Code kept for the home folder itself.
+pub const HOME_PROJECT: &str = "home";
+
+/// The project a Claude Code notes folder belongs to, for ordering and for
+/// naming a left-out note, without the user's home folder in it (the
+/// account name would otherwise reach the screen and the vault). The path
+/// cannot be recovered exactly from the folder name, so: the home folder's
+/// encoded form (`encoded_home`, from [`encode_path`]) is dropped from the
+/// front, any case (`C--Users-alice-code-app` gives `code-app`); any other
+/// folder gives its last two `-`-separated parts (`D--work-stuff-app` gives
+/// `stuff-app`); the home folder itself gives [`HOME_PROJECT`]. Never empty while the folder name has a letter or digit.
+#[must_use]
+pub fn project_name(folder: &str, encoded_home: &str) -> String {
+    let n = encoded_home.len();
+    let home_prefixed = n > 0
+        && encoded_home.chars().any(|c| c.is_ascii_alphanumeric())
+        && folder
+            .get(..n)
+            .is_some_and(|head| head.eq_ignore_ascii_case(encoded_home));
+    if home_prefixed {
+        let after = folder.get(n..).unwrap_or("");
+        // Only at a part boundary: `-home-alicex` is not under `-home-alice`.
+        if after.is_empty() {
+            return HOME_PROJECT.to_string();
+        }
+        if after.starts_with('-') {
+            let rest = after.trim_matches('-');
+            if !rest.is_empty() {
+                return rest.to_string();
+            }
+        }
+    }
+    let parts: Vec<&str> = folder.split('-').filter(|p| !p.is_empty()).collect();
+    let tail = parts[parts.len().saturating_sub(2)..].join("-");
+    if tail.is_empty() {
         folder.to_string()
     } else {
-        rest.to_string()
+        tail
     }
 }
 
@@ -247,18 +276,31 @@ mod tests {
     }
 
     #[test]
-    fn project_names() {
-        assert_eq!(
-            project_name("C--Projects-GitHub-Memory-Vault"),
-            "Projects-GitHub-Memory-Vault"
-        );
-        assert_eq!(project_name("d--work"), "work");
-        assert_eq!(project_name("-Users-me-code-app"), "Users-me-code-app");
-        assert_eq!(project_name("plain"), "plain");
-        assert_eq!(project_name("C--"), "C--");
-        assert_eq!(project_name("---"), "---");
-        assert_eq!(project_name("\u{e9}--x"), "\u{e9}--x");
-        assert_eq!(project_name(""), "");
+    fn encoding_matches_claude_code() {
+        assert_eq!(encode_path("C:\\Users\\alice"), "C--Users-alice");
+        assert_eq!(encode_path("/home/alice"), "-home-alice");
+        assert_eq!(encode_path("/Users/a.b c"), "-Users-a-b-c");
+        assert_eq!(encode_path("/home/\u{e9}"), "-home--");
+    }
+
+    #[test]
+    fn project_names_drop_the_home_folder() {
+        let win = encode_path("C:\\Users\\alice");
+        assert_eq!(project_name("C--Users-alice-code-app", &win), "code-app");
+        assert_eq!(project_name("c--users-ALICE-code-app", &win), "code-app");
+        let unix = encode_path("/home/alice");
+        assert_eq!(project_name("-home-alice-code-app", &unix), "code-app");
+        assert_eq!(project_name("-home-alice-x", &unix), "x");
+        // Not under the home folder: the last two parts, never the user.
+        assert_eq!(project_name("D--work-stuff-app", &win), "stuff-app");
+        assert_eq!(project_name("-home-alicex-app", &unix), "alicex-app");
+        // The home folder itself: never the account name.
+        assert_eq!(project_name("C--Users-alice", &win), HOME_PROJECT);
+        assert_eq!(project_name("-home-alice", &unix), HOME_PROJECT);
+        assert_eq!(project_name("plain", &win), "plain");
+        assert_eq!(project_name("---", &win), "---");
+        assert_eq!(project_name("", &win), "");
+        assert_eq!(project_name("x", ""), "x");
     }
 
     #[test]
