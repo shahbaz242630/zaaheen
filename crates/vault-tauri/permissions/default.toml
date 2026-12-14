@@ -314,3 +314,11 @@ commands.allow = ["import_undo"]
 identifier = "allow-import-list"
 description = "Allow invoking the import_list command (list the imports, newest first)."
 commands.allow = ["import_list"]
+
+# ADR-126 import step 2, slice 1 (ADR-SEC-059). Gated like add_memory. Takes
+# no argument: Rust resolves the fixed files under the user's home itself.
+
+[[permission]]
+identifier = "allow-import-find-coding-tools"
+description = "Allow invoking the import_find_coding_tools command (read the notes AI coding tools keep about the user from fixed places in the user's home and turn them into import lines; nothing is saved, no path is taken or returned)."
+commands.allow = ["import_find_coding_tools"]

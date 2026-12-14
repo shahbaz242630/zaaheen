@@ -68,6 +68,7 @@ pub mod engine;
 pub mod erasure;
 pub mod export;
 pub mod import;
+pub mod import_files;
 pub mod keeper;
 pub mod location;
 pub mod logs;

@@ -16,6 +16,9 @@ use chrono::{DateTime, Duration, NaiveDate, NaiveTime, TimeZone, Utc};
 use vault_core::{Memory, VaultResult};
 use vault_storage::{MemoryFilter, StorageBackend};
 
+/// Files of AI coding tools turned into import lines (ADR-126 D-4),
+/// re-exported for the desktop's reader so it needs no dependency of its own.
+pub use vault_connectors::import::files;
 /// The largest paste accepted (re-exported for the desktop).
 pub use vault_connectors::import::MAX_PASTE_BYTES;
 
