@@ -5,6 +5,8 @@
 
 use serde::Serialize;
 
+mod dev;
+
 /// Why a line needs the user's own decision.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -267,6 +269,7 @@ pub fn is_secret_like(text: &str) -> bool {
         || has_iban(text)
         || text.split_whitespace().any(is_long_key_run)
         || is_seed_phrase(text)
+        || dev::is_dev_secret(text)
 }
 
 /// `<word>: x`, `PIN = 1234`, `my <word> is x` (word = password and friends).
@@ -354,6 +357,11 @@ fn has_card_number(text: &str) -> bool {
                     }
                     digits.push_str(g);
                     let n = digits.len();
+                    if n > 19 {
+                        // No card is longer; stop, or a long line of
+                        // 4-digit groups would take quadratic time.
+                        break;
+                    }
                     let shaped = (together && k == 0) || (k >= 2 && (13..=19).contains(&n));
                     if shaped && luhn_str(&digits) {
                         return true;
