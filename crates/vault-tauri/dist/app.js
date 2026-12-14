@@ -1533,7 +1533,72 @@ const IMPORT_ERR_WORDS = {
   import_unknown_area: "That area no longer exists. Choose another one.",
 };
 
-const imp = { open: false, source: null, items: [], batch: null, busy: false };
+// Import step 2, slice 1 (ADR-126 D-7, D-10; ADR-SEC-059): the notes AI
+// coding tools keep about the user. A route of its own, not a paste source:
+// Rust reads fixed places and returns text, which then goes through the same
+// check, review and save as a paste. Names and counts it returns are shown
+// with textContent only.
+const IMPORT_CODING_TOOLS = "coding_tools";
+
+// Labels for "Your imports", by source kind, beyond the paste sources.
+const IMPORT_KIND_LABELS = {
+  coding_tools: "Your AI coding tools",
+};
+
+const importPlural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+// A word map lookup that only takes the map's own keys, so a code such as
+// "constructor" from outside finds nothing rather than an inherited value.
+const wordFor = (map, key) => (Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined);
+
+const IMPORT_FOUND_WORDS = {
+  claude_code_notes: (f) => `Claude Code: ${importPlural(f.count, "note", "notes")}`
+    + (f.projects ? ` from ${importPlural(f.projects, "project", "projects")}` : ""),
+  claude_code_instructions: () => "Your Claude Code instructions file",
+  codex_instructions: () => "Your Codex instructions file",
+  gemini_instructions: () => "Your Gemini CLI instructions file",
+};
+
+// [one, many]: a count of 1 reads "1 empty note", not "1 empty notes".
+const IMPORT_TOOL_SKIP_WORDS = {
+  project_note: ["note about a project, not about you", "notes about a project, not about you"],
+  reference_note: ["reference note, such as a link", "reference notes, such as links"],
+  no_type: ["note that does not say who it is about", "notes that do not say who they are about"],
+  empty: ["empty note", "empty notes"],
+  would_change: ["note we could not bring over exactly as written", "notes we could not bring over exactly as written"],
+  not_local: ["place that is not on this computer", "places that are not on this computer"],
+  network: ["place on another computer", "places on another computer"],
+  link: ["shortcut to another place", "shortcuts to other places"],
+  cloud_only: ["file kept online only (opening it would download it)", "files kept online only (opening them would download them)"],
+  not_regular: ["item that is not an ordinary file", "items that are not ordinary files"],
+  outside: ["item that leads outside the tool's own folder", "items that lead outside the tool's own folder"],
+  changed: ["file that changed while we were reading it", "files that changed while we were reading them"],
+  unreadable: ["file that could not be opened", "files that could not be opened"],
+  too_many_entries: ["item past the most we look at in one folder", "items past the most we look at in one folder"],
+  limit_reached: ["note past the most we take at once", "notes past the most we take at once"],
+  time_limit: ["item we did not reach in time", "items we did not reach in time"],
+  hard_link: ["file that is also stored somewhere else", "files that are also stored somewhere else"],
+  unsafe_folder: ["settings folder we do not read from (it is shared or too wide)", "settings folders we do not read from (shared or too wide)"],
+};
+
+const IMPORT_LEFT_OUT_WORDS = {
+  too_large: "too large to read",
+  not_text: "not plain text",
+  over_limit: "more than we can check at once",
+  secret_like: "it holds several passwords or keys",
+};
+
+// File-specific words for this route (D-10): nothing here was pasted.
+const IMPORT_TOOL_ERR_WORDS = {
+  import_find_timeout: "Looking took too long, so we stopped. Please try again.",
+  import_find_failed: "We could not finish looking. Please try again.",
+  import_find_busy: "We are already looking. Please wait a moment.",
+  import_too_large: "We found more than we can check at once.",
+  import_too_many_lines: "We found more than 1,000 facts, more than we can check at once.",
+  import_empty: "No facts were found in those notes.",
+  import_unknown_area: "That area no longer exists. Choose another one.",
+};
+
+const imp = { open: false, source: null, items: [], batch: null, busy: false, found: null };
 
 function node(tag, opts = {}, children = []) {
   const n = document.createElement(tag);
@@ -1546,7 +1611,8 @@ function node(tag, opts = {}, children = []) {
 
 function importErr(err) {
   const code = String(err);
-  return IMPORT_ERR_WORDS[code] || "Something went wrong. Please try again.";
+  const words = imp.source === IMPORT_CODING_TOOLS ? IMPORT_TOOL_ERR_WORDS : IMPORT_ERR_WORDS;
+  return wordFor(words, code) || "Something went wrong. Please try again.";
 }
 
 function toggleImport(show) {
@@ -1557,6 +1623,7 @@ function toggleImport(show) {
   if (imp.open) {
     imp.items = [];
     imp.batch = null;
+    imp.found = null;
     renderImportStart();
   } else {
     $("import-panel").replaceChildren();
@@ -1569,9 +1636,16 @@ function renderImportStart() {
   const chips = node("div", { cls: "chip-row" }, [node("span", { cls: "chip-lbl", text: "From:" })]);
   for (const s of IMPORT_SOURCES) {
     const b = node("button", { cls: `type-chip${imp.source === s.key ? " on" : ""}`, text: s.name });
-    b.addEventListener("click", () => { imp.source = s.key; renderImportStart(); });
+    b.addEventListener("click", () => { imp.source = s.key; imp.found = null; renderImportStart(); });
     chips.appendChild(b);
   }
+  const tools = node("button", {
+    cls: `type-chip${imp.source === IMPORT_CODING_TOOLS ? " on" : ""}`,
+    text: IMPORT_KIND_LABELS[IMPORT_CODING_TOOLS],
+  });
+  tools.addEventListener("click", () => { imp.source = IMPORT_CODING_TOOLS; imp.found = null; renderImportStart(); });
+  chips.appendChild(tools);
+  if (imp.source === IMPORT_CODING_TOOLS) { renderImportToolsStart(panel, chips); return; }
   const src = IMPORT_SOURCES.find((s) => s.key === imp.source);
   const copyBtn = node("button", { cls: "btn-pill", text: "Copy the question" });
   copyBtn.addEventListener("click", () => copyText(IMPORT_PROMPT, copyBtn));
@@ -1583,7 +1657,8 @@ function renderImportStart() {
   const err = node("span", { cls: "err-note", attrs: { id: "import-err" } });
   const check = node("button", { cls: "btn-pill", text: "Check it" });
   check.addEventListener("click", runImportCheck);
-  panel.replaceChildren(
+  // filter(Boolean): a null handed to replaceChildren shows as the word "null".
+  panel.replaceChildren(...[
     node("div", { cls: "import-title", text: "Bring your memory from another AI" }),
     node("p", { cls: "import-sub", text: "Ask your old AI what it remembers about you, paste its answer, and choose what to keep. Nothing is saved until you say so." }),
     chips,
@@ -1593,7 +1668,7 @@ function renderImportStart() {
     src ? paste : null,
     src ? node("div", { cls: "chip-row" }, [node("span", { cls: "chip-lbl", text: "Save into:" }), area]) : null,
     src ? node("div", { cls: "actions" }, [check, err]) : null,
-  );
+  ].filter(Boolean));
   if (src) {
     fillAreaSelect("import-area", "import-err");
     area.addEventListener("change", () => area.classList.toggle("unchosen", !area.value));
@@ -1601,11 +1676,97 @@ function renderImportStart() {
   renderImportHistory(panel);
 }
 
+// "Your AI coding tools" (ADR-126 D-7): no path, no picker. The window asks
+// once; Rust decides where to look.
+function renderImportToolsStart(panel, chips) {
+  const area = node("select", { cls: "area-select unchosen", attrs: { id: "import-area", "aria-label": "Area" } });
+  const look = node("button", { cls: "btn-pill", text: "Look for them" });
+  look.addEventListener("click", () => { if (!imp.busy) runImportFind(); });
+  panel.replaceChildren(
+    node("div", { cls: "import-title", text: "Bring your memory from another AI" }),
+    node("p", { cls: "import-sub", text: "Ask your old AI what it remembers about you, paste its answer, and choose what to keep. Nothing is saved until you say so." }),
+    chips,
+    node("p", { cls: "import-sub", text: "Claude Code, Codex and Gemini CLI keep notes about you on this computer. We read only those notes. Nothing else is opened, nothing is run, and nothing leaves your computer." }),
+    node("div", { cls: "chip-row" }, [node("span", { cls: "chip-lbl", text: "Save into:" }), area]),
+    node("div", { cls: "actions" }, [look, node("span", { cls: "err-note", attrs: { id: "import-err" } })]),
+    node("div", { cls: "import-found", attrs: { id: "import-found" } }, imp.found ? describeImportFind(imp.found) : []),
+  );
+  fillAreaSelect("import-area", "import-err");
+  area.addEventListener("change", () => area.classList.toggle("unchosen", !area.value));
+  renderImportHistory(panel);
+}
+
+async function runImportFind() {
+  const area = $("import-area").value;
+  if (!area) { $("import-err").textContent = "Choose an area first."; return; }
+  imp.busy = true;
+  imp.found = null;
+  $("import-found").replaceChildren();
+  $("import-err").textContent = "Looking…";
+  let answer;
+  try {
+    answer = await invoke("import_find_coding_tools");
+  } catch (err) {
+    if (imp.open && $("import-err")) $("import-err").textContent = importErr(err);
+    imp.busy = false;
+    return;
+  }
+  imp.busy = false;
+  if (!imp.open || imp.source !== IMPORT_CODING_TOOLS || !$("import-found")) return;
+  imp.found = {
+    found: Array.isArray(answer.found) ? answer.found : [],
+    skipped: Array.isArray(answer.skipped) ? answer.skipped : [],
+    left_out: Array.isArray(answer.left_out) ? answer.left_out : [],
+  };
+  $("import-found").replaceChildren(...describeImportFind(imp.found));
+  const text = typeof answer.text === "string" ? answer.text : "";
+  if (!imp.found.found.length) { $("import-err").textContent = ""; return; }
+  if (!text.trim()) { $("import-err").textContent = "Nothing in them could be brought in."; return; }
+  await checkImportText(text, area);
+}
+
+// What the reader found, in plain words, as nodes. Every name and code comes
+// from the files or the command: textContent only (ADR-SEC-059 item 6).
+function describeImportFind(found) {
+  const out = [];
+  if (!found.found.length) {
+    out.push(node("div", { cls: "import-lane-title", text: "None found" }));
+    out.push(node("p", { cls: "import-sub", text: "We found no notes from Claude Code, Codex or Gemini CLI on this computer. If you use one of them here, it may not have written any notes about you yet." }));
+  } else {
+    out.push(node("div", { cls: "import-lane-title", text: "Found" }));
+    for (const f of found.found) {
+      const words = wordFor(IMPORT_FOUND_WORDS, f.tool);
+      out.push(node("p", { cls: "import-sub", text: words ? words(f) : importPlural(Number(f.count) || 0, "other file", "other files") }));
+    }
+  }
+  if (found.skipped.length) {
+    out.push(node("div", { cls: "import-lane-title", text: "Not brought in" }));
+    for (const s of found.skipped) {
+      const n = Number(s.count) || 0;
+      const words = wordFor(IMPORT_TOOL_SKIP_WORDS, s.reason) || ["other item that could not be used", "other items that could not be used"];
+      out.push(node("p", { cls: "import-sub", text: importPlural(n, words[0], words[1]) }));
+    }
+  }
+  if (found.left_out.length) {
+    out.push(node("div", { cls: "import-lane-title", text: "Left out whole" }));
+    for (const l of found.left_out) {
+      const why = wordFor(IMPORT_LEFT_OUT_WORDS, l.reason) || "it could not be used";
+      out.push(node("p", { cls: "import-sub", text: `${String(l.name)}: ${why}` }));
+    }
+  }
+  return out;
+}
+
 async function runImportCheck() {
   const text = $("import-paste").value;
   const area = $("import-area").value;
   if (!text.trim()) { $("import-err").textContent = "Paste the answer first."; return; }
   if (!area) { $("import-err").textContent = "Choose an area first."; return; }
+  await checkImportText(text, area);
+}
+
+// The one check for both routes: the keeper reads the lines, the review opens.
+async function checkImportText(text, area) {
   $("import-err").textContent = "Checking…";
   try {
     const answer = await invoke("import_check", { text });
@@ -1677,8 +1838,9 @@ function renderImportReview() {
   panel.replaceChildren(
     node("div", { cls: "import-title", text: "Choose what to keep" }),
     node("p", { cls: "import-sub", text: "Facts without a date will not overrule anything you already have. Your memory tidies new facts a few each night, so for a while you may see an old and a new version of something." }),
+    node("div", { cls: "import-found" }, imp.found ? describeImportFind(imp.found) : []),
     node("div", { cls: "actions" }, [approveAll]),
-    ...sections,
+    ...sections.filter(Boolean),
     node("div", { cls: "actions" }, [save, cancel, node("span", { cls: "err-note", attrs: { id: "import-err" } })]),
   );
 }
@@ -1782,7 +1944,8 @@ async function renderImportHistory(panel) {
   const list = node("div", { cls: "import-lane" }, [node("div", { cls: "import-lane-title", text: "Your imports" })]);
   for (const b of rows) {
     const src = IMPORT_SOURCES.find((s) => s.key === b.source_kind);
-    const label = `${src ? src.name : "Another AI"} · ${relTime(b.created_at)} · ${b.added} added`;
+    const name = wordFor(IMPORT_KIND_LABELS, b.source_kind) || (src ? src.name : "Another AI");
+    const label = `${name} · ${relTime(b.created_at)} · ${b.added} added`;
     const row = node("div", { cls: "import-row" }, [node("span", { cls: "import-note", text: label })]);
     if (b.undone_at) {
       row.appendChild(node("span", { cls: "import-note", text: "Undone" }));

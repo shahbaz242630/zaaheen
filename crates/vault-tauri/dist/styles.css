@@ -595,6 +595,10 @@ textarea.mv-input { resize: none; }
 .import-text { width: 100%; padding: 6px 10px; border-radius: 6px; box-shadow: none; font: 400 13px var(--sans); }
 .import-text:disabled { color: var(--muted); background: transparent; border-color: transparent; }
 .import-date { font: 400 11px var(--sans); color: var(--faint); }
+.import-found:empty { display: none; }
+.import-found { margin-top: 12px; }
+.import-found .import-lane-title { margin-top: 10px; }
+.import-found .import-sub { margin: 2px 0; }
 .import-note { font: 400 12px var(--sans); color: var(--muted); }
 .import-note.warn { color: var(--red); }
 
