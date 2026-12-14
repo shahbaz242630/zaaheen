@@ -1,0 +1,393 @@
+---
+import Learn from '../../layouts/Learn.astro';
+import MemoryFlow from '../../components/learn/MemoryFlow.astro';
+import BarChart from '../../components/learn/BarChart.astro';
+import DecisionFlow from '../../components/learn/DecisionFlow.astro';
+import Scorecard from '../../components/learn/Scorecard.astro';
+import StatTiles from '../../components/learn/StatTiles.astro';
+import StepPath from '../../components/learn/StepPath.astro';
+import { CONSULTING } from '../../data/site';
+
+// Learn business article (s137, the Gulf guides): "how to run your own AI
+// model", "local AI model for business", "on premise AI", "private LLM hosting".
+// Research: scratchpad seo-research/01-own-model.md, kept in notes
+// ai-assessment/RESEARCH-CONSULTING-SEO-S137.md. We advise; we never build,
+// sell or install (data/consulting.ts). Every figure read on the publisher's
+// page on 2026-12-14 unless a date is given:
+// - Apple UAE store: Mac Studio M5 Max "From AED 10,499"; M5 Ultra 30-core
+//   "From AED 23,999"; M5 Ultra 36-core "From AED 29,849"; memory "512GB +
+//   AED 69,750.00" (line items; no total is claimed).
+// - NVIDIA DGX Spark page: "Up to 128 GB Unified Memory". NVIDIA developer
+//   forum, 25 Feb 2026: MSRP "adjusted from $3,999 to $4,699".
+// - Hugging Face, "Llama 3.1" blog, 23 Jul 2024: memory to load the weights,
+//   8B = 16 GB (16-bit), 8 GB (8-bit), 4 GB (4-bit); 70B = 140 / 70 / 35 GB;
+//   extra for a 128k-token conversation: 15.62 GB (8B), 39.06 GB (70B).
+// - Epoch AI: open-weight models lag "by an average of 3 months" (30 Oct 2025);
+//   "an average of four months" since January 2026 (29 May 2026); cyber
+//   capabilities "by 6–7 months" (16 Oct 2026, plotted as 6, shown "6 to 7").
+// - Microsoft Learn, deployment types: "Global types: May be processed in any
+//   Azure region"; "Standard and Regional Provisioned types: Prompts and
+//   responses are processed within the customer-specified Azure geography".
+//   Region availability page (dated 7 Dec 2026): in UAE North, chat models are
+//   offered as Global Standard or Regional Provisioned Managed; in-geography
+//   pay-per-use (Standard) lists embeddings and speech only.
+// - Google Cloud generative AI locations: Doha and Dammam list embedding
+//   models (and Virtual Try-On in Doha), no Gemini chat models.
+// - AWS: Bedrock endpoint in me-central-1 (UAE) exists; models served there
+//   not verified, so none is named. Oracle: regions in Dubai, Abu Dhabi,
+//   Jeddah and Riyadh; OCI Generative AI lists DXB and AUH.
+// - Jais 2: MBZUAI news (9 Dec 2025), 70 billion parameters, MSA and dialects;
+//   Hugging Face card "openly available under a Apache 2.0 license". Falcon
+//   H1R 7B: "released under the Falcon LLM license" (TII, 5 Jan 2026);
+//   Falcon-H1-Arabic 3B/7B/34B, TII reports its 34B beats a 70B model on the
+//   Open Arabic LLM Leaderboard (5 Jan 2026). Downloads of the Falcon Arabic
+//   weights not verified, so not claimed.
+// - PwC GCC CIO survey, 2 Nov 2026, 91 technology leaders in Qatar, Saudi
+//   Arabia and the UAE: 54% standardised or optimised data sovereignty; 22% a
+//   mature assessment of hyperscaler dependencies; 47% compliance and
+//   regulation the joint highest barrier to scaling AI agents.
+// - DEWA slab tariff, business: 23, 28, 32, 38 fils per kWh; December 2026
+//   fuel surcharge 6 fils per kWh. The AED 317 example is our arithmetic on
+//   1 kW drawn for 720 hours; no device's power draw is claimed.
+// Left out: H100/H200 prices (none published), today's DGX Spark price
+// (store unreadable), the RTX PRO 6000 price (press report only), vendor
+// surveys from firms selling private AI.
+const OUTLINE = [
+  { id: 'options', title: 'The three options' },
+  { id: 'region', title: 'Does a UAE region keep data in the UAE?' },
+  { id: 'hardware', title: 'What hardware you need' },
+  { id: 'quality', title: 'Are open models good enough?' },
+  { id: 'uae-models', title: 'UAE-made models' },
+  { id: 'running', title: 'What it costs to run' },
+  { id: 'decide', title: 'Do you need your own?' },
+  { id: 'steps', title: 'If you go private' },
+  { id: 'faq', title: 'Questions' },
+];
+const MS_TYPES = 'https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types';
+const MS_REGIONS = 'https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability';
+const GCP = 'https://docs.cloud.google.com/gemini/platform/resources/locations';
+const HF = 'https://huggingface.co/blog/llama31';
+const APPLE = 'https://www.apple.com/ae/shop/buy-mac/mac-studio';
+const SPARK = 'https://www.nvidia.com/en-us/products/workstations/dgx-spark/';
+const SPARK_PRICE = 'https://forums.developer.nvidia.com/t/2-23-2026-price-change-announcement/361713';
+const EPOCH_2025 = 'https://epoch.ai/data-insights/open-weights-vs-closed-weights-models';
+const EPOCH_2026 = 'https://epoch.ai/data-insights/open-closed-eci-gap';
+const EPOCH_CYBER = 'https://epoch.ai/data-insights/open-closed-cyber-eci-gap';
+const JAIS = 'https://mbzuai.ac.ae/news-events/news/inception-cerebras-mbzuai-release-jais-2-the-next-generation-the-worlds-leading';
+const JAIS_CARD = 'https://huggingface.co/inceptionai/Jais-2-70B-Chat';
+const FALCON_AR = 'https://huggingface.co/blog/tiiuae/falcon-h1-arabic';
+const FALCON_R = 'https://huggingface.co/blog/tiiuae/falcon-h1r-7b';
+const PWC = 'https://www.pwc.com/m1/en/publications/gcc-cio-survey-2026.html';
+const DEWA = 'https://www.dewa.gov.ae/en/consumer/billing/slab-tariff';
+---
+<Learn
+  path="/learn/run-your-own-ai-model-uae/"
+  lede="Most UAE businesses do not need their own AI model. A business plan from a public AI service, or a model hosted in a UAE cloud region, covers most needs for less money and less work. Running your own model on your own hardware makes sense when your data truly cannot leave the building, you use AI at volume, and you have people to keep it running."
+  outline={OUTLINE}
+  business
+>
+  <section id="options">
+    <h2>What are the options for running AI with your own data?</h2>
+    <p>There are three, and they differ on where your words are processed, what you pay and who keeps
+       the lights on. "Private AI" gets used for all three.</p>
+    <ol>
+      <li><strong>A public AI service on a business plan.</strong> ChatGPT, Copilot, Claude or Gemini,
+          bought per seat, with business terms that say your data is not used for training. Nothing to
+          install. Our <a href="/learn/copilot-vs-chatgpt-vs-claude-for-business/">comparison of the four
+          for Gulf businesses</a> covers prices and terms.</li>
+      <li><strong>A model in a cloud region in the UAE.</strong> Microsoft, Amazon, Google and Oracle all
+          run data centres in the Gulf. Your IT team, or a supplier, sets up a model there and your own
+          systems call it.</li>
+      <li><strong>Your own model on your own hardware.</strong> An open model you download and run on a
+          machine in your office or your own data centre. Nothing leaves the building, and everything is
+          your job.</li>
+    </ol>
+
+    <Scorecard
+      id="score-three-options"
+      title="Three ways to run AI with your data, side by side"
+      options={['Business plan (public AI)', 'UAE cloud region', 'Your own hardware']}
+      rows={[
+        { criterion: 'Upfront cost', cells: [
+          { mark: 'yes', text: 'None: a monthly fee per seat' },
+          { mark: 'part', text: 'None on pay per use; reserved capacity is paid in advance' },
+          { mark: 'no', text: 'From AED 10,499 for a desk-side machine, far more for large models' },
+        ] },
+        { criterion: 'Where prompts are processed', cells: [
+          { mark: 'part', text: 'In the provider\'s data centres; depends on the plan' },
+          { mark: 'part', text: 'Pay-per-use chat may be processed in any region; in-country needs reserved capacity' },
+          { mark: 'yes', text: 'In your building' },
+        ] },
+        { criterion: 'Model quality', cells: [
+          { mark: 'yes', text: 'The newest models' },
+          { mark: 'part', text: 'The newest models globally; a shorter list in-country' },
+          { mark: 'part', text: 'Open models, a few months behind the best' },
+        ] },
+        { criterion: 'Setting up', cells: [
+          { mark: 'yes', text: 'Sign up and add users' },
+          { mark: 'part', text: 'A cloud account and IT work' },
+          { mark: 'no', text: 'Hardware, installing, security, access' },
+        ] },
+        { criterion: 'Who keeps it running', cells: [
+          { mark: 'yes', text: 'The provider' },
+          { mark: 'part', text: 'The provider and your IT team' },
+          { mark: 'no', text: 'You: updates, backups, failures' },
+        ] },
+        { criterion: 'Best for', cells: [
+          { mark: 'info', text: 'Most office work, most teams' },
+          { mark: 'info', text: 'Your own software calling AI, with data rules' },
+          { mark: 'info', text: 'Data that truly cannot leave, at volume' },
+        ] },
+      ]}
+      source={{ text: 'Microsoft Learn deployment types and UAE North availability, Apple UAE store, Epoch AI. Read 14 December 2026.', href: MS_TYPES }}
+    />
+
+    <p>Most office work belongs in the first column. That is not a sales line; we sell none of these
+       options. It is simply where the cost and the effort are lowest.</p>
+  </section>
+
+  <section id="region">
+    <h2>Does a UAE cloud region keep your data in the UAE?</h2>
+    <p>Not always. Data you store in a UAE region stays there, but the prompts you send to a chat model
+       can be processed elsewhere, depending on how the model is set up.</p>
+    <p>Microsoft says it plainly in its own documentation. For its "Global" deployment types, data "may
+       be processed in any Azure region". Only its "Standard and Regional Provisioned types" keep prompts
+       and responses "within the customer-specified Azure geography"
+       (<a href={MS_TYPES}>Microsoft Learn, deployment types</a>). Its availability table for UAE North,
+       dated 7 December 2026, lists the main chat models as Global or as Regional Provisioned; the
+       in-country pay-per-use option lists only embedding and speech models
+       (<a href={MS_REGIONS}>Microsoft Learn, region availability</a>).</p>
+    <p>In plain words: on Azure today, keeping a chat model's processing inside the UAE means reserving
+       capacity and paying for it in advance. The cheap, pay-as-you-go setting in the UAE region is the
+       global one.</p>
+    <p>Google Cloud is narrower still. Its Doha and Dammam locations list embedding models, plus one
+       image tool in Doha, but no Gemini chat models (<a href={GCP}>Google Cloud locations</a>). Amazon
+       has a Bedrock endpoint in its UAE region, but we could not confirm which models run there, so we
+       name none. Oracle lists its generative AI service in Dubai and Abu Dhabi.</p>
+    <p>None of this makes a cloud region a bad choice. It means the question to ask a supplier is not
+       "is it in the UAE region?" but "are my prompts and responses processed in the UAE, and can you
+       show me that in writing?" If the answer matters for the law that applies to you, our guide on
+       <a href="/learn/chatgpt-customer-data-uae-law/">ChatGPT and customer data under UAE law</a>
+       explains what the PDPL, DIFC and ADGM rules ask for.</p>
+
+    <MemoryFlow
+      id="flow-own-server"
+      from="Staff laptop"
+      to="Answer, in-house"
+      fact="Summarise this contract"
+      hub="Your own server"
+      hubNote="in your office, Dubai"
+      saved="Never leaves"
+      caption="With your own model, the question and the answer stay inside your building. With a cloud region, check where the prompt is processed."
+    />
+
+    <p>Gulf technology leaders are wrestling with the same thing. In PwC's survey of 91 technology
+       leaders in Qatar, Saudi Arabia and the UAE, published in November 2026, just over half said they
+       had sorted out data sovereignty, but far fewer understood how much they depend on the big cloud
+       providers.</p>
+
+    <StatTiles
+      id="stats-gcc-sovereignty"
+      title="GCC technology leaders on data sovereignty, per PwC"
+      tiles={[
+        { shown: '54%', percent: 54, label: 'have standardised or optimised their data sovereignty', source: 'PwC GCC CIO survey, Nov 2026', href: PWC },
+        { shown: '22%', percent: 22, label: 'have a mature assessment of their dependence on big cloud providers', source: 'PwC GCC CIO survey, Nov 2026', href: PWC },
+        { shown: '47%', percent: 47, label: 'name compliance and regulation as a top barrier to scaling AI agents', source: 'PwC GCC CIO survey, Nov 2026', href: PWC },
+      ]}
+    />
+  </section>
+
+  <section id="hardware">
+    <h2>What hardware do you need to run an AI model yourself?</h2>
+    <p>It depends almost entirely on the size of the model and how much memory the machine has. A small
+       model runs on a good desktop; a large one needs a machine that costs as much as a car.</p>
+    <p>Model sizes are counted in billions of parameters, written 8B or 70B. Hugging Face's figures show
+       roughly how much memory each needs just to load the model, before it answers a single question
+       (<a href={HF}>Hugging Face, July 2024</a>). The "bit" figure is how finely the model is stored:
+       4-bit versions use a quarter of the memory of 16-bit ones and may lose some accuracy.</p>
+
+    <BarChart
+      id="chart-model-memory"
+      title="Memory needed just to load an AI model, per Hugging Face"
+      measure="Gigabytes (GB)"
+      bars={[
+        { label: '8B model, 4-bit', value: 4, note: 'GB' },
+        { label: '8B model, 16-bit', value: 16, note: 'GB' },
+        { label: '70B model, 4-bit', value: 35, note: 'GB' },
+        { label: '70B model, 8-bit', value: 70, note: 'GB' },
+        { label: '70B model, 16-bit', value: 140, note: 'GB' },
+      ]}
+      source={{ text: 'Hugging Face, Llama 3.1 release blog, 23 July 2024. Weights only; a long conversation adds more (up to about 39 GB for a 70B model at 128,000 tokens).', href: HF }}
+    />
+
+    <p>Now match that to what you can buy. On Apple's UAE store in December 2026, a Mac Studio with the
+       M5 Max chip starts at AED 10,499, the M5 Ultra starts at AED 23,999, and the 36-core M5 Ultra starts
+       at AED 29,849; taking that model to 512GB of memory is listed as a further AED 69,750
+       (<a href={APPLE}>Apple UAE store</a>). NVIDIA's DGX Spark, a small desk-side AI computer, has up to
+       128 GB of memory (<a href={SPARK}>NVIDIA</a>); NVIDIA raised its list price from USD 3,999 to USD
+       4,699 in February 2026 (<a href={SPARK_PRICE}>NVIDIA developer forum</a>).</p>
+
+    <BarChart
+      id="chart-hardware-aed"
+      title="Desk-side machines that can run AI, Apple UAE store prices, December 2026"
+      measure="Price in AED"
+      bars={[
+        { label: 'Mac Studio M5 Max, from', value: 10499, shown: 'AED 10,499' },
+        { label: 'Mac Studio M5 Ultra, from', value: 23999, shown: 'AED 23,999' },
+        { label: 'M5 Ultra 36-core, from', value: 29849, shown: 'AED 29,849' },
+        { label: '512GB memory upgrade, extra', value: 69750, shown: '+ AED 69,750' },
+      ]}
+      source={{ text: 'Apple UAE online store, read 14 December 2026. Starting prices and the listed upgrade; your configuration will differ.', href: APPLE }}
+    />
+
+    <p>Two things follow. First, a small 8B model is cheap to run and handles plain tasks such as
+       sorting emails or pulling fields out of forms. Second, a 70B model that feels closer to the big
+       public services needs serious memory, and one machine may serve only a few people at once.
+       A whole office asking questions at nine in the morning is a different, and far more expensive,
+       setup.</p>
+  </section>
+
+  <section id="quality">
+    <h2>Are open models as good as ChatGPT or Claude?</h2>
+    <p>Close, but behind. Epoch AI, an independent research group, measures the gap in months: how long
+       it takes the best open models to match what the best closed models could already do.</p>
+
+    <BarChart
+      id="chart-open-gap"
+      title="How many months open models trail the best closed models, per Epoch AI"
+      measure="Months behind"
+      max={8}
+      bars={[
+        { label: 'Overall, Oct 2025 study', value: 3, note: 'months' },
+        { label: 'Overall, May 2026 study', value: 4, note: 'months' },
+        { label: 'Cyber security skills, 2026', value: 6, shown: '6 to 7', note: 'months' },
+      ]}
+      source={{ text: 'Epoch AI data insights, 30 October 2025, 29 May 2026 and 16 October 2026. "6 to 7" is plotted as 6.', href: EPOCH_2026 }}
+    />
+
+    <p>Since January 2026, the most capable open models have trailed the best closed ones by an average
+       of four months (<a href={EPOCH_2026}>Epoch AI, May 2026</a>), up from about three months in its
+       earlier study (<a href={EPOCH_2025}>Epoch AI, October 2025</a>). On some skills the gap is wider:
+       six to seven months on cyber security tasks (<a href={EPOCH_CYBER}>Epoch AI, October 2026</a>).</p>
+    <p>Two cautions. These are the best open models, which are also the largest; smaller models, the
+       kind that fit on a desk-side machine, generally trail further. And a few months is a long time in AI. For drafting,
+       summarising and sorting, an open model is often good enough. For hard reasoning or long documents,
+       you will notice the difference.</p>
+  </section>
+
+  <section id="uae-models">
+    <h2>Are there AI models made in the UAE?</h2>
+    <p>Yes, and both are built for Arabic. Two families come from Abu Dhabi: Jais and Falcon. Both can
+       be worth a look if Arabic, including Gulf dialects, matters to your work.</p>
+    <ul>
+      <li><strong>Jais 2</strong> was released in December 2025 by Inception (a G42 company), Cerebras and
+          MBZUAI. It has 70 billion parameters and covers Modern Standard Arabic and regional dialects
+          (<a href={JAIS}>MBZUAI</a>). Its model card says it is "openly available under a Apache 2.0
+          license", a standard licence that allows business use (<a href={JAIS_CARD}>Hugging Face</a>).
+          A smaller 8B version exists too.</li>
+      <li><strong>Falcon</strong> comes from the Technology Innovation Institute (TII). Falcon-H1-Arabic
+          was released in January 2026 in 3B, 7B and 34B sizes, and TII reports that its 34B version
+          beats a 70B model on the Open Arabic LLM Leaderboard (<a href={FALCON_AR}>TII</a>). Its
+          reasoning model, Falcon H1R 7B, is "released under the Falcon LLM license", TII's own terms
+          rather than a standard open-source licence (<a href={FALCON_R}>TII</a>).</li>
+    </ul>
+    <p>The licence matters as much as the scores. "Open" does not always mean "use it however you
+       like". Have someone read the terms before a model goes anywhere near your customers.</p>
+  </section>
+
+  <section id="running">
+    <h2>What does it cost to run your own AI model in Dubai?</h2>
+    <p>The machine is the smallest part of the bill. Electricity, staff time, security and replacing
+       parts add up every month, and they do not stop when nobody is using it.</p>
+    <p>Electricity is the easiest to put a number on. DEWA charges businesses 23 to 38 fils per kWh,
+       depending on how much you use in a month, plus a fuel surcharge of 6 fils per kWh in December 2026
+       (<a href={DEWA}>DEWA slab tariff</a>). In the top band (above 6,000 kWh a month), each extra kWh
+       costs about 44 fils. As an example of the arithmetic only: every kilowatt drawn around the clock is 720
+       kWh a month, about AED 317. Ask your supplier what the machine actually draws.</p>
+    <p>The larger costs are people. Someone has to install updates, watch for failures, control who can
+       reach the model, keep logs, and test that a new model version still gives the right answers. If
+       you do not have that person, you are buying it from a supplier. Our guide to
+       <a href="/learn/ai-cost-uae-business/">what AI really costs a UAE business</a> lists every line,
+       and <a href="/learn/ai-roi-before-you-buy/">working out AI ROI before you buy</a> shows how to
+       check it pays back.</p>
+  </section>
+
+  <section id="decide">
+    <h2>Does your business need its own AI model?</h2>
+    <p>Answer four questions in order. The first "yes" tells you where to look; if you reach the end,
+       a business plan is the honest answer.</p>
+
+    <DecisionFlow
+      id="decide-own-model"
+      title="Do you need your own AI model?"
+      steps={[
+        { q: 'Does a law, regulator or contract say this data must never leave your building?', yes: { label: 'Look at your own model', note: 'Confirm the rule in writing first', tone: 'wait' } },
+        { q: 'Must prompts be processed inside the UAE, but the cloud is allowed?', yes: { label: 'UAE cloud region, in-country processing', note: 'Check reserved capacity and cost', tone: 'wait' } },
+        { q: 'Will your own software call AI thousands of times a day?', yes: { label: 'Compare cloud usage with your own machine', note: 'At volume the maths can change', tone: 'wait' } },
+        { q: 'Is the work fixed rules on clean data?', yes: { label: 'You may not need AI at all', note: 'Simple automation is cheaper', tone: 'stop' } },
+      ]}
+      end={{ label: 'A business plan from a public AI service', note: 'With a written AI policy for your staff', tone: 'go' }}
+      caption="Most businesses reach the end. The first yes is where to look harder, not a final answer."
+    />
+
+    <p>That fourth question surprises people. A lot of work that gets pitched as "AI" is really fixed
+       rules, and our guide to <a href="/learn/ai-vs-automation/">AI vs automation</a> shows how to
+       tell. Running your own model is a waste when the volume is low, when nobody on staff can look
+       after it, or when the data was never that sensitive in the first place.</p>
+    <p>There is a fair case for it too. Zaaheen also makes a memory app for AI tools that runs its AI on
+       the user's own computer, because what people tell their AI is personal. Where the data
+       really is that sensitive, keeping it local is worth the trouble.</p>
+  </section>
+
+  <section id="steps">
+    <h2>If you do go private, what are the steps?</h2>
+    <p>Treat it as a project with an owner, not a box someone plugs in. This is the order we would
+       check things in.</p>
+
+    <StepPath
+      id="path-go-private"
+      title="Six steps before you run your own model"
+      steps={[
+        { when: 'First', title: 'Name the tasks and the data', text: 'Which work, how many requests a day, and which data is too sensitive for a public service. Write it down.' },
+        { when: 'Then', title: 'Test models on your real work', text: 'Try two or three open models on twenty real examples. Judge the answers, not the benchmark scores.' },
+        { when: 'Check', title: 'Read the licence', text: 'Standard licences such as Apache 2.0 allow business use; custom licences have their own terms.' },
+        { when: 'Size', title: 'Match memory to the model', text: 'Model size, precision and the length of your documents decide how much memory you need.' },
+        { when: 'Protect', title: 'Lock down access and logs', text: 'Who can reach the model, what is logged, where the logs live, and who reads them.' },
+        { when: 'Keep', title: 'Name the person who runs it', text: 'Updates, failures, new model versions and re-testing. Budget their time every month.' },
+      ]}
+    />
+
+    <p>If you are not sure which of the three options fits, this is exactly the question our
+       <a href="/consulting/">AI Readiness Assessment</a> answers. We look at the work and the data team
+       by team, and tell you where a business plan is enough, where a cloud region is needed and where,
+       if anywhere, your own model earns its keep. We sell no hardware, no cloud and no models, and take
+       no commissions, so the answer is not shaped by what we would earn.</p>
+  </section>
+
+  <section id="faq">
+    <h2>What else do people ask about running their own AI model?</h2>
+
+    <h3>Can I run ChatGPT on my own server?</h3>
+    <p>No. ChatGPT, Claude, Copilot and Gemini run only on their makers' systems. What you can run
+       yourself is an open model, such as Jais or Falcon from the UAE, or other open models, which you
+       download and host on your own machine.</p>
+
+    <h3>Is a private model safer than a business plan?</h3>
+    <p>It keeps the data in your building, which is safer only if you also secure the machine, control
+       access and keep it updated. A business plan from a large provider comes with their security team.
+       A badly run private server can be the weaker option.</p>
+
+    <h3>How long does it take to set up?</h3>
+    <p>A business plan takes a day. A cloud model takes weeks of IT work. Your own model takes weeks to
+       months, most of it testing models on your real work and setting up access, rather than
+       installing the software.</p>
+
+    <h3>Can you install it for us?</h3>
+    <p>No. We do not install, resell or build AI systems for clients, and we sell no hardware or cloud
+       service. We tell you which option fits and what to ask suppliers, and you buy from them directly.
+       More answers are in the <a href="/consulting/#questions">questions on our assessment page</a>.</p>
+
+    <p>Zaaheen, based in Dubai, runs on-site AI readiness assessments for businesses across the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain and Oman.
+       <a href={CONSULTING.enquiryUrl}>Start with a free 30-minute call.</a></p>
+  </section>
+</Learn>

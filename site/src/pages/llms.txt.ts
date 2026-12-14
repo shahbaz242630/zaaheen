@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, ACCOUNT, RELEASE, TRIAL, PLANS, COMPANY, COACHING, CONSULTING, PAGES, INSTALL_PATH, MAC_INSTALL_PATH, absolute, verifiedAppList } from '../data/site';
+import { SITE, ACCOUNT, RELEASE, TRIAL, PLANS, COMPANY, COACHING, CONSULTING, LEARN_BUSINESS, PAGES, INSTALL_PATH, MAC_INSTALL_PATH, absolute, verifiedAppList } from '../data/site';
 import {
   CONSULTING_HERO, CONSULTING_PROBLEM, CONSULTING_STEPS, CONSULTING_GIVES, CONSULTING_VERDICTS, CONSULTING_TEAMS,
   CONSULTING_WHO, CONSULTING_WHY_US, CONSULTING_INDEPENDENT, CONSULTING_FAQ,
@@ -182,6 +182,10 @@ export const GET: APIRoute = () => {
     `- Why us: ${CONSULTING_WHY_US.paras.join(' ')}`,
     `- Independent: ${CONSULTING_INDEPENDENT.title} We do not: ${CONSULTING_INDEPENDENT.not.map((n) => n.replace(/\.$/, '').toLowerCase()).join('; ')}. ${CONSULTING_INDEPENDENT.instead.join(' ')}`,
     ...CONSULTING_FAQ.map((f) => `- Q: ${f.q} A: ${f.a}`),
+        // The business guides (s137): each one's page and summary, so Ask Zaaheen
+    // and AI search engines can point a business to the right guide.
+    '- Guides for businesses (English):',
+    ...LEARN_BUSINESS.map((a) => `- ${PAGES.find((p) => p.path === a.path)?.heading ?? a.path}: ${absolute(a.path)}. ${a.summary}`),
     '',
     // Private 1-to-1 AI coaching (founder s136: Ask Zaaheen must know it as well
     // as the assessment). Facts from data/coaching.ts and the coaching policy pages.

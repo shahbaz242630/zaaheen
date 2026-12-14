@@ -1,0 +1,359 @@
+---
+import Learn from '../../layouts/Learn.astro';
+import MemoryFlow from '../../components/learn/MemoryFlow.astro';
+import BarChart from '../../components/learn/BarChart.astro';
+import StatTiles from '../../components/learn/StatTiles.astro';
+import StackBar from '../../components/learn/StackBar.astro';
+import StepPath from '../../components/learn/StepPath.astro';
+
+// Learn business article (s137): what AI really costs a UAE business, line by
+// line. The payback METHOD is /learn/ai-roi-before-you-buy/; this is the bill.
+// Research: scratchpad seo-research/05-cost.md, carried into
+// notes/ai-assessment/RESEARCH-CONSULTING-SEO-S137.md. Every price was read on
+// the vendor's own page on 14 December 2026; they are US list prices, converted
+// at the UAE dirham's fixed peg of AED 3.6725 to USD 1 (not local price lists).
+// - Microsoft 365 Copilot Business: "Originally starting from $21.00 now
+//   starting from $18.00 ... user/month, paid yearly"; promotion 1 Jul to
+//   31 Dec 2026, so the list price $21 (AED 77.12) is quoted. Microsoft 365
+//   Copilot (enterprise): "$30.00 user/month, paid yearly" (AED 110.18).
+//   Copilot Chat "included at no additional cost with eligible Microsoft 365
+//   plans". "Usage-based billing for select advanced AI features."
+// - ChatGPT Business and Claude Team: standard seat $20 a month billed
+//   annually, $25 billed monthly (AED 73.45 / 91.81); premium $100 / $125.
+// - Google Workspace Business Standard (Gemini in Gmail, Docs, Meet): "$14"
+//   per user per month on the UAE English page, billing basis not shown in
+//   the text read, so "from $14" (AED 51.42).
+// - API, per 1M tokens: mid tier $2 in / $10 out (OpenAI GPT-6.2 Sol,
+//   Anthropic Claude Sonnet 5.5); Gemini 4 Hydrogen $1.50 / $7.50; small tier
+//   $0.10 / $0.50 (GPT-6 Luna, Claude Haiku 5.5). OpenAI Batch API: "Save 50%";
+//   OpenAI data residency +10%.
+// - The worked example's volumes and token counts are OUR ASSUMPTIONS, said so
+//   on the page: 1,000 emails a day, 22 working days, 1,500 tokens in and 400
+//   out per email = 33M in, 8.8M out a month. Mid: 33x2 + 8.8x10 = $154 =
+//   AED 565.57 (593.85 with 5% VAT). Hydrogen: $115.50 = AED 424.17. Small:
+//   $7.70 = AED 28.28. Per email on mid tier: $154 / 22,000 = $0.007 = about
+//   2.6 fils.
+// - BCG, 24 Oct 2024: "10% of their resources into algorithms, 20% into
+//   technology and data, and 70% in people and processes"; 1,000 executives,
+//   59 countries.
+// - BCG AI Radar 2026, 15 Jan 2026: planned AI spend "about 1.7% of revenues";
+//   "Sixty percent of Trailblazing CEOs companies' AI budgets are allocated to
+//   upskilling ... compared to 27% and 24% for Pragmatists and Followers";
+//   2,360 executives, 16 markets (UAE inclusion not confirmed).
+// - Deloitte State of AI in the Enterprise 2026 (PDF 21 Apr 2026; 3,235
+//   leaders, 24 countries): production "requires infrastructure investment,
+//   integration with existing systems, security reviews, compliance checks,
+//   monitoring systems, and ongoing maintenance". Deloitte Middle East release,
+//   4 Jun 2026: "Only 21% of organizations report having mature governance
+//   models for autonomous AI systems".
+// - IBM Institute for Business Value (207 US executives, Jun to Jul 2024):
+//   "Cloud costs associated with deploying gen AI are now twice as high as the
+//   cost of the models themselves".
+// - Akeneo, 9 Sep 2026 (1,000 IT leaders, US and Europe; Akeneo sells
+//   product-data software, said on the page): "Nearly half (44%) of U.S.
+//   organizations spend more than half of total AI project effort on data
+//   preparation."
+// - KPMG UAE, 26 Aug 2025 (finance functions; sample not given): UAE
+//   organisations "dedicate 10% of IT budgets to AI"; "Only 37% of UAE
+//   finance leaders report positive ROI from AI, compared to 66% globally."
+// - Microsoft WorkLab, March 2024: "11 weeks" to see Copilot improve work;
+//   1,300 users, self-reported, vendor survey; said so on the page.
+// - Google AI Essentials: "$49 USD per month" in the US and Canada, "<5 hours".
+// - VAT 5%: Ministry of Finance. The reverse charge on overseas subscriptions
+//   was not read on an FTA page, so the page says "ask your accountant".
+// Left out: any UAE salary or consultant day rate (no verified source), the
+// Roland Berger overrun range (no published method), Gartner, IDC, MIT 95%.
+// Our service words follow data/consulting.ts (fixed written quote after the
+// free call, no price list, plus VAT where it applies).
+const OUTLINE = [
+  { id: 'lines', title: 'The lines on the bill' },
+  { id: 'seats', title: 'What a seat costs' },
+  { id: 'usage', title: 'What usage costs' },
+  { id: 'hidden', title: 'Where the money really goes' },
+  { id: 'training', title: 'Training and time' },
+  { id: 'governance', title: 'Governance and running costs' },
+  { id: 'budget', title: 'Build your own budget' },
+  { id: 'faq', title: 'Questions' },
+];
+const MS_BUSINESS = 'https://www.microsoft.com/en-us/copilot/solutions/business';
+const MS_ENTERPRISE = 'https://www.microsoft.com/en-us/copilot/solutions/enterprise';
+const OPENAI = 'https://openai.com/business/pricing/';
+const CLAUDE = 'https://claude.com/pricing';
+const WORKSPACE = 'https://workspace.google.com/intl/en_ae/pricing';
+const ANTHROPIC_API = 'https://docs.anthropic.com/en/docs/about-claude/pricing';
+const GEMINI_API = 'https://ai.google.dev/gemini-api/docs/pricing';
+const BCG = 'https://www.bcg.com/press/24october2024-ai-adoption-in-2024-74-of-companies-struggle-to-achieve-and-scale-value';
+const BCG_RADAR = 'https://www.bcg.com/press/15january2026-as-ai-investments-surge-ceos-take-lead';
+const DELOITTE = 'https://www.deloitte.com/content/dam/assets-zone2/middle-east/en/docs/about/2026/state-of-ai-2026.pdf';
+const DELOITTE_ME = 'https://www.deloitte.com/middle-east/en/about/press-room/deloitte-unveils-new-era-of-enterprise-ai-as-middle-east-organizations-shift-from-pilots-to-large-scale-deployment.html';
+const IBM = 'https://www.ibm.com/thought-leadership/institute-business-value/en-us/report/ceo-generative-ai/ceo-ai-cost-of-compute';
+const AKENEO = 'https://www.akeneo.com/press-release/akeneo-survey-ai-ambition-is-outpacing-the-commerce-foundations-needed-to-deliver-it/';
+const KPMG = 'https://kpmg.com/ae/en/media/press-releases/2025/08/uae-finance-functions-driving-ahead-in-ai-adoption.html';
+const WORKLAB = 'https://www.microsoft.com/en-us/worklab/ai-data-drop-the-11-by-11-tipping-point';
+const GOOGLE_COURSE = 'https://grow.google/ai-essentials/';
+const MOF_VAT = 'https://mof.gov.ae/en/public-finance/tax/value-added-tax-vat/';
+---
+<Learn
+  path="/learn/ai-cost-uae-business/"
+  lede="A business AI assistant costs about AED 51 to AED 110 per person per month at list price, and the usage behind a busy task can cost less than AED 30 a month. Those are the smallest lines on the bill. Most of the money goes on connecting the tool to your systems, cleaning your data, training your people and checking the output."
+  outline={OUTLINE}
+  business
+>
+  <p>Zaaheen is an independent AI consultancy based in Dubai. We do not install, resell or build AI
+     systems for clients, and we take no commissions, so the prices below are the makers' own, read on their pages
+     on 14 December 2026. They are US list prices converted at the dirham's fixed peg of AED 3.6725
+     to the dollar, not local price lists, and they change often.</p>
+
+  <section id="lines">
+    <h2>What are the cost lines of an AI project?</h2>
+    <p>There are nine: seats, usage, integration, data clean-up, training, governance, the time it
+       takes to change how people work, running costs, and VAT. Supplier quotes often show only
+       the first two.</p>
+    <table class="learn-table">
+      <thead>
+        <tr><th scope="col">Cost line</th><th scope="col">What drives it</th><th scope="col">What we could verify</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Seats</th><td>People times plan, yearly or monthly</td><td>AED 51 to AED 110 per person per month at list</td></tr>
+        <tr><th scope="row">Usage</th><td>Volume, length of each task, model size</td><td>AED 28 to AED 566 a month in our worked example</td></tr>
+        <tr><th scope="row">Integration</th><td>How many systems it must read and write</td><td>Named by Deloitte as a production cost; no published UAE rate</td></tr>
+        <tr><th scope="row">Data clean-up</th><td>How scattered and mixed your records are</td><td>44% of US firms spend over half the effort here (Akeneo)</td></tr>
+        <tr><th scope="row">Training</th><td>Hours per person until they are productive</td><td>Course fees are small; staff time is the cost</td></tr>
+        <tr><th scope="row">Governance</th><td>Policy, oversight, security review</td><td>Only 21% have mature governance for AI agents (Deloitte)</td></tr>
+        <tr><th scope="row">Change</th><td>Redesigning roles and processes</td><td>BCG: leaders put 70% of resources into people and processes</td></tr>
+        <tr><th scope="row">Running</th><td>Monitoring, upkeep, price changes</td><td>IBM: cloud costs run at twice the model cost</td></tr>
+        <tr><th scope="row">VAT</th><td>5% in the UAE</td><td>Ministry of Finance</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="seats">
+    <h2>How much does a business AI assistant cost per person in the UAE?</h2>
+    <p>Between about AED 51 and AED 110 per person per month at list price, before VAT, for the
+       four best-known business assistants. Paying monthly instead of yearly adds about a
+       quarter on ChatGPT Business and Claude Team.</p>
+
+    <StatTiles
+      id="tiles-seat-prices"
+      title="List price per person per month, converted to dirhams (prices read 14 December 2026)"
+      tiles={[
+        { shown: 'AED 51', label: 'Google Workspace Business Standard, with Gemini, from', source: 'Google, $14', href: WORKSPACE },
+        { shown: 'AED 73', label: 'ChatGPT Business or Claude Team, standard seat, yearly', source: 'OpenAI and Anthropic, $20', href: OPENAI },
+        { shown: 'AED 77', label: 'Microsoft 365 Copilot Business, yearly', source: 'Microsoft, $21 list', href: MS_BUSINESS },
+        { shown: 'AED 110', label: 'Microsoft 365 Copilot, enterprise plan, yearly', source: 'Microsoft, $30', href: MS_ENTERPRISE },
+      ]}
+    />
+
+    <p>Three things change the real number:</p>
+    <ul>
+      <li><strong>Promotions end.</strong> Microsoft is selling Copilot Business at $18 until
+          31 December 2026, for the first year only (<a href={MS_BUSINESS}>Microsoft</a>). Budget at
+          the $21 list price.</li>
+      <li><strong>Heavy users need bigger seats.</strong> ChatGPT Business and Claude Team both
+          sell a premium seat at $100 a month yearly or $125 monthly, about AED 367 or AED 459
+          (<a href={OPENAI}>OpenAI</a>, <a href={CLAUDE}>Anthropic</a>).</li>
+      <li><strong>Some features are metered on top.</strong> Microsoft lists "usage-based billing
+          for select advanced AI features", and Claude Enterprise is priced as a seat plus usage at
+          API rates.</li>
+    </ul>
+    <p>You may already pay for part of this. Microsoft says Copilot Chat is included at no extra
+       cost with eligible Microsoft 365 plans. Which assistant suits which team is a separate
+       question, covered in our independent guide to
+       <a href="/learn/copilot-vs-chatgpt-vs-claude-for-business/">Copilot, ChatGPT, Claude and
+       Gemini for business</a>.</p>
+  </section>
+
+  <section id="usage">
+    <h2>How much does AI usage cost for a real task?</h2>
+    <p>Less than most people expect. In our worked example, drafting replies to 1,000 customer
+       emails a day costs between about AED 28 and AED 566 a month in usage, depending on the size
+       of model.</p>
+    <p>The volumes are our assumptions, not anyone's measured data, so you can swap in your own:</p>
+    <ul>
+      <li>1,000 customer emails a day, 22 working days a month: 22,000 emails.</li>
+      <li>Each email sends about 1,500 tokens to the model (the email, the instructions and a short
+          piece of your policy) and gets back about 400 tokens (the draft reply). A token is roughly
+          three quarters of an English word.</li>
+      <li>That is 33 million tokens in and 8.8 million out each month.</li>
+    </ul>
+    <p>Then multiply by the makers' published prices per million tokens. On a mid-sized model at $2
+       in and $10 out (<a href={OPENAI}>OpenAI</a> and <a href={ANTHROPIC_API}>Anthropic</a> both
+       list one at that price): 33 x $2 plus 8.8 x $10 is $154, or AED 565.57 a month, AED 593.85
+       with VAT. Google's Gemini 4 Hydrogen at $1.50 and $7.50 comes to AED 424.17
+       (<a href={GEMINI_API}>Google</a>). A small model at $0.10 and $0.50 comes to AED 28.28.</p>
+
+    <BarChart
+      id="chart-email-usage-cost"
+      title="Usage cost to draft 1,000 customer emails a day, per month (our calculation)"
+      measure="AED per month, before VAT"
+      bars={[
+        { label: 'Small model tier', value: 28.28, shown: 'AED 28' },
+        { label: 'Gemini 4 Hydrogen', value: 424.17, shown: 'AED 424' },
+        { label: 'Mid model tier', value: 565.57, shown: 'AED 566' },
+      ]}
+      source={{ text: 'Our calculation from list prices read on the makers\' pages on 14 December 2026, our assumed volumes above, at AED 3.6725 to USD 1. Not a measured client result.' }}
+    />
+
+    <p>Per email, the mid tier works out at about 2.6 fils. If the replies can wait up to
+       a day, OpenAI's Batch API halves the price, and OpenAI adds 10% if you choose to
+       keep data in a set region. Notice what the chart does not include: the person who checks
+       each draft before it goes.</p>
+
+    <MemoryFlow
+      id="flow-email-draft-cost"
+      from="Customer email"
+      to="Reply sent"
+      fact="Draft costs about 3 fils"
+      hub="AI draft"
+      hubNote="a person checks it"
+      saved="Checked, then sent"
+      caption="The model's draft costs fils. The minutes your team spends checking it are the real cost, and the real saving."
+    />
+  </section>
+
+  <section id="hidden">
+    <h2>Where does most of an AI budget really go?</h2>
+    <p>On people and processes. Boston Consulting Group found that companies getting value from AI
+       put 10% of their resources into algorithms, 20% into technology and data, and 70% into people
+       and processes (<a href={BCG}>BCG, 24 October 2024, 1,000 executives in 59 countries</a>).</p>
+
+    <StackBar
+      id="stack-bcg-10-20-70"
+      title="Where AI leaders put their resources, per BCG"
+      measure="% of resources"
+      parts={[
+        { label: 'Algorithms', value: 10, note: 'the model itself' },
+        { label: 'Technology and data', value: 20, note: 'systems, integration, clean-up' },
+        { label: 'People and processes', value: 70, note: 'training, new ways of working' },
+      ]}
+      source={{ text: 'BCG press release, 24 October 2024; survey of 1,000 executives in 59 countries.', href: BCG }}
+    />
+
+    <p>Integration is the first line that surprises people. Deloitte's 2026 State of AI report notes
+       that a pilot can run with a small team on cleaned data, but going live "requires
+       infrastructure investment, integration with existing systems, security reviews, compliance
+       checks, monitoring systems, and ongoing maintenance" (<a href={DELOITTE}>Deloitte, 3,235
+       leaders in 24 countries</a>). A tool that cannot read your customer system or write back to
+       it is a tool your staff copy and paste into.</p>
+    <p>Data clean-up is the second. In a September 2026 survey of 1,000 IT leaders, 44% of US
+       organisations said they spend more than half of all AI project effort on preparing data
+       (<a href={AKENEO}>Akeneo</a>; Akeneo sells product-data software, so it has an interest in
+       the finding). In the Gulf, records often mix Arabic and English, and live in several
+       systems. Our guide on <a href="/learn/why-ai-projects-fail/">why AI projects fail</a> covers
+       what happens when this step is skipped.</p>
+    <p>How does the UAE compare? KPMG found UAE organisations put 10% of their IT budgets into AI,
+       against 13% among global leaders, and only 37% of UAE finance leaders reported a positive
+       return, against 66% globally (<a href={KPMG}>KPMG UAE, August 2025, finance functions; sample
+       size not published</a>). UAE spending is close to the global leaders, but fewer UAE finance leaders see a return.</p>
+  </section>
+
+  <section id="training">
+    <h2>How much should we spend on AI training for staff?</h2>
+    <p>More than most budgets allow. In BCG's AI Radar 2026, the companies furthest ahead put 60% of
+       their AI budgets into upskilling and retraining their people, against 27% and 24% for the
+       others (<a href={BCG_RADAR}>BCG, 15 January 2026, 2,360 executives in 16 markets</a>).</p>
+
+    <BarChart
+      id="chart-bcg-upskilling-share"
+      title="Share of the AI budget spent on upskilling staff, per BCG AI Radar 2026"
+      measure="% of AI budget"
+      max={100}
+      bars={[
+        { label: 'Companies furthest ahead', value: 60, note: '%' },
+        { label: 'Pragmatic companies', value: 27, note: '%' },
+        { label: 'Followers', value: 24, note: '%' },
+      ]}
+      source={{ text: 'BCG AI Radar 2026, press release of 15 January 2026; BCG calls the three groups Trailblazers, Pragmatists and Followers.', href: BCG_RADAR }}
+    />
+
+    <p>The course fee is the small part. Google's AI Essentials course, for example, costs $49 a
+       month in the US and Canada and takes under five hours (<a href={GOOGLE_COURSE}>Google</a>).
+       The large part is time. Microsoft's own survey of 1,300 Copilot users found most said it took
+       about 11 weeks before the tool improved their work (<a href={WORKLAB}>Microsoft WorkLab, March
+       2024</a>). That is a vendor's survey of its own users, self-reported, but it gives you a fair
+       planning number: plan on around eleven weeks before most people say the tool helps.</p>
+    <p>For your budget, multiply the training hours by the number of people and by what an hour of
+       their time costs you. That figure is often larger than the licences.</p>
+  </section>
+
+  <section id="governance">
+    <h2>What do governance and running costs add?</h2>
+    <p>Someone has to own the rules, review the security and watch the bills, and few companies have
+       that in place. Deloitte's June 2026 Middle East release reported that only 21% of
+       organisations have mature governance for autonomous AI systems
+       (<a href={DELOITTE_ME}>Deloitte Middle East, 4 June 2026</a>).</p>
+    <p>Governance costs time, not software: a written AI policy, a check of where each tool keeps
+       your data, and someone who reviews what goes live. Which tools may see customer data is a
+       legal question as well; our guides on
+       <a href="/learn/chatgpt-customer-data-uae-law/">ChatGPT and customer data under UAE law</a>
+       and the <a href="/learn/ai-policy-template-uae/">free AI policy template</a> cover both.</p>
+    <p>Running costs grow with use. IBM's survey of 207 US executives found that the cloud costs of
+       running generative AI were twice the cost of the models themselves
+       (<a href={IBM}>IBM Institute for Business Value, 2024</a>). Prices also move: Google's
+       Gemini Flash API price doubles on 1 January 2027, the day after Microsoft's Copilot
+       promotion ends. If you are weighing your own hardware instead of a monthly bill, our guide
+       on <a href="/learn/run-your-own-ai-model-uae/">running your own AI model</a> sets out the
+       sums.</p>
+    <p>Finally, VAT. The UAE's standard rate is 5% (<a href={MOF_VAT}>Ministry of Finance</a>).
+       Some of these tools are billed from overseas in dollars; ask your accountant how VAT is
+       recorded for overseas subscriptions in your case.</p>
+  </section>
+
+  <section id="budget">
+    <h2>How do we build an AI budget for our business?</h2>
+    <p>Start from the work, not the tool: price one task end to end, then add the lines around it.
+       Six steps:</p>
+
+    <StepPath
+      id="path-ai-budget"
+      title="Build an AI budget in six steps"
+      steps={[
+        { when: 'Step 1', title: 'Pick one task and count it', text: 'How many times a day, how long each takes today, and who does it. Our guide on where AI helps your business shows how to choose.' },
+        { when: 'Step 2', title: 'Price the seats', text: 'Only for the people who will use it daily, at list price and on the billing you will really choose.' },
+        { when: 'Step 3', title: 'Price the usage', text: 'Volume times tokens times the published rate, as in the email example above. Add 5% VAT.' },
+        { when: 'Step 4', title: 'Add integration and data clean-up', text: 'Ask for these in writing from whoever will connect the tool. If nobody can say, you are not ready to buy.' },
+        { when: 'Step 5', title: 'Add people time', text: 'Training hours, around eleven weeks before most people say the tool helps (Microsoft\'s own 2024 figure), and the minutes someone spends checking each output.' },
+        { when: 'Step 6', title: 'Compare with the hours saved', text: 'Only then work out the payback month, as our ROI guide shows.' },
+      ]}
+    />
+
+    <p>Step 1 is in our guide on <a href="/learn/where-ai-helps-your-business/">where AI helps your
+       business</a>, and step 6 in <a href="/learn/ai-roi-before-you-buy/">how to work out AI ROI
+       before you buy</a>. As a rough check on the size of the whole, BCG found companies plan to
+       spend about 1.7% of revenue on AI in 2026 (<a href={BCG_RADAR}>BCG AI Radar 2026</a>). That
+       is a survey average, not a target.</p>
+    <p>Steps 1, 4 and 5 are where an outside view helps most, because they depend on how your teams
+       really work. That is what our <a href="/consulting/">AI Readiness Assessment</a> measures on
+       site: every role, every step timed, and for each recommendation the effort, a cost range, the
+       hours saved and when it pays back.</p>
+    <p>Zaaheen, based in Dubai, runs on-site AI readiness assessments for businesses across the UAE,
+       Saudi Arabia, Qatar, Kuwait, Bahrain and Oman.</p>
+  </section>
+
+  <section id="faq">
+    <h2>What else do people ask about AI costs?</h2>
+
+    <h3>How much does an AI consultant cost in the UAE?</h3>
+    <p>We could find no published survey of AI consultants' rates in the UAE, so we will not quote a
+       market range. For our own assessment we publish no price list: after a free 30-minute call we
+       send one fixed written quote in UAE dirhams, plus VAT where it applies, based on how many
+       teams and sites are involved, with no hidden costs. The
+       <a href="/consulting/#questions">questions on our assessment page</a> explain what it covers.</p>
+
+    <h3>Is the cheapest AI seat the cheapest choice?</h3>
+    <p>Not always. A seat that cannot see your email, files or customer records means staff copy and
+       paste, and that time costs more than the difference between AED 51 and AED 110. Price the
+       whole task, not the seat.</p>
+
+    <h3>Should we pay monthly or yearly?</h3>
+    <p>Pay monthly while you test with a few people, then move to yearly once you know who uses it
+       daily. On ChatGPT Business and Claude Team, monthly billing is $25 against $20 yearly, a
+       quarter more. Microsoft's Copilot plans are sold on a yearly commitment.</p>
+
+    <h3>Do AI prices in the UAE include VAT?</h3>
+    <p>The makers' prices quoted here are in US dollars before tax. The UAE's VAT rate is 5%; ask
+       your accountant how it applies to subscriptions billed from overseas.</p>
+
+    <p>Start with a free 30-minute call.</p>
+  </section>
+</Learn>

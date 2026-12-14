@@ -18,6 +18,11 @@ test('a change to the "On this page" list leaves the date alone', () => {
   assert.equal(fingerprint(page()), fingerprint(page({ toc: 'Install Set up' })));
 });
 
+test('a change to a Learn article\'s "People also read" list leaves the date alone', () => {
+  const learn = (also) => page().replace('</main>', `<nav class="learn-more" aria-label="People also read"><a href="/learn/x/">${also}</a></nav></main>`);
+  assert.equal(fingerprint(learn('AI vs automation')), fingerprint(learn('What AI really costs a UAE business')));
+});
+
 test('a change to the page\'s own words moves the date', () => {
   assert.notEqual(fingerprint(page()), fingerprint(page({ words: 'Your memories stay on your computer.' })));
 });
