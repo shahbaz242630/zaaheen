@@ -670,6 +670,48 @@ export const PAGES: PageEntry[] = [
     description: 'A plain method to estimate whether an AI tool will pay back: time the work, count the hours, add every cost, and find the payback month.',
     sources: ['src/pages/learn/ai-roi-before-you-buy.astro', 'src/layouts/Learn.astro'],
   },
+  // The Gulf guides (s137, notes ai-assessment/RESEARCH-CONSULTING-SEO-S137.md):
+  // searches UAE businesses type, each ending in the assessment's call.
+  {
+    path: '/learn/run-your-own-ai-model-uae/',
+    crumb: 'Run your own AI model?',
+    heading: 'Should your business run its own AI model? A UAE guide',
+    title: 'Should your business run its own AI model? (UAE)',
+    description: 'Public AI on a business plan, a UAE cloud region, or your own model on your own hardware: what each costs in dirhams, what it needs, and when it is a waste.',
+    sources: ['src/pages/learn/run-your-own-ai-model-uae.astro', 'src/layouts/Learn.astro'],
+  },
+  {
+    path: '/learn/chatgpt-customer-data-uae-law/',
+    crumb: 'ChatGPT and customer data in the UAE',
+    heading: 'Can you use ChatGPT with customer data in the UAE?',
+    title: 'ChatGPT and customer data: UAE law in plain words',
+    description: 'Is ChatGPT legal in the UAE, and can staff paste customer data into it? The PDPL, DIFC and ADGM rules in plain words, with a yes or no checklist.',
+    sources: ['src/pages/learn/chatgpt-customer-data-uae-law.astro', 'src/layouts/Learn.astro'],
+  },
+  {
+    path: '/learn/ai-policy-template-uae/',
+    crumb: 'AI policy template',
+    heading: 'AI policy for your company: a free template for UAE businesses',
+    title: 'AI policy template for UAE companies (free)',
+    description: 'A free AI usage policy template for UAE and Gulf businesses: what staff may and may not do with AI tools, mapped to the PDPL, DIFC rules and the UAE AI Charter.',
+    sources: ['src/pages/learn/ai-policy-template-uae.astro', 'src/layouts/Learn.astro'],
+  },
+  {
+    path: '/learn/copilot-vs-chatgpt-vs-claude-for-business/',
+    crumb: 'Copilot vs ChatGPT vs Claude',
+    heading: 'Copilot, ChatGPT, Claude or Gemini for your business? A Gulf buyer\'s guide',
+    title: 'Copilot vs ChatGPT vs Claude vs Gemini for business',
+    description: 'An independent comparison for UAE and Gulf businesses: price per seat in dirhams, data residency in the region, Arabic, and which fits which team.',
+    sources: ['src/pages/learn/copilot-vs-chatgpt-vs-claude-for-business.astro', 'src/layouts/Learn.astro'],
+  },
+  {
+    path: '/learn/ai-cost-uae-business/',
+    crumb: 'What AI costs a UAE business',
+    heading: 'What does AI really cost a UAE business? The full bill, in dirhams',
+    title: 'What AI really costs a UAE business, in dirhams',
+    description: 'Every line on an AI bill: seats, usage, integration, data clean-up, training and governance, with real published prices in AED and a worked example.',
+    sources: ['src/pages/learn/ai-cost-uae-business.astro', 'src/layouts/Learn.astro'],
+  },
   {
     path: '/learn/share-memory-between-chatgpt-and-claude/',
     crumb: 'Share memory between ChatGPT and Claude',
@@ -941,7 +983,32 @@ export const LEARN_BUSINESS: readonly LearnArticle[] = [
   {
     path: '/learn/ai-roi-before-you-buy/',
     summary: 'Time the work, count the hours a tool really saves, add every hidden cost, and find the month an AI tool pays back.',
-    related: ['/learn/ai-vs-automation/', '/learn/why-ai-projects-fail/'],
+    related: ['/learn/ai-cost-uae-business/', '/learn/why-ai-projects-fail/'],
+  },
+  {
+    path: '/learn/run-your-own-ai-model-uae/',
+    summary: 'Three ways to use AI with your data, what each costs in dirhams, why a UAE cloud region does not always keep prompts in the UAE, and when your own model is a waste.',
+    related: ['/learn/chatgpt-customer-data-uae-law/', '/learn/ai-cost-uae-business/'],
+  },
+  {
+    path: '/learn/chatgpt-customer-data-uae-law/',
+    summary: 'What the PDPL, DIFC and ADGM rules mean for pasting customer data into ChatGPT, Copilot or Claude, and a yes or no checklist before you do.',
+    related: ['/learn/ai-policy-template-uae/', '/learn/run-your-own-ai-model-uae/'],
+  },
+  {
+    path: '/learn/ai-policy-template-uae/',
+    summary: 'Why most UAE staff already use AI without rules, and a free template your company can copy, with each section tied to UAE law and guidance.',
+    related: ['/learn/chatgpt-customer-data-uae-law/', '/learn/copilot-vs-chatgpt-vs-claude-for-business/'],
+  },
+  {
+    path: '/learn/copilot-vs-chatgpt-vs-claude-for-business/',
+    summary: 'Seat prices in dirhams, where each keeps your data in the Gulf, Arabic, and an independent view of which assistant suits which team.',
+    related: ['/learn/ai-cost-uae-business/', '/learn/ai-policy-template-uae/'],
+  },
+  {
+    path: '/learn/ai-cost-uae-business/',
+    summary: 'Every line on the bill, from seats and usage to data clean-up and training, with published prices in AED and a worked example you can redo.',
+    related: ['/learn/ai-roi-before-you-buy/', '/learn/copilot-vs-chatgpt-vs-claude-for-business/'],
   },
 ];
 

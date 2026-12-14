@@ -1,0 +1,72 @@
+---
+// A yes/no flowchart for a business Learn article (s137): each question is a
+// card; "yes" leads off to the side to an answer, "no" carries on down to the
+// next question, and the last "no" ends in `end`. Plain HTML and CSS (global.css,
+// .dflow), no script, so it passes the CSP and its words stay readable on a
+// phone, where the side answers drop under their question. The cards arrive one
+// after another and the arrows keep moving; with reduced motion it is a still
+// picture. Every question and answer is real text for readers, crawlers and AI
+// page readers.
+interface Answer {
+  /** The answer, short: a few words. */
+  label: string;
+  /** One line under it. */
+  note?: string;
+  /** go = a green light, stop = a red light, wait = amber. */
+  tone: 'go' | 'stop' | 'wait';
+}
+interface Step {
+  q: string;
+  /** What "yes" leads to. */
+  yes: Answer;
+  /** The word on the side arrow; "Yes" by default. */
+  yesWord?: string;
+  /** The word on the down arrow; "No" by default. */
+  noWord?: string;
+}
+interface Props {
+  id: string;
+  title: string;
+  steps: Step[];
+  /** Where the last "no" leads. */
+  end: Answer;
+  caption: string;
+}
+const { id, title, steps, end, caption } = Astro.props;
+if (steps.length < 2 || steps.length > 6) throw new Error(`decision flow ${id}: 2 to 6 questions`);
+const toneWord = { go: 'Go', stop: 'Stop', wait: 'Careful' } as const;
+---
+<figure class="dflow" id={id} aria-labelledby={`${id}-title`}>
+  <figcaption id={`${id}-title`} class="chart-title">{title}</figcaption>
+  <ol class="dflow-list">
+    {steps.map((s, i) => (
+      <li class={`dflow-step dflow-at-${i}`}>
+        <div class="dflow-q">
+          <span class="dflow-n" aria-hidden="true">{i + 1}</span>
+          <p>{s.q}</p>
+        </div>
+        <div class="dflow-side">
+          <span class="dflow-arrow is-side" aria-hidden="true"><span class="dflow-dash"></span></span>
+          <span class="dflow-word">{s.yesWord ?? 'Yes'}</span>
+          <div class={`dflow-a is-${s.yes.tone}`}>
+            <span class="sr-only">{toneWord[s.yes.tone]}: </span>
+            <strong>{s.yes.label}</strong>
+            {s.yes.note && <small>{s.yes.note}</small>}
+          </div>
+        </div>
+        <div class="dflow-down" aria-hidden="true">
+          <span class="dflow-arrow is-down"><span class="dflow-dash"></span></span>
+          <span class="dflow-word">{s.noWord ?? 'No'}</span>
+        </div>
+      </li>
+    ))}
+    <li class={`dflow-step dflow-end dflow-at-${steps.length}`}>
+      <div class={`dflow-a is-${end.tone}`}>
+        <span class="sr-only">{toneWord[end.tone]}: </span>
+        <strong>{end.label}</strong>
+        {end.note && <small>{end.note}</small>}
+      </div>
+    </li>
+  </ol>
+  <p class="flow-caption">{caption}</p>
+</figure>

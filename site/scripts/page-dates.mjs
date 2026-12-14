@@ -41,6 +41,10 @@ export function pageText(html) {
     // every policy and guide (SEO audit, session 90; commit 671aa30).
     .replace(/<nav class="docs-sections"[\s\S]*?<\/nav>/gi, ' ')
     .replace(/<aside class="docs-toc"[\s\S]*?<\/aside>/gi, ' ')
+    // A Learn article's "People also read" list (Learn.astro) is picked from the
+    // other articles: a new article changed it on every older one (s137), but
+    // their own words had not moved.
+    .replace(/<nav class="learn-more"[\s\S]*?<\/nav>/gi, ' ')
     .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, ' ')
     .replace(/<[^>]+>/g, ' ');
   return decode(`${title}\n${desc}\n${main}`).replace(/\s+/g, ' ').trim();
