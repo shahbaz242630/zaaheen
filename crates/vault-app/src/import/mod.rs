@@ -33,12 +33,13 @@ pub const SIMILAR_THRESHOLD: f32 = 0.93;
 /// Neighbours fetched per "similar" lookup before dropping retired ones.
 const SIMILAR_NEIGHBOURS: usize = 10;
 
-/// Comparison form of a saved text: lowercase, whitespace collapsed,
-/// trailing punctuation dropped. Applied to the NORMALIZED text, so "I like
-/// tea" and "The user likes tea." meet.
+/// Comparison form of a saved text: joiners and hidden characters dropped
+/// (s137: facts saved before joiners were kept still match), lowercase,
+/// whitespace collapsed, trailing punctuation dropped. Applied to the
+/// NORMALIZED text, so "I like tea" and "The user likes tea." meet.
 #[must_use]
 pub fn canonical(normalized: &str) -> String {
-    normalized
+    vault_connectors::import::flags::flag_view(normalized)
         .to_lowercase()
         .split_whitespace()
         .collect::<Vec<_>>()
@@ -145,6 +146,17 @@ mod tests {
             fingerprint("The user likes tea."),
             fingerprint("The user likes coffee.")
         );
+    }
+
+    #[test]
+    fn canonical_ignores_joiners_so_older_imports_still_match() {
+        // Before s137 every joiner was stripped at save; the same fact
+        // pasted now keeps its ZWNJ and must still be "imported before".
+        let kept =
+            "The user's name is \u{0645}\u{06CC}\u{200C}\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}";
+        let old = "The user's name is \u{0645}\u{06CC}\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}";
+        assert_eq!(fingerprint(kept), fingerprint(old));
+        assert_eq!(canonical("Likes\u{200F} tea"), canonical("Likes tea"));
     }
 
     #[test]
