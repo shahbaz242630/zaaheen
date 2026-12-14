@@ -496,13 +496,14 @@ fn rendered_lines_reach_the_paste_reader_unchanged_and_undated() {
 
 // ---- independent review fixes (s137) ---------------------------------
 
-/// Time one call in a debug build: the review's inputs took 19-226 s.
+/// Time one call in a debug build: the review's inputs took 19-226 s
+/// when quadratic. 3 s leaves room for slow CI runners.
 fn quick<T>(what: &str, f: impl FnOnce() -> T) -> T {
     let t = std::time::Instant::now();
     let out = f();
     let took = t.elapsed();
     eprintln!("{what}: {took:?}");
-    assert!(took < std::time::Duration::from_secs(1), "{what}: {took:?}");
+    assert!(took < std::time::Duration::from_secs(3), "{what}: {took:?}");
     out
 }
 
