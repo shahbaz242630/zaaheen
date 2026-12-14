@@ -51,6 +51,16 @@ The user can bring what another AI app remembers about them into Zaaheen, in the
 
 Facts without a date never overrule what the user already has, and reach you without an `as_of`. Nothing leaves the computer: the app reads the pasted answer itself.
 
+### Your AI coding tools
+
+Claude Code, Codex and Gemini CLI keep notes about the user on their computer. The app can bring those in too:
+
+1. **Memories** tab, click **Bring memories from another AI**, then choose **Your AI coding tools**.
+2. Choose the **Area** and click **Look for them**. The app says what it found, for example how many Claude Code notes from how many projects, and the user's instructions files.
+3. The same review, **Save** and **Undo this import** as above follow.
+
+What it reads: Claude Code's notes about the user and how they like to work, and the user's own instructions file for each of the three tools. Each instruction comes in as "How the user wants AI apps to work: ...". What it skips: notes about a project and reference notes (such as links), which are counted on the screen as not brought in. Nothing else on the computer is opened, nothing is run, and nothing leaves the computer. These facts come in without a date, so they never overrule what the user already has.
+
 ## Changing a memory
 
 The app has no edit button. To change a memory, you change it with `memory_update` (its id comes from `memory_read` or `memory_search`), or the user forgets it in the app and adds the new wording. Change a memory only when the user asks or a fact clearly changed; to add something new, save a new memory instead. The old wording waits in Recently deleted for 30 days.
