@@ -40,6 +40,13 @@ change() { # <name> <want> <files...>
 change "website only" false site/src/pages/x.astro
 change "website and a root notes file" false site/a.css HANDOFF.md
 change "website and a crate" true site/a.css crates/x/src/lib.rs
+change "the chat Worker only" false workers/ask/public/chat/chat.js
+change "the consulting Worker only" false workers/consulting/src/index.ts
+change "website and the chat Worker" false site/a.css workers/ask/src/text.ts
+change "the account Worker" true workers/account/src/index.ts
+change "the chat Worker and the account Worker" true workers/ask/a.ts workers/account/b.ts
+change "a folder named workers/askfoo" true workers/askfoo/x
+change "a file named workers/ask" true workers/ask
 change "a nested .md" true docs/guide.md
 change "the site workflow" true .github/workflows/site.yml
 change "a root file named site.txt" true site.txt

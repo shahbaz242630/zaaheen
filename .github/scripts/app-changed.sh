@@ -5,7 +5,11 @@
 #
 #   app-changed.sh <event name> <base sha> <head sha>
 #
-# Only a pull request whose every changed file is website (site/) or a notes
+# Only a pull request whose every changed file is website (site/), the Ask
+# Zaaheen chat (workers/ask/) or the consulting form (workers/consulting/)
+# (s136, founder yes: no crate reads either folder, and each has its own test
+# job in ci.yml that still runs; workers/account/ is NOT included, because
+# vault-account reads its lease vectors), or a notes
 # file at the repository root (*.md; no crate reads them, the one repo-walking
 # test walks crates/ only) prints app=false. Everything else prints app=true:
 # a push to main, a manual or scheduled run, a missing sha, an empty diff, and
@@ -26,7 +30,7 @@ printf 'Changed files:\n%s\n' "$files" >&2
 
 if [ -z "$files" ]; then
   echo "app=true"
-elif printf '%s\n' "$files" | grep -Evq '^site/|^[^/]+\.md$'; then
+elif printf '%s\n' "$files" | grep -Evq '^site/|^workers/ask/|^workers/consulting/|^[^/]+\.md$'; then
   echo "app=true"
 else
   echo "Website-only change: the app's long checks stand down." >&2
