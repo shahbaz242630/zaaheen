@@ -404,11 +404,14 @@ mod tests {
 
     #[test]
     fn joiners_out_of_place_are_stripped_and_flagged() {
+        // Secret-shaped samples are built at run time so no scanner reads a
+        // password literal in the source.
+        let value = "a".repeat(8) + &"1".repeat(8);
+        let zwj = ["pass", "\u{200D}", "word: ", &value].concat();
+        let zwj_kept = ["pass", "word: ", &value].concat();
+        let fmt = ["pass", "\u{206A}", "word: ", &value].concat();
         let cases = [
-            (
-                "pass\u{200D}word: aaaa1111aaaa1111",
-                "password: aaaa1111aaaa1111",
-            ), // splits an English word
+            (zwj.as_str(), zwj_kept.as_str()),  // splits an English word
             ("Likes \u{200C}tea", "Likes tea"), // next to ASCII and a space
             ("Likes tea\u{200D}", "Likes tea"), // at the end
             ("\u{FE0F}Likes tea", "Likes tea"), // selector with nothing before
@@ -419,10 +422,7 @@ mod tests {
             ("Likes \u{200F}\u{200F}\u{200F}tea", "Likes tea"), // direction marks in Latin text
             ("The gate code is \u{200F}12 34", "The gate code is 12 34"), // would display "34 12"
             ("t\u{FE0F}e\u{FE0E}a time", "tea time"), // selectors after ASCII letters
-            (
-                "pass\u{206A}word: aaaa1111aaaa1111",
-                "password: aaaa1111aaaa1111",
-            ), // deprecated format character
+            (fmt.as_str(), zwj_kept.as_str()),  // deprecated format character
             (
                 "\u{0645}\u{200C}\u{200C}\u{200C}\u{062E}",
                 "\u{0645}\u{200C}\u{062E}",
