@@ -52,7 +52,7 @@ export const CONSULTING_WHY_US = {
   title: 'Twenty years inside the work, and advice that fits it.',
   paras: [
     'Our founder spent twenty years in corporate operations: customer service, back office, sales, team management and business performance. We know what a busy desk looks like at month end, where the workarounds hide and why the last system was never used.',
-    "We turn what we see on site into maps, scores and recommendations that fit how your people actually work. We don't build or sell the tools. We tell you which ones fit your work, and why.",
+    "We turn what we see on site into maps, scores and recommendations that fit how your people actually work. We don't build, install or resell the tools. We tell you which ones fit your work, and why.",
   ],
   sign: 'From the Zaaheen founder',
 } as const;
@@ -60,12 +60,12 @@ export const CONSULTING_WHY_US = {
 export const CONSULTING_INDEPENDENT = {
   title: 'We work for you, not for any AI company.',
   not: [
-    'Sell or resell any AI product, software or hardware.',
+    'Install, resell or build AI systems for clients.',
     'Run an affiliate programme, or take referral fees, commissions or kickbacks from any provider.',
     'Act as a partner or reseller of any provider.',
   ],
   instead: [
-    'Our only income is the fee you pay us, so our advice is based only on what fits your business.',
+    'The only money we make from your assessment is the fee you pay us, so our advice is based only on what fits your business.',
     'If we name a product, it is because it fits your work, and you buy it directly from its maker.',
     'If you ask us to help afterwards, that is a separate, optional piece of work, and it never depends on which tools you choose.',
   ],
@@ -89,11 +89,11 @@ export const CONSULTING_FAQ = [
   { q: 'What do we get at the end of the assessment?', a: 'A written report and a read-out meeting with your team. Each team gets one of four verdicts, AI now, Automate without AI, Fix the process first or Leave as it is, with the reasons behind it. For every recommendation we give the effort, a cost range, the hours it saves each month, when it pays back, and where a person must stay in charge.' },
   { q: 'Is it right for small businesses in Dubai and the UAE?', a: 'It suits businesses from about twenty staff up to large companies with many departments. If your people spend their days copying, chasing, checking and answering the same questions, there is usually something to find. If you are smaller or unsure, the free call tells you honestly whether an assessment is worth it for you.' },
   { q: 'How do I know if my business is ready for AI?', a: 'Look at where your people spend their time. Work that reads, writes, sorts or answers at volume, where the data already exists, is usually a good candidate; work with too many exceptions, unclear ownership or missing data needs fixing first. The assessment answers this team by team, and the free call gives you a first honest view.' },
-  { q: 'Why choose Zaaheen, and how are you different from a large consultancy?', a: 'We come on site and sit with every role, from reception to the managing director, and our founder brings twenty years in corporate operations. We are independent: we do not build or sell tools and take no commissions, so our only income is your fee. Our four verdicts include Fix the process first and Leave as it is, because some work should stay with your people. You get one fixed written quote before we start.' },
+  { q: 'Why choose Zaaheen, and how are you different from a large consultancy?', a: 'We come on site and sit with every role, from reception to the managing director, and our founder brings twenty years in corporate operations. We are independent: we do not install, resell or build AI systems for clients and take no commissions, so the only money we make from your assessment is your fee. Our four verdicts include Fix the process first and Leave as it is, because some work should stay with your people. You get one fixed written quote before we start.' },
   { q: 'What happens to what we show you?', a: 'We sign a confidentiality agreement before the first visit. We record roles and processes, not names, and delete any name we come across. Interview notes are deleted 90 days after the report, unless you ask us in writing to keep them for follow-on work. For information about your staff, your company stays the controller and we act on its behalf under a data processing agreement. We also use AI tools on the notes, on the plan you choose; see the next question.' },
   { q: 'Do you use AI tools on our information?', a: 'Yes, and you choose how. We use AI tools to help analyse our interview notes and documents and draft the report, and you pick one of two plans when you sign. Personal plan, included in the fee: Claude (Anthropic) and ChatGPT (OpenAI) on paid accounts owned by our founder with the training setting switched off; these run on consumer terms, so we cannot guarantee what Anthropic or OpenAI do with data on their own systems. Business plan, AED 1,200 invoiced separately and refunded in full if you cancel before we open the account: Claude on a Claude Team business account set up for you, whose business terms say your data is not used for training. Under both, we remove names and personal details first, business figures such as volumes and costs may go in, and nothing is ever sent or published to a provider for training. The AI is not where the value lies: we listen to your people, map how the work really happens, and recommend from experience. If neither plan suits you, please decline our services.' },
-  { q: 'Do you sell or build the tools you recommend?', a: 'No. We do not sell, resell or build any AI product, software or hardware, and we are not a partner or reseller of any provider. We recommend what fits your work, whoever makes it, and you buy it directly from its maker.' },
-  { q: 'Do you earn anything from the providers you recommend?', a: 'No. We have no affiliate programme and take no referral fees, commissions or kickbacks from any provider. Our only income is the fee you pay us, so our advice is based only on what fits your business.' },
+  { q: 'Do you sell or build the tools you recommend?', a: 'No. We do not install, resell or build AI systems for clients, and we are not a partner or reseller of any provider. We recommend what fits your work, whoever makes it, and you buy it directly from its maker.' },
+  { q: 'Do you earn anything from the providers you recommend?', a: 'No. We have no affiliate programme and take no referral fees, commissions or kickbacks from any provider. The only money we make from your assessment is the fee you pay us, so our advice is based only on what fits your business.' },
   // Dubai AI Seal (s129 research, notes ai-assessment/RESEARCH-DUBAI-AI-SEAL-S129.md):
   // honest about our role; the Learn explainer covers the scheme itself.
   { q: 'Do you hold the Dubai AI Seal, and will the assessment help us get it?', a: 'No to both. The Dubai AI Seal is a classification for AI providers, run by the Dubai Centre for Artificial Intelligence, and we have no role in it. Our assessment is for businesses that want to use AI: it shows where AI fits your work before you choose a supplier, and you can check any supplier\'s seal on the scheme\'s own site.' },
