@@ -56,6 +56,7 @@ pub fn auto_memory_line(file_text: &str) -> AutoMemory {
 /// (raw text: hidden characters kept for the paste reader's flag).
 fn first_paragraph(body: &[RawLine]) -> String {
     let mut parts: Vec<String> = Vec::new();
+    let mut took_item = false;
     for line in body {
         let t = line.clean().trim();
         if parts.is_empty() && (t.is_empty() || is_heading(t)) {
@@ -70,7 +71,19 @@ fn first_paragraph(body: &[RawLine]) -> String {
         {
             break;
         }
-        parts.push(line.raw_of(list_item(t).unwrap_or(t)));
+        match list_item(t) {
+            Some(item) => {
+                // One fact: the first list item (a lead-in ending in `:`
+                // folds into it); a second item ends the paragraph.
+                let lead_in = clean_hidden(&parts.join(" ")).0.trim_end().ends_with(':');
+                if took_item || !(parts.is_empty() || lead_in) {
+                    break;
+                }
+                took_item = true;
+                parts.push(line.raw_of(item));
+            }
+            None => parts.push(line.raw_of(t)), // a soft wrap
+        }
     }
     clean_inline(&parts.join(" "))
 }
@@ -189,5 +202,6 @@ fn unquote(v: &str) -> String {
     if v.len() >= 2 && v.starts_with('\'') && v.ends_with('\'') {
         return v[1..v.len() - 1].replace("''", "'");
     }
-    v.to_string()
+    // A plain value ends at a comment (`type: feedback # why`).
+    v.split(" #").next().unwrap_or(v).trim_end().to_string()
 }

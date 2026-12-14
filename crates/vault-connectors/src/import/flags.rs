@@ -147,10 +147,12 @@ pub fn clean_hidden(raw: &str) -> (String, bool) {
 #[must_use]
 pub fn hidden_mask(raw: &str) -> Vec<bool> {
     let chars: Vec<char> = raw.chars().collect();
-    let mut out: Vec<char> = Vec::with_capacity(chars.len());
+    let mut prev: Option<char> = None; // last character kept
+                                       // Last kept character that is neither whitespace nor ASCII punctuation
+                                       // (kept as it goes: a backwards scan per mark was quadratic).
+    let mut back: Option<char> = None;
     let mut mask = Vec::with_capacity(chars.len());
     for (i, &c) in chars.iter().enumerate() {
-        let prev = out.last().copied(); // last character kept
         let next = chars.get(i + 1).copied();
         let wide = |x: Option<char>| x.is_some_and(|x| is_base(x) && !x.is_ascii());
         let keep = if is_hidden(c) {
@@ -171,18 +173,16 @@ pub fn hidden_mask(raw: &str) -> Vec<bool> {
                             && wide(next))
                 }
                 _ => {
-                    let back = out
-                        .iter()
-                        .rev()
-                        .find(|x| !x.is_whitespace() && !x.is_ascii_punctuation())
-                        .copied();
                     !prev.is_some_and(is_direction_mark)
                         && (next.is_some_and(is_rtl) || back.is_some_and(is_rtl))
                 }
             }
         };
         if keep {
-            out.push(c);
+            prev = Some(c);
+            if !c.is_whitespace() && !c.is_ascii_punctuation() {
+                back = Some(c);
+            }
         }
         mask.push(keep);
     }

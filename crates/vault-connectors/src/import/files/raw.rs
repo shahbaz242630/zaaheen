@@ -51,9 +51,9 @@ impl RawLine {
     /// The raw index of the kept character at `clean` byte offset `at`
     /// (the end of the line for the end of `clean`).
     fn raw_index(&self, at: usize) -> usize {
+        let k = self.clean_starts.partition_point(|(b, _)| *b < at);
         self.clean_starts
-            .iter()
-            .find(|(b, _)| *b >= at)
+            .get(k)
             .map_or(self.chars.len(), |(_, i)| *i)
     }
 
@@ -82,7 +82,7 @@ impl RawLine {
     }
 
     /// The line with only the cleaned ranges given kept (hidden characters
-    /// all stay, for the flag).
+    /// all stay, for the flag). `ranges` must be sorted and not overlap.
     pub(super) fn select(&self, ranges: &[(usize, usize)]) -> Self {
         let mut keep_char = vec![false; self.chars.len()];
         for (i, k) in self.keep.iter().enumerate() {
@@ -90,8 +90,14 @@ impl RawLine {
                 keep_char[i] = true;
             }
         }
+        // `ranges` are sorted and apart (one cursor; a search per character
+        // was quadratic on a line full of comments).
+        let mut r = 0;
         for (b, i) in &self.clean_starts {
-            if ranges.iter().any(|(s, e)| (*s..*e).contains(b)) {
+            while ranges.get(r).is_some_and(|(_, end)| end <= b) {
+                r += 1;
+            }
+            if ranges.get(r).is_some_and(|(start, _)| start <= b) {
                 keep_char[*i] = true;
             }
         }

@@ -3,7 +3,9 @@
 //! comments, tables, pictures, rules, tags, `@imports` and headings go.
 
 use super::super::flags::clean_hidden;
-use super::inline::{clean_inline, is_heading, list_item, quote_body};
+use super::inline::{
+    clean_inline, code_ranges, in_ranges, is_heading, list_item, quote_body, Links,
+};
 use super::raw::RawLine;
 use super::{finish_line, raw_lines, MAX_LINES, PREFIX};
 
@@ -15,7 +17,12 @@ use super::{finish_line, raw_lines, MAX_LINES, PREFIX};
 pub fn instruction_lines(markdown: &str) -> Vec<String> {
     let lines = raw_lines(markdown);
     let body = skip_front_matter(&lines);
-    let mut b = Builder::default();
+    let mut b = Builder {
+        // The file's start counts as a blank line (indented code there is
+        // code, not a fact).
+        prev_blank: true,
+        ..Builder::default()
+    };
     let mut fence: Option<(char, usize)> = None;
     let mut in_comment = false;
     let mut in_code = false;
@@ -206,13 +213,7 @@ impl Builder {
             if ends_with_colon(&text) {
                 self.item_leads.push((indent, text));
             } else {
-                let mut parts: Vec<&str> = Vec::new();
-                if let Some(l) = &self.lead {
-                    parts.push(l);
-                }
-                parts.extend(self.item_leads.iter().map(|(_, t)| t.as_str()));
-                parts.push(&text);
-                self.emit(&parts.join(" "));
+                self.emit(&self.with_leads(&text));
             }
         }
         if !self.para.is_empty() {
@@ -220,7 +221,7 @@ impl Builder {
             self.para.clear();
             if self.para_in_list {
                 // A further paragraph of a list item keeps the list's lead.
-                self.emit(&text);
+                self.emit(&self.with_leads(&text));
             } else if ends_with_colon(&text) {
                 self.lead = Some(text);
                 self.item_leads.clear();
@@ -230,6 +231,17 @@ impl Builder {
                 self.emit(&text);
             }
         }
+    }
+
+    /// `text` after the lead-ins in force (`For each task: <text>`).
+    fn with_leads(&self, text: &str) -> String {
+        let mut parts: Vec<&str> = Vec::new();
+        if let Some(l) = &self.lead {
+            parts.push(l);
+        }
+        parts.extend(self.item_leads.iter().map(|(_, t)| t.as_str()));
+        parts.push(text);
+        parts.join(" ")
     }
 
     fn emit(&mut self, text: &str) {
@@ -271,25 +283,31 @@ fn ends_with_colon(text: &str) -> bool {
 }
 
 /// The byte ranges of `line` outside `<!-- ... -->`, and whether a comment
-/// is still open at the end of the line.
+/// is still open at the end of the line. A `<!--` inside a code span
+/// (`` `<!--` ``) opens nothing.
 fn comment_free(line: &str, mut open: bool) -> (Vec<(usize, usize)>, bool) {
+    let code = code_ranges(line);
     let mut kept = Vec::new();
     let mut at = 0;
+    let mut search = 0; // where to look for the next `<!--`
     loop {
         let rest = &line[at..];
         if open {
             match rest.find("-->") {
                 Some(end) => {
                     at += end + 3;
+                    search = at;
                     open = false;
                 }
                 None => return (kept, true),
             }
         } else {
-            match rest.find("<!--") {
+            match line[search..].find("<!--").map(|p| search + p) {
+                Some(start) if in_ranges(&code, start) => search = start + 4,
                 Some(start) => {
-                    kept.push((at, at + start));
-                    at += start + 4;
+                    kept.push((at, start));
+                    at = start + 4;
+                    search = at;
                     open = true;
                 }
                 None => {
@@ -322,6 +340,9 @@ fn is_table_delimiter(t: &str) -> bool {
 /// an `@import`, hashtags, or no letters or digits at all.
 fn is_junk(t: &str) -> bool {
     let t = t.trim();
+    if !t.chars().any(char::is_alphanumeric) {
+        return true;
+    }
     if t.starts_with('@') && !t.contains(char::is_whitespace) {
         return true; // `@~/.claude/rules.md`
     }
@@ -370,18 +391,22 @@ fn is_tags_only(t: &str) -> bool {
 /// The text with every `[..](..)`, `![..](..)`, `<http..>` and bare URL
 /// removed (to tell a link-only line).
 fn remove_link_spans(t: &str) -> String {
+    let links = Links::new(t);
     let mut out = String::new();
-    let mut rest = t;
-    while let Some(open) = rest.find('[') {
-        out.push_str(&rest[..open]);
-        match link_end(&rest[open..]) {
-            Some(len) => rest = &rest[open + len..],
-            None => {
-                out.push('[');
-                rest = &rest[open + 1..];
+    let mut copied = 0;
+    let mut pos = 0;
+    while let Some(off) = t[pos..].find('[') {
+        let open = pos + off;
+        match links.at(t, open) {
+            Some((_, end)) => {
+                out.push_str(&t[copied..open]);
+                copied = end;
+                pos = end;
             }
+            None => pos = open + 1,
         }
     }
+    let rest = &t[copied..];
     out.push_str(rest);
     out.split_whitespace()
         .filter(|w| {
@@ -392,37 +417,4 @@ fn remove_link_spans(t: &str) -> String {
         })
         .collect::<Vec<_>>()
         .join(" ")
-}
-
-/// Longest link looked for, in bytes: a scan per `[` must stay short, or a
-/// line of brackets would take quadratic time.
-const MAX_LINK_BYTES: usize = 512;
-
-/// Length of `[text](url)` (nested brackets allowed, for badges) at the
-/// start of `s`, at most [`MAX_LINK_BYTES`] long.
-pub(super) fn link_end(s: &str) -> Option<usize> {
-    let mut depth = 0usize;
-    let mut close = None;
-    for (i, c) in s.char_indices().take_while(|(i, _)| *i < MAX_LINK_BYTES) {
-        match c {
-            '[' => depth += 1,
-            ']' => {
-                depth = depth.checked_sub(1)?;
-                if depth == 0 {
-                    close = Some(i);
-                    break;
-                }
-            }
-            _ => {}
-        }
-    }
-    let close = close?;
-    let after = &s[close + 1..];
-    let url = after.strip_prefix('(')?;
-    let end = url
-        .char_indices()
-        .take_while(|(i, _)| close + 2 + i < MAX_LINK_BYTES)
-        .find(|(_, c)| *c == ')')?
-        .0;
-    Some(close + 2 + end + 1)
 }

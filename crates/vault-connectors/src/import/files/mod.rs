@@ -230,7 +230,9 @@ fn seen_text(line: &str) -> String {
 /// cleaned text (no list mark or date taken from it).
 fn finish_line(line: &str) -> Option<String> {
     let collapsed = line.split_whitespace().collect::<Vec<_>>().join(" ");
-    let t = trim_line_ends(&collapsed);
+    // A leading byte-order mark (a file's encoding mark) goes: on the first
+    // line of the text the paste reader would drop it unflagged anyway.
+    let t = trim_line_ends(trim_line_ends(&collapsed).trim_start_matches('\u{FEFF}'));
     let seen = seen_text(t);
     if !seen.chars().any(char::is_alphanumeric)
         || t.contains(LINE_BREAKS)

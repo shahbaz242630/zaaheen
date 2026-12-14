@@ -1,7 +1,54 @@
 //! Markdown pieces shared by instruction files and auto-memory notes:
 //! inline marks, list markers, block quotes and headings.
 
-use super::markdown::link_end;
+/// Longest link looked for, in bytes.
+const MAX_LINK_BYTES: usize = 512;
+
+/// Where the links of a text are, found in one pass (a scan per `[` was
+/// quadratic on a line of brackets): each `[`'s matching `]`, and the next
+/// `)` after every position.
+pub(super) struct Links {
+    close: Vec<usize>,
+    next_paren: Vec<usize>,
+}
+
+impl Links {
+    pub(super) fn new(s: &str) -> Self {
+        let b = s.as_bytes();
+        let mut close = vec![usize::MAX; b.len()];
+        let mut open = Vec::new();
+        for (i, c) in b.iter().enumerate() {
+            match c {
+                b'[' => open.push(i),
+                b']' => {
+                    if let Some(o) = open.pop() {
+                        close[o] = i;
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut next_paren = vec![usize::MAX; b.len() + 1];
+        for i in (0..b.len()).rev() {
+            next_paren[i] = if b[i] == b')' { i } else { next_paren[i + 1] };
+        }
+        Self { close, next_paren }
+    }
+
+    /// The `]` of `[text](url)` starting at byte `at`, and the link's end
+    /// (exclusive), when it is one of at most [`MAX_LINK_BYTES`].
+    pub(super) fn at(&self, s: &str, at: usize) -> Option<(usize, usize)> {
+        let close = *self.close.get(at)?;
+        if close == usize::MAX || s.as_bytes().get(close + 1) != Some(&b'(') {
+            return None;
+        }
+        let paren = *self.next_paren.get(close + 2)?;
+        if paren == usize::MAX || paren + 1 - at > MAX_LINK_BYTES {
+            return None;
+        }
+        Some((close, paren + 1))
+    }
+}
 
 /// A Markdown heading: 1-6 `#` then a space or the end of the line.
 pub(super) fn is_heading(t: &str) -> bool {
@@ -16,8 +63,10 @@ pub(super) fn list_item(t: &str) -> Option<&str> {
         .iter()
         .find_map(|m| t.strip_prefix(m))
         .or_else(|| {
+            // At most three digits, as the paste reader: "2015. Moved to
+            // Dubai" keeps its year.
             let digits = t.chars().take_while(char::is_ascii_digit).count();
-            if (1..=9).contains(&digits) {
+            if (1..=3).contains(&digits) {
                 let r = &t[digits..];
                 r.strip_prefix(". ").or_else(|| r.strip_prefix(") "))
             } else {
@@ -75,7 +124,7 @@ pub(super) fn clean_inline(text: &str) -> String {
 }
 
 /// Byte ranges of the code spans in `s`.
-fn code_ranges(s: &str) -> Vec<(usize, usize)> {
+pub(super) fn code_ranges(s: &str) -> Vec<(usize, usize)> {
     let mut ranges = Vec::new();
     let mut at = 0;
     for (i, piece) in split_code_spans(s).iter().enumerate() {
@@ -121,36 +170,35 @@ fn split_code_spans(text: &str) -> Vec<String> {
 
 /// `![alt](url)` and `[![badge](img)](url)` removed; `[text](url)` → text.
 fn links_to_text(s: &str) -> String {
+    let links = Links::new(s);
+    let b = s.as_bytes();
     let mut out = String::new();
-    let mut rest = s;
-    while let Some(open) = rest.find('[') {
-        let image = rest[..open].ends_with('!');
-        let before = if image {
-            &rest[..open - 1]
-        } else {
-            &rest[..open]
-        };
-        out.push_str(before);
-        let span = &rest[open..];
-        match link_end(span) {
-            Some(len) => {
-                let label = &span[1..span[..len].rfind("](").unwrap_or(1)];
+    let mut copied = 0;
+    let mut pos = 0;
+    while let Some(off) = s[pos..].find('[') {
+        let open = pos + off;
+        match links.at(s, open) {
+            Some((close, end)) => {
+                let image = open > copied && b[open - 1] == b'!';
+                out.push_str(&s[copied..if image { open - 1 } else { open }]);
+                let label = &s[open + 1..close];
                 if !image && !label.contains("![") {
                     out.push_str(&links_to_text(label));
                 }
-                rest = &span[len..];
+                copied = end;
+                pos = end;
             }
-            None => {
-                if image {
-                    out.push('!');
-                }
-                out.push('[');
-                rest = &span[1..];
-            }
+            None => pos = open + 1,
         }
     }
-    out.push_str(rest);
+    out.push_str(&s[copied..]);
     out
+}
+
+/// Whether byte `at` is inside one of the sorted `ranges`.
+pub(super) fn in_ranges(ranges: &[(usize, usize)], at: usize) -> bool {
+    let i = ranges.partition_point(|(_, end)| *end <= at);
+    ranges.get(i).is_some_and(|(start, _)| *start <= at)
 }
 
 /// Remove emphasis marks `mark x mark`: the opening mark is followed by a
@@ -159,7 +207,7 @@ fn links_to_text(s: &str) -> String {
 /// `2 * 3 * 4` and `snake_case_name` keep theirs.
 fn strip_pairs(s: &str, mark: &str) -> String {
     let code = code_ranges(s);
-    let in_code = |at: usize| code.iter().any(|(a, b)| (*a..*b).contains(&at));
+    let in_code = |at: usize| in_ranges(&code, at);
     let mut out = String::new();
     let mut from = 0; // bytes of `s` already copied to `out`
     let mut search = 0;

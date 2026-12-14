@@ -107,12 +107,9 @@ fn a_user_note_the_paste_reader_would_change_is_skipped_not_altered() {
         auto_memory_line(fb),
         AutoMemory::Line(p("2024-05-01 - Prefers tea"))
     );
-    // A list paragraph is joined, its marks dropped.
+    // A list gives its first item only (review M5), mark dropped.
     let list = "---\ntype: user\n---\n- Likes tea\n- Likes chess";
-    assert_eq!(
-        auto_memory_line(list),
-        AutoMemory::Line("Likes tea Likes chess".into())
-    );
+    assert_eq!(auto_memory_line(list), AutoMemory::Line("Likes tea".into()));
 }
 
 // ---- instruction files ------------------------------------------------
@@ -441,9 +438,9 @@ fn render_uses_the_real_line_limit() {
 
 #[test]
 fn a_file_with_three_secret_lines_is_left_out_whole() {
-    let env = ["STRIPE_SECRET", "_KEY=xxxx"].concat();
-    let tok = ["GITHUB", "_TOKEN=xxxx"].concat();
-    let pass = ["DB_PASS", "WORD=xxxx"].concat();
+    let env = ["STRIPE_SECRET", "_KEY=hunter2"].concat();
+    let tok = ["GITHUB", "_TOKEN=hunter2"].concat();
+    let pass = ["DB_PASS", "WORD=hunter2"].concat();
     let two = format!("Use {env}.\n\nUse {tok}.\n\nBe brief.");
     let three = format!("{two}\n\nUse {pass}.");
     let r = render(&[
@@ -495,6 +492,117 @@ fn rendered_lines_reach_the_paste_reader_unchanged_and_undated() {
         ]
     );
     assert!(c.iter().all(|c| c.date.is_none()));
+}
+
+// ---- independent review fixes (s137) ---------------------------------
+
+/// Time one call in a debug build: the review's inputs took 19-226 s.
+fn quick<T>(what: &str, f: impl FnOnce() -> T) -> T {
+    let t = std::time::Instant::now();
+    let out = f();
+    let took = t.elapsed();
+    eprintln!("{what}: {took:?}");
+    assert!(took < std::time::Duration::from_secs(1), "{what}: {took:?}");
+    out
+}
+
+#[test]
+fn a_comment_dense_line_is_linear_review_h1() {
+    let line = "a<!---->".repeat(256 * 1024 / 8);
+    let out = quick("h1 comments", || instruction_lines(&line));
+    assert_eq!(out.len(), 1);
+}
+
+#[test]
+fn direction_marks_after_spaces_are_linear_review_m1() {
+    let text = format!("a{}", " \u{200E}".repeat(65_536));
+    let (clean, removed) = quick("m1 marks", || crate::import::flags::clean_hidden(&text));
+    assert!(removed && clean.starts_with('a'));
+}
+
+#[test]
+fn a_line_of_brackets_is_linear_review_m2() {
+    let line = "[".repeat(256 * 1024);
+    let out = quick("m2 brackets", || instruction_lines(&line));
+    assert!(out.is_empty());
+    // Links that never close: the link search itself stays linear (the
+    // line's flag checks, not timed here, read every byte).
+    let links = "[a](".repeat(64 * 1024);
+    let plain = quick("m2 open links", || inline::clean_inline(&links));
+    assert_eq!(plain.len(), links.len());
+}
+
+#[test]
+fn a_comment_opener_in_code_opens_nothing_review_m3() {
+    let md = "Use `<!--` for HTML comments.\n\nKeep this line.";
+    assert_eq!(
+        instruction_lines(md),
+        vec![p("Use `<!--` for HTML comments."), p("Keep this line.")]
+    );
+}
+
+#[test]
+fn a_year_is_not_a_list_number_review_m4() {
+    let note = "---\ntype: user\n---\n2015. Moved to Dubai\n";
+    assert_eq!(
+        auto_memory_line(note),
+        AutoMemory::Line("2015. Moved to Dubai".into())
+    );
+    assert_eq!(
+        instruction_lines("2015. Moved to Dubai"),
+        vec![p("2015. Moved to Dubai")]
+    );
+    assert_eq!(
+        instruction_lines("12. Twelfth rule"),
+        vec![p("Twelfth rule")]
+    );
+}
+
+#[test]
+fn a_note_list_gives_its_first_item_review_m5() {
+    let note = "---\ntype: feedback\n---\nPrefers:\n- short answers\n  in plain words\n- tables\n";
+    assert_eq!(
+        auto_memory_line(note),
+        AutoMemory::Line(p("Prefers: short answers in plain words"))
+    );
+    let note = "---\ntype: feedback\n---\nUse tabs.\n- not this\n";
+    assert_eq!(auto_memory_line(note), AutoMemory::Line(p("Use tabs.")));
+}
+
+#[test]
+fn indented_code_at_the_start_is_code_review_l1() {
+    assert_eq!(
+        instruction_lines("    cargo test --all\n\nText."),
+        vec![p("Text.")]
+    );
+}
+
+#[test]
+fn a_leading_byte_order_mark_does_not_hide_the_flag_review_l4() {
+    let flagged = "\u{FEFF}---\ntype: user\n---\n\u{FEFF}The user likes t\u{200B}ea\n";
+    let plain = "\u{FEFF}---\ntype: user\n---\n\u{FEFF}The user likes coffee\n";
+    for (note, hidden) in [(flagged, true), (plain, false)] {
+        let r = render(&[file(FileKind::AutoMemory, "p", "a.md", note)]);
+        assert!(!r.text.starts_with('\u{FEFF}'), "{:?}", r.text);
+        let c = parse(&r.text, today()).unwrap();
+        assert_eq!(c.len(), 1);
+        assert_eq!(c[0].flags.contains(&Flag::HiddenCharacters), hidden);
+    }
+}
+
+#[test]
+fn a_comment_after_a_plain_value_is_dropped_review_l5() {
+    let note = "---\ntype: feedback # how to work\ndescription: Short # not this\n---\n";
+    assert_eq!(auto_memory_line(note), AutoMemory::Line(p("Short")));
+}
+
+#[test]
+fn a_further_item_paragraph_keeps_the_lead_review_l6() {
+    let md = "Rules:\n- one\n\n  more about one\n- two";
+    assert_eq!(
+        instruction_lines(md),
+        vec![p("Rules: one"), p("Rules: more about one"), p("Rules: two")]
+    );
 }
 
 mod props {
@@ -574,20 +682,16 @@ mod props {
             };
             let c = parse(&r.text, today()).unwrap();
             prop_assert_eq!(c.len(), rendered.len());
-            for (i, (cand, line)) in c.iter().zip(&rendered).enumerate() {
+            for (cand, line) in c.iter().zip(&rendered) {
                 // The reader shows the line's cleaned text, and flags it
-                // exactly when it held hidden characters (a byte-order mark
-                // opening the whole text is dropped unflagged, as in step 1).
+                // exactly when it held hidden characters (no line starts
+                // with a byte-order mark, which the reader drops unflagged).
                 let seen = seen_text(line);
                 prop_assert_eq!(cand.text.as_str(), seen.as_str());
-                let as_read = if i == 0 {
-                    line.strip_prefix('\u{FEFF}').unwrap_or(line)
-                } else {
-                    line
-                };
+                prop_assert!(!line.starts_with('\u{FEFF}'), "{:?}", line);
                 prop_assert_eq!(
                     cand.flags.contains(&Flag::HiddenCharacters),
-                    clean_hidden(trim_line_ends(as_read)).1
+                    clean_hidden(trim_line_ends(line)).1
                 );
                 prop_assert!(cand.date.is_none());
                 prop_assert!(

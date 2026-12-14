@@ -5,13 +5,15 @@
 
 /// `true` when the text carries one of the developer secret shapes.
 pub(super) fn is_dev_secret(text: &str) -> bool {
-    text.split_whitespace().any(|w| {
-        has_url_password(w) || has_connection_secret(w) || is_env_secret(w) || has_token_prefix(w)
-    })
+    has_env_secret(text)
+        || text
+            .split_whitespace()
+            .any(|w| has_url_password(w) || has_connection_secret(w) || has_token_prefix(w))
 }
 
-/// `scheme://user:password@host`: a URL whose user part carries a password.
-/// `postgres://localhost/db` and `https://user@host` have none.
+/// `scheme://user:password@host` (or `redis://:password@host`): a URL whose
+/// user part carries a password. `postgres://localhost/db` and
+/// `https://user@host` have none.
 fn has_url_password(word: &str) -> bool {
     let Some(start) = word.find("://") else {
         return false;
@@ -23,7 +25,7 @@ fn has_url_password(word: &str) -> bool {
     };
     authority[..at]
         .split_once(':')
-        .is_some_and(|(user, pass)| !user.is_empty() && !pass.is_empty())
+        .is_some_and(|(_, pass)| !pass.is_empty())
 }
 
 /// Keys of a connection string whose value is a secret.
@@ -48,15 +50,48 @@ fn has_connection_secret(word: &str) -> bool {
 }
 
 /// Name endings of an environment variable that holds a secret.
-const ENV_ENDINGS: [&str; 4] = ["_key", "_secret", "_token", "_password"];
+const ENV_ENDINGS: [&str; 7] = [
+    "_key",
+    "_secret",
+    "_token",
+    "_password",
+    "_pass",
+    "_pwd",
+    "_apikey",
+];
 
-/// `STRIPE_SECRET_KEY=value`, `export GITHUB_TOKEN="value"`: a variable
-/// whose name ends in `_KEY`, `_SECRET`, `_TOKEN` or `_PASSWORD`, set to a
-/// value. A reference (`$X`, `%X%`) or a placeholder (`<your key>`) is not.
-fn is_env_secret(word: &str) -> bool {
-    let Some((name, value)) = word.split_once('=') else {
-        return false;
-    };
+/// Names that end like a secret but are not one (database and cache keys).
+const NOT_SECRET_ENDINGS: [&str; 5] = [
+    "sort_key",
+    "primary_key",
+    "foreign_key",
+    "partition_key",
+    "cache_key",
+];
+
+/// `STRIPE_SECRET_KEY=value`, `export GITHUB_TOKEN="value"`,
+/// `DB_PASSWORD = value`, `api_key: value`: a variable whose name ends in
+/// `_KEY`, `_SECRET`, `_TOKEN`, `_PASSWORD`, `_PASS`, `_PWD` or `_APIKEY`,
+/// set to a value. A reference (`$X`, `%X%`), a placeholder (`<your key>`,
+/// `xxxx`, `your-key`) or a public key name is not.
+fn has_env_secret(text: &str) -> bool {
+    let words: Vec<&str> = text.split_whitespace().collect();
+    words.iter().enumerate().any(|(i, w)| {
+        let next = |k: usize| words.get(i + k).copied().unwrap_or("");
+        if let Some((name, value)) = w.split_once('=') {
+            return env_pair(name, value);
+        }
+        if let Some(name) = w.strip_suffix(':') {
+            // `api_key: value` reads like prose too ("api_key: to your
+            // own"), so here the value must hold more than letters.
+            let v = next(1);
+            return v.chars().any(|c| !c.is_alphabetic()) && env_pair(name, v);
+        }
+        next(1) == "=" && env_pair(w, next(2))
+    })
+}
+
+fn env_pair(name: &str, value: &str) -> bool {
     let name = name.trim_start_matches(['"', '\'', '`']);
     let value = value.trim_matches(|c: char| matches!(c, '"' | '\'' | '`' | ',' | ';'));
     let lower = name.to_ascii_lowercase();
@@ -65,13 +100,19 @@ fn is_env_secret(word: &str) -> bool {
         && ENV_ENDINGS
             .iter()
             .any(|e| lower.ends_with(e) && lower.len() > e.len())
+        && !NOT_SECRET_ENDINGS.iter().any(|e| lower.ends_with(e))
+        && !lower.contains("public")
+        && !lower.contains("publishable")
         && !value.is_empty()
         && !is_placeholder(value)
 }
 
-/// A value that only points at a secret kept elsewhere.
+/// A value that only points at a secret kept elsewhere, or stands in for
+/// one (`xxxx`, `...`, `your-api-key`).
 fn is_placeholder(value: &str) -> bool {
     value.starts_with(['$', '%', '<', '{', '['])
+        || value.chars().all(|c| matches!(c, '.' | 'x' | 'X'))
+        || value.to_ascii_lowercase().starts_with("your")
 }
 
 /// Case-sensitive token prefixes with the length and alphabet of the real
@@ -129,17 +170,17 @@ mod tests {
 
     #[test]
     fn connection_string_secrets() {
-        let ado = fake(&["Server=db;User", " Id=sa;Pass", "word=xxxx;"], "");
+        let ado = fake(&["Server=db;User", " Id=sa;Pass", "word=hunter2;"], "");
         assert!(is_secret_like(&ado));
         let azure = fake(
             &[
                 "DefaultEndpointsProtocol=https;AccountName=x;Account",
-                "Key=xxxx",
+                "Key=hunter2",
             ],
             "",
         );
         assert!(is_secret_like(&azure));
-        let bus = fake(&["Endpoint=sb://x/,SharedAccess", "Key=xxxx"], "");
+        let bus = fake(&["Endpoint=sb://x/,SharedAccess", "Key=hunter2"], "");
         assert!(is_secret_like(&bus));
         assert!(!is_secret_like(
             "The user rotates the AccountKey, SharedAccessKey and Password monthly"
@@ -153,10 +194,10 @@ mod tests {
     #[test]
     fn env_lines() {
         for s in [
-            fake(&["STRIPE_SECRET", "_KEY=xxxx"], ""),
-            fake(&["export GITHUB", "_TOKEN=\"xxxx\""], ""),
-            fake(&["DB_PASS", "WORD=xxxx"], ""),
-            fake(&["APP_SEC", "RET='xxxx'"], ""),
+            fake(&["STRIPE_SECRET", "_KEY=hunter2"], ""),
+            fake(&["export GITHUB", "_TOKEN=\"hunter2\""], ""),
+            fake(&["DB_PASS", "WORD=hunter2"], ""),
+            fake(&["APP_SEC", "RET='hunter2'"], ""),
         ] {
             assert!(is_secret_like(&s), "{s:?}");
         }
@@ -170,6 +211,54 @@ mod tests {
             "_KEY=value",
         ] {
             assert!(!is_secret_like(s), "{s:?}");
+        }
+    }
+
+    #[test]
+    fn more_secret_shapes_review_l2() {
+        for s in [
+            fake(&["redis://", ":", "hunter2", "@cache:6379"], ""),
+            fake(&["SMTP_PA", "SS=hunter2"], ""),
+            fake(&["DB_PW", "D=hunter2"], ""),
+            fake(&["MAPS_API", "KEY=hunter2"], ""),
+            fake(&["api", "_key: hunter2"], ""),
+            fake(&["DB_PASS", "WORD = hunter2"], ""),
+        ] {
+            assert!(is_secret_like(&s), "{s:?}");
+        }
+        for s in [
+            "redis://localhost:6379/0",
+            "redis://:@cache:6379",
+            "Set api_key: to your own",
+            "DB_PASSWORD = $DB_PASSWORD",
+        ] {
+            assert!(!is_secret_like(s), "{s:?}");
+        }
+    }
+
+    #[test]
+    fn key_names_and_placeholders_that_are_not_secrets_review_l3() {
+        for s in [
+            "SORT_KEY=date",
+            "PRIMARY_KEY=id",
+            "FOREIGN_KEY=user_id",
+            "DYNAMO_PARTITION_KEY=pk",
+            "CACHE_KEY=v2",
+            "STRIPE_PUBLISHABLE_KEY=pk_demo",
+            "NEXT_PUBLIC_API_KEY=demo",
+            "API_KEY=xxxx",
+            "API_KEY=...",
+            "API_KEY=your-api-key",
+            "API_TOKEN=YOUR_TOKEN_HERE",
+        ] {
+            assert!(!is_secret_like(s), "{s:?}");
+        }
+        for s in [
+            fake(&["STRIPE_SECRET", "_KEY=hunter2"], ""),
+            fake(&["SESSION_SEC", "RET=hunter2"], ""),
+            fake(&["SIGNING_K", "EY=hunter2"], ""),
+        ] {
+            assert!(is_secret_like(&s), "{s:?}");
         }
     }
 
@@ -202,10 +291,10 @@ mod tests {
         let url = fake(&["https://u", ":", "xxxx", "@host/"], "");
         assert!(super::has_url_password(&url));
         assert!(super::has_connection_secret(&fake(
-            &["a=1;Pass", "word=x"],
+            &["a=1;Pass", "word=h2"],
             ""
         )));
-        assert!(super::is_env_secret(&fake(&["MY_TOK", "EN=x"], "")));
+        assert!(super::has_env_secret(&fake(&["MY_TOK", "EN=h2"], "")));
         for (p, n) in [("SG.", 40), ("npm_", 30), ("pypi-", 40), ("ya29.", 30)] {
             assert!(super::has_token_prefix(&format!("{p}{}", body(n))), "{p}");
             assert!(
