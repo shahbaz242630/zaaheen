@@ -70,11 +70,7 @@ pub fn parse(text: &str, today: NaiveDate) -> Result<Vec<Candidate>, PasteError>
     }
     // A leading byte-order mark is an encoding artefact, not hidden content.
     let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
-    // Every line break counts: CRLF, lone CR (old Mac), NEL, LS, PS.
-    let lines: Vec<&str> = text
-        .split("\r\n")
-        .flat_map(|chunk| chunk.split(['\n', '\r', '\u{0085}', '\u{2028}', '\u{2029}']))
-        .collect();
+    let lines = split_lines(text);
     let (from, to) = fenced_block(&lines).unwrap_or((0, lines.len()));
 
     let mut out = Vec::new();
@@ -91,13 +87,31 @@ pub fn parse(text: &str, today: NaiveDate) -> Result<Vec<Candidate>, PasteError>
     Ok(out)
 }
 
+/// Every character that ends a line. The paste parser and the file reader
+/// (`files`) split on exactly these, so a rendered file line can never hold
+/// a break the parser would see (ADR-126 D-4 output safety).
+pub const LINE_BREAKS: [char; 5] = ['\n', '\r', '\u{0085}', '\u{2028}', '\u{2029}'];
+
+/// Split text into lines on every line break: CRLF, lone CR (old Mac), LF,
+/// NEL, LS, PS. CRLF counts as one break.
+#[must_use]
+pub fn split_lines(text: &str) -> Vec<&str> {
+    text.split("\r\n")
+        .flat_map(|chunk| chunk.split(LINE_BREAKS))
+        .collect()
+}
+
+/// `true` when a line opens or closes a fenced code block for [`parse`].
+#[must_use]
+pub fn is_fence_line(line: &str) -> bool {
+    let t = line.trim();
+    t.starts_with("```") || t.starts_with("~~~")
+}
+
 /// The line range inside the first fenced code block, if there is one. An
 /// unclosed fence runs to the end. Lines are 0-based, end exclusive.
 fn fenced_block(lines: &[&str]) -> Option<(usize, usize)> {
-    let is_fence = |l: &&str| {
-        let t = l.trim();
-        t.starts_with("```") || t.starts_with("~~~")
-    };
+    let is_fence = |l: &&str| is_fence_line(l);
     let open = lines.iter().position(is_fence)?;
     let close = lines[open + 1..]
         .iter()
@@ -113,7 +127,8 @@ fn count_rest(rest: &[&str], today: NaiveDate, first_line_no: usize) -> usize {
         .count()
 }
 
-fn parse_line(line_no: usize, raw: &str, today: NaiveDate) -> Option<Candidate> {
+/// Read one line as [`parse`] does (no fence or limit handling).
+pub(crate) fn parse_line(line_no: usize, raw: &str, today: NaiveDate) -> Option<Candidate> {
     let mut flags = Vec::new();
     let (cleaned, removed) = clean_hidden(trim_line_ends(raw));
     if removed {
@@ -391,8 +406,8 @@ mod tests {
     fn joiners_out_of_place_are_stripped_and_flagged() {
         let cases = [
             (
-                "pass\u{200D}word: hunter2hunter2",
-                "password: hunter2hunter2",
+                "pass\u{200D}word: aaaa1111aaaa1111",
+                "password: aaaa1111aaaa1111",
             ), // splits an English word
             ("Likes \u{200C}tea", "Likes tea"), // next to ASCII and a space
             ("Likes tea\u{200D}", "Likes tea"), // at the end
@@ -405,8 +420,8 @@ mod tests {
             ("The gate code is \u{200F}12 34", "The gate code is 12 34"), // would display "34 12"
             ("t\u{FE0F}e\u{FE0E}a time", "tea time"), // selectors after ASCII letters
             (
-                "pass\u{206A}word: hunter2hunter2",
-                "password: hunter2hunter2",
+                "pass\u{206A}word: aaaa1111aaaa1111",
+                "password: aaaa1111aaaa1111",
             ), // deprecated format character
             (
                 "\u{0645}\u{200C}\u{200C}\u{200C}\u{062E}",
@@ -436,7 +451,7 @@ mod tests {
     #[test]
     fn fullwidth_letters_do_not_hide_a_secret() {
         let c = parse(
-            "\u{FF50}\u{FF41}\u{FF53}\u{FF53}\u{FF57}\u{FF4F}\u{FF52}\u{FF44}: hunter2hunter2",
+            "\u{FF50}\u{FF41}\u{FF53}\u{FF53}\u{FF57}\u{FF4F}\u{FF52}\u{FF44}: aaaa1111aaaa1111",
             today(),
         )
         .unwrap();

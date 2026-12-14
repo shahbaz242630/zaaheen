@@ -666,3 +666,104 @@ async fn an_interrupted_undo_is_finished_by_the_retry() {
         "the binned fact's fingerprint was forgotten"
     );
 }
+
+/// ADR-126 D-2, D-5: text rendered from AI coding tools' files goes through
+/// the step-1 check and save unchanged, as `coding_tools`, every line
+/// undated (older than everything), and undo takes it all back.
+#[tokio::test]
+async fn coding_tools_lines_round_trip_check_save_undo_undated() {
+    use vault_connectors::import::files::{render, FileKind, SourceFile, PREFIX};
+
+    let f = fixture().await;
+    let oldest = Utc.with_ymd_and_hms(2020, 1, 1, 0, 0, 0).unwrap();
+    typed(&f, "The user lives in Dubai.", Some(oldest)).await;
+    let source = |kind, group: &str, name: &str, text: &str| SourceFile {
+        kind,
+        group: group.into(),
+        name: name.into(),
+        text: text.into(),
+    };
+    let files = vec![
+        source(
+            FileKind::AutoMemory,
+            "proj",
+            "user_city.md",
+            "---\ntype: user\n---\nThe user lives in Dubai\n",
+        ),
+        source(
+            FileKind::AutoMemory,
+            "proj",
+            "feedback_plain.md",
+            "---\nmetadata:\n  type: feedback\n---\nPlain English, please.\n\n**Why:** asked.\n",
+        ),
+        source(
+            FileKind::AutoMemory,
+            "proj",
+            "project_repo.md",
+            "---\ntype: project\n---\nThe repo uses Rust.\n",
+        ),
+        source(
+            FileKind::Instructions,
+            "claude",
+            "CLAUDE.md",
+            "# Rules\n\nFor each task:\n- [2024-01-01] - write tests first\n- keep answers short\n\n```\ncargo test\n```\n",
+        ),
+    ];
+    let rendered = render(&files);
+    assert_eq!(rendered.lines, 4, "{}", rendered.text);
+
+    let now = Utc::now();
+    let answer = check(&f.adapter, &rendered.text, now).await.unwrap();
+    assert_eq!(answer.items.len(), 4);
+    assert!(
+        answer.items.iter().all(|i| i.date.is_none()),
+        "file lines are never dated"
+    );
+    let lanes: Vec<Lane> = answer.items.iter().map(|i| i.lane).collect();
+    assert_eq!(
+        lanes,
+        vec![Lane::New, Lane::New, Lane::New, Lane::AlreadyKnown],
+        "instruction file first, then notes by name; the user note is already known"
+    );
+    let prefix = PREFIX.trim_end();
+    assert!(answer.items[0].text.starts_with(prefix));
+    assert!(
+        answer.items[0].text.contains("[2024-01-01]"),
+        "the date stays text"
+    );
+
+    let items: Vec<SaveItem> = answer
+        .items
+        .iter()
+        .filter(|i| i.lane == Lane::New)
+        .map(|i| item(i.line_no, &i.text, None))
+        .collect();
+    let saved = save(&f.adapter, None, "coding_tools", "personal", items, now)
+        .await
+        .unwrap();
+    assert_eq!(saved.added.len(), 3);
+
+    let imported: Vec<Memory> = all(&f)
+        .await
+        .into_iter()
+        .filter(|m| m.source_agent.as_deref() == Some("import"))
+        .collect();
+    assert_eq!(imported.len(), 3);
+    for m in &imported {
+        assert!(m.content.starts_with(prefix), "{}", m.content);
+        assert_eq!(m.valid_from, oldest - Duration::seconds(1), "undated");
+        assert_eq!(m.metadata["import"]["source"], "coding_tools");
+        assert!(m.metadata["import"]["date"].is_null());
+    }
+    assert_eq!(
+        list(&f.adapter).await.unwrap()[0].source_kind,
+        "coding_tools"
+    );
+
+    let undone = undo(&f.adapter, &saved.batch_id, now).await.unwrap();
+    assert_eq!(undone.removed, 3);
+    assert!(all(&f)
+        .await
+        .iter()
+        .all(|m| m.source_agent.as_deref() != Some("import")));
+}
