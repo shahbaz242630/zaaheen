@@ -1255,10 +1255,8 @@ async function renderMemList() {
     $("import-panel").classList.add("hidden");
     $("import-panel").replaceChildren();
     $("mem-rows").classList.remove("hidden");
-    $("import-toggle").textContent = "Bring memories from another AI";
   }
-  $("bin-toggle").textContent = state.binView ? "Back to memories" : "Recently deleted";
-  $("add-toggle").classList.toggle("hidden", state.binView);
+  renderMemPage();
   $("bin-head").classList.toggle("hidden", !state.binView);
   // Shown by renderBin once it knows the list is not empty.
   if (!state.binView) $("bin-empty").classList.add("hidden");
@@ -1438,9 +1436,52 @@ function toggleBin() {
   renderMemList();
 }
 
+// -- Memories pages (session 138, founder): the home shows the search, one
+// card per job and the recent list; each card opens a page of its own with a
+// single way back ("← Memories", or Escape). Only one page is open at a time.
+const MEM_PAGE_TITLES = {
+  add: "Add a memory",
+  import: "Bring memories from another AI",
+  bin: "Recently deleted",
+};
+
+function memPage() {
+  if (state.showInlineAdd) return "add";
+  if (imp.open) return "import";
+  if (state.binView) return "bin";
+  return "home";
+}
+
+function renderMemPage() {
+  const page = memPage();
+  const home = page === "home";
+  const changed = state.memPageShown !== page;
+  state.memPageShown = page;
+  $("recall-hero").classList.toggle("hidden", !home);
+  $("mem-cards").classList.toggle("hidden", !home);
+  $("mem-list-head").classList.toggle("hidden", !home);
+  $("mem-page-head").classList.toggle("hidden", home);
+  $("mem-page-title").textContent = MEM_PAGE_TITLES[page] || "";
+  $("mem-rows").classList.toggle("hidden", page === "add" || page === "import");
+  if (changed) $("mem-list-wrap").scrollTop = 0;
+}
+
+function backToMemories() {
+  if (state.showInlineAdd) toggleInlineAdd(false);
+  if (imp.open) toggleImport(false);
+  if (state.binView) toggleBin();
+  renderMemPage();
+}
+
 function toggleInlineAdd(show) {
+  const opening = (show ?? !state.showInlineAdd) && !state.showInlineAdd;
   state.showInlineAdd = show ?? !state.showInlineAdd;
+  if (opening) {
+    if (imp.open) toggleImport(false);
+    if (state.binView) { state.binView = false; renderMemList(); }
+  }
   $("inline-add").classList.toggle("hidden", !state.showInlineAdd);
+  renderMemPage();
   if (state.showInlineAdd) {
     renderTypeChips("add-chips", state.addType, (t) => { state.addType = t; toggleInlineAdd(true); });
     // Areas are listed afresh every time the form is shown (a choice
@@ -1617,9 +1658,13 @@ function importErr(err) {
 
 function toggleImport(show) {
   imp.open = show ?? !imp.open;
+  if (imp.open) {
+    if (state.showInlineAdd) toggleInlineAdd(false);
+    state.binView = false;
+  }
   $("import-panel").classList.toggle("hidden", !imp.open);
   $("mem-rows").classList.toggle("hidden", imp.open);
-  $("import-toggle").textContent = imp.open ? "Back to memories" : "Bring memories from another AI";
+  renderMemPage();
   if (imp.open) {
     imp.items = [];
     imp.batch = null;
@@ -1659,7 +1704,6 @@ function renderImportStart() {
   check.addEventListener("click", runImportCheck);
   // filter(Boolean): a null handed to replaceChildren shows as the word "null".
   panel.replaceChildren(...[
-    node("div", { cls: "import-title", text: "Bring your memory from another AI" }),
     node("p", { cls: "import-sub", text: "Ask your old AI what it remembers about you, paste its answer, and choose what to keep. Nothing is saved until you say so." }),
     chips,
     src ? node("p", { cls: "import-sub", text: `1. ${src.where}` }) : null,
@@ -1683,7 +1727,6 @@ function renderImportToolsStart(panel, chips) {
   const look = node("button", { cls: "btn-pill", text: "Look for them" });
   look.addEventListener("click", () => { if (!imp.busy) runImportFind(); });
   panel.replaceChildren(
-    node("div", { cls: "import-title", text: "Bring your memory from another AI" }),
     node("p", { cls: "import-sub", text: "Ask your old AI what it remembers about you, paste its answer, and choose what to keep. Nothing is saved until you say so." }),
     chips,
     node("p", { cls: "import-sub", text: "Claude Code, Codex and Gemini CLI keep notes about you on this computer. We read only those notes. Nothing else is opened, nothing is run, and nothing leaves your computer." }),
@@ -1818,7 +1861,7 @@ const IMPORT_LANES = [
 function renderImportReview() {
   const panel = $("import-panel");
   const kept = imp.items.filter((i) => i.keep).length;
-  const approveAll = node("button", { cls: "link-quiet", text: "Approve all new" });
+  const approveAll = node("button", { cls: "btn-quiet", text: "Select all" });
   approveAll.addEventListener("click", () => {
     for (const i of imp.items) if (importLane(i) === "new" || importLane(i) === "similar") i.keep = true;
     renderImportReview();
@@ -1838,11 +1881,24 @@ function renderImportReview() {
   panel.replaceChildren(
     node("div", { cls: "import-title", text: "Choose what to keep" }),
     node("p", { cls: "import-sub", text: "Facts without a date will not overrule anything you already have. Your memory tidies new facts a few each night, so for a while you may see an old and a new version of something." }),
-    node("div", { cls: "import-found" }, imp.found ? describeImportFind(imp.found) : []),
-    node("div", { cls: "actions" }, [approveAll]),
+    imp.found ? importFoundDetails(imp.found) : null,
     ...sections.filter(Boolean),
-    node("div", { cls: "actions" }, [save, cancel, node("span", { cls: "err-note", attrs: { id: "import-err" } })]),
+    node("div", { cls: "actions import-savebar" }, [save, approveAll, cancel, node("span", { cls: "err-note", attrs: { id: "import-err" } })]),
   );
+}
+
+// What was found, folded away (s138, founder): the lines to choose come first.
+function importFoundDetails(found) {
+  const files = found.found.length;
+  const left = found.skipped.reduce((n, s) => n + (Number(s.count) || 0), 0) + found.left_out.length;
+  const summary = files
+    ? `What we read${left ? `, and ${importPlural(left, "thing", "things")} we left out` : ""}`
+    : "What we looked for";
+  const box = node("details", { cls: "import-details" }, [
+    node("summary", { text: summary }),
+    node("div", { cls: "import-found" }, describeImportFind(found)),
+  ]);
+  return box;
 }
 
 function renderImportRow(item) {
@@ -1855,7 +1911,7 @@ function renderImportRow(item) {
   text.disabled = item.lane !== "new";
   text.addEventListener("change", () => { item.text = text.value; });
   const meta = [];
-  meta.push(node("span", { cls: "import-date", text: item.date || "No date" }));
+  if (item.date) meta.push(node("span", { cls: "import-date", text: item.date }));
   if (item.lane === "already_known") meta.push(node("span", { cls: "import-note", text: "Already in your memory." }));
   if (item.lane === "imported_before") meta.push(node("span", { cls: "import-note", text: "Imported before." }));
   if (item.lane === "repeated") meta.push(node("span", { cls: "import-note", text: "Appears earlier in what you pasted." }));
@@ -4216,15 +4272,28 @@ function init() {
       if (state.screen === "home") {
         state.tab = "memories";
         renderTab();
+        if (memPage() !== "home") backToMemories();
         $("search-input").focus();
       }
     }
   });
 
+  // home — the Memories pages (s138): one way back from each
+  $("mem-back").addEventListener("click", backToMemories);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    if (state.screen !== "home" || state.tab !== "memories" || memPage() === "home") return;
+    if (document.querySelector(".confirm-overlay:not(.hidden)")) return;
+    // A memory half typed is not thrown away by a stray key.
+    if (state.showInlineAdd && $("add-text").value.trim()) return;
+    if (imp.busy) return;
+    e.preventDefault();
+    backToMemories();
+  });
   // home — inline add
-  $("add-toggle").addEventListener("click", () => toggleInlineAdd());
+  $("add-toggle").addEventListener("click", () => toggleInlineAdd(true));
   // home — bring memories from another AI (ADR-125)
-  $("import-toggle").addEventListener("click", () => toggleImport());
+  $("import-toggle").addEventListener("click", () => toggleImport(true));
   // home — Recently deleted (ADR-114)
   $("bin-toggle").addEventListener("click", toggleBin);
   $("bin-empty").addEventListener("click", emptyBin);
