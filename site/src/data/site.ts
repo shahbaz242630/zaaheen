@@ -55,17 +55,17 @@ export const RELEASE = {
   // scripts/audit.mjs treats a home page without the installer link as "not on
   // sale"). Set true in the same change that uploads the installer.
   available: true,
-  version: '0.3.10',
+  version: '0.3.11',
   windows: {
     // The name .github/workflows/release-build.yml gives the production installer.
-    file: 'Zaaheen_0.3.10_x64.msi',
-    url: 'https://dl.zaaheen.com/Zaaheen_0.3.10_x64.msi',
-    // As Windows Explorer reports it (157,921,280 bytes, the 0.3.10 production build, session 136).
+    file: 'Zaaheen_0.3.11_x64.msi',
+    url: 'https://dl.zaaheen.com/Zaaheen_0.3.11_x64.msi',
+    // As Windows Explorer reports it (158,011,392 bytes, the 0.3.11 production build, session 138).
     size: '150 MB',
     // SHA-256 of the file on dl.zaaheen.com, published so people can check their
     // download (security audit s89). Every release sets it from the build's
     // .sha256.txt, read back from dl.zaaheen.com; scripts/release-facts.test.mjs.
-    sha256: '6b8567b2335168661660d4cdde84ca24db9e4450573eeff589a684ba9364771c',
+    sha256: '40d876c9aad5268a649a0c6abbc91ce7b7075a3ad0e6e1e87ec49d4d4a9234d1',
     arch: '64-bit',
     // Only Windows 11 has been tested. Do not claim Windows 10 until it has been.
     tested: 'Windows 11',
@@ -74,11 +74,11 @@ export const RELEASE = {
   // (founder, session 77). Signed and notarised by Apple, a disk image to drag
   // into Applications.
   mac: {
-    file: 'Zaaheen_0.3.10_aarch64.dmg',
-    url: 'https://dl.zaaheen.com/Zaaheen_0.3.10_aarch64.dmg',
-    // As Finder counts it (156,702,207 bytes, the 0.3.10 production build, session 136).
+    file: 'Zaaheen_0.3.11_aarch64.dmg',
+    url: 'https://dl.zaaheen.com/Zaaheen_0.3.11_aarch64.dmg',
+    // As Finder counts it (156,818,672 bytes, the 0.3.11 production build, session 138).
     size: '157 MB',
-    sha256: 'abc5ccaa72ce083ca08d0abf66263219484d0524cbb3bd688f7a3608afdc830e',
+    sha256: '634fff6755b1bf503d3b6397f65a200c564d81c53c0160efba953328ce117982',
     arch: 'Apple chip (M1 or newer)',
     // Only macOS 26 has been tested. Do not claim older versions until they have been.
     tested: 'macOS 26',
