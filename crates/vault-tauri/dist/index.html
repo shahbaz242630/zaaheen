@@ -392,21 +392,29 @@
 
         <!-- memories tab -->
         <div id="tab-memories" class="tab-pane home" style="overflow:hidden">
-          <div class="recall-hero">
+          <div id="recall-hero" class="recall-hero">
             <div class="headline">What would you like to recall?</div>
             <input id="search-input" class="mv-input" placeholder="⌕  Search your memories, then press Enter" />
             <div class="kbd-hint">or press <span class="kbd">Ctrl K</span> anywhere</div>
             <div id="engine-note" class="engine-note hidden"></div>
           </div>
-          <div class="mem-list-wrap">
-            <div class="mem-list-head">
-              <span id="mem-list-title" class="mem-list-title">Recently remembered</span>
+          <div id="mem-list-wrap" class="mem-list-wrap">
+            <!-- Session 138 (founder): each job opens on a page of its own,
+                 from a card, with one way back. -->
+            <div id="mem-cards" class="mem-cards">
+              <button id="add-toggle" class="mem-card"><span class="mem-card-title">Add a memory</span><span class="mem-card-sub">Tell Zaaheen something worth remembering.</span></button>
+              <button id="import-toggle" class="mem-card"><span class="mem-card-title">Bring memories from another AI</span><span class="mem-card-sub">From ChatGPT, Claude, Gemini, Copilot or your AI coding tools.</span></button>
+              <button id="bin-toggle" class="mem-card"><span class="mem-card-title">Recently deleted</span><span class="mem-card-sub">Bring back anything deleted in the last 30 days.</span></button>
+            </div>
+            <div id="mem-page-head" class="mem-page-head hidden">
+              <button id="mem-back" class="link-head">&larr; Memories</button>
+              <span id="mem-page-title" class="mem-page-title"></span>
               <span class="mem-list-links">
                 <button id="bin-empty" class="link-head danger hidden">Empty Recently deleted</button>
-                <button id="bin-toggle" class="link-head">Recently deleted</button>
-                <button id="import-toggle" class="link-head">Bring memories from another AI</button>
-                <button id="add-toggle" class="link-head">+ Add a memory</button>
               </span>
+            </div>
+            <div id="mem-list-head" class="mem-list-head">
+              <span id="mem-list-title" class="mem-list-title">Recently remembered</span>
             </div>
             <div id="bin-head" class="bin-head hidden">
               <span class="bin-note">Deleted memories and replaced wordings stay here for 30 days, then are erased for good. Only you can see them.</span>

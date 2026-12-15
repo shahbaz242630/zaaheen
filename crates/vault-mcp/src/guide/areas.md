@@ -34,7 +34,7 @@ If the name is already taken (capitals ignored), the app says so; use the existi
 
 ### How the user puts memories into an area
 
-- In the app: **Memories** tab, **+ Add a memory**, type it, choose what it is, choose the **Area** from the list (saving stays off until an area is chosen), then **Keep this memory**. A new area appears in the list as soon as it is created.
+- In the app: **Memories** tab, the **Add a memory** card, type it, choose what it is, choose the **Area** from the list (saving stays off until an area is chosen), then **Keep this memory**. A new area appears in the list as soon as it is created.
 - Through you: the user asks you to save something into that area, and you save it there with `memory_write`.
 
 ## Moving a memory to another area

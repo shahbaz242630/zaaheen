@@ -504,6 +504,31 @@ textarea.mv-input { resize: none; }
 .mem-row:hover .forget { color: var(--faint); }
 .mem-row .forget:hover { color: var(--red); }
 
+/* Memories home: one card per job; each opens a page of its own (s138, founder). */
+.mem-cards {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  margin: 0 0 30px;
+}
+.mem-card {
+  display: flex; flex-direction: column; gap: 6px;
+  text-align: left;
+  padding: 16px 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+.mem-card:hover { border-color: var(--ink-soft); box-shadow: 0 2px 10px rgba(38,34,28,.08); }
+.mem-card-title { font: 600 14px var(--sans); color: var(--ink); }
+.mem-card-sub { font: 400 12.5px/1.45 var(--sans); color: var(--muted); }
+.mem-page-head {
+  display: flex; align-items: baseline; gap: 18px;
+  padding-bottom: 12px; margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.mem-page-title { flex: 1; font: 500 20px var(--serif); color: var(--ink); }
+
 /* Recently deleted (ADR-114) */
 .mem-list-links { display: flex; gap: 18px; align-items: baseline; }
 /* The list's own links (session 112, founder): as easy to see as its heading. */
@@ -564,10 +589,21 @@ textarea.mv-input { resize: none; }
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
-  overflow-y: auto;
-  max-height: calc(100vh - 260px);
   animation: mvFade .3s ease both;
 }
+/* The review's Save stays in sight however long the list (s138, founder). */
+.import-panel .actions.import-savebar {
+  position: sticky; bottom: 0;
+  margin: 14px -16px -16px;
+  padding: 12px 16px;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 12px 12px;
+}
+.import-panel .actions .btn-quiet { padding: 8px 20px; font-size: 13px; }
+.import-details { margin-top: 8px; }
+.import-details summary { cursor: pointer; font: 500 12.5px var(--sans); color: var(--ink-soft); }
+.import-details summary:hover { color: var(--ink); }
 .import-title { font: 500 15px var(--sans); color: var(--ink); margin-bottom: 6px; }
 .import-sub { font: 400 13px var(--sans); color: var(--muted); margin: 6px 0; }
 .import-panel .chip-row { margin-top: 12px; }
