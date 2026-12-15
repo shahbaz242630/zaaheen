@@ -3599,20 +3599,21 @@ fn the_app_catches_up_with_the_website_without_asking_the_lock() {
 
 /// Session 112 (founder, on the 0.3.6 install): the links above the memory
 /// list were too faint to find, and "Empty Recently deleted" sat on its own
-/// line under "Back to memories". The list's heading and its links now read
-/// as clearly as each other, every link sits on the heading's line, and the
-/// restore and delete-now buttons are as dark as the memory text beside them.
+/// line under "Back to memories". Session 138 (founder): the three jobs are
+/// cards on the Memories home, each opening a page of its own; "Empty
+/// Recently deleted" sits on that page's heading line, as clear as the way
+/// back. The restore and delete-now buttons are as dark as the memory text.
 #[test]
 fn the_memory_list_heading_and_its_links_are_easy_to_see() {
     let html = html();
-    let links = collect_between(&html, "<span class=\"mem-list-links\">", "</span>")
+    let head = collect_between(&html, "<div id=\"mem-page-head\"", "</div>")
         .into_iter()
         .next()
-        .expect("the memory list has its links");
-    for id in ["bin-empty", "bin-toggle", "add-toggle"] {
+        .expect("the Memories pages have a heading line");
+    for id in ["mem-back", "bin-empty"] {
         assert!(
-            links.contains(&format!("id=\"{id}\" class=\"link-head")),
-            "{id} is not a heading link on the heading's line"
+            head.contains(&format!("id=\"{id}\" class=\"link-head")),
+            "{id} is not a heading link on the page's heading line"
         );
     }
     let note = collect_between(&html, "<div id=\"bin-head\"", "</div>")
@@ -3645,6 +3646,85 @@ fn the_memory_list_heading_and_its_links_are_easy_to_see() {
     assert!(rule(".link-head").contains("font: 500 13px var(--sans);"));
     assert!(rule(".mem-list-title").contains("font: 600 13px var(--sans);"));
     assert!(rule(".bin-head").contains("color: var(--muted);"));
+}
+
+/// Session 138 (founder, on the 0.3.11 laptop check): "Add a memory",
+/// "Bring memories from another AI" and "Recently deleted" overlapped under
+/// the search and it was not clear how to get back. Each is now a card on the
+/// Memories home that opens a page of its own; the page hides the search,
+/// the cards and the recent list, and has one way back ("← Memories", or
+/// Escape, which never throws away a memory being typed).
+#[test]
+fn each_memories_job_opens_a_page_of_its_own_with_one_way_back() {
+    let html = html();
+    let cards = collect_between(&html, "<div id=\"mem-cards\"", "\n            </div>")
+        .into_iter()
+        .next()
+        .expect("the Memories home has its cards");
+    for id in ["add-toggle", "import-toggle", "bin-toggle"] {
+        assert!(
+            cards.contains(&format!("id=\"{id}\" class=\"mem-card\"")),
+            "{id} is not a card on the Memories home"
+        );
+    }
+    assert!(html.contains("id=\"recall-hero\""));
+    assert!(html.contains("<button id=\"mem-back\" class=\"link-head\">&larr; Memories</button>"));
+
+    let code = js_code();
+    let functions = top_level_functions(&code);
+    let page = &js_function(&functions, "renderMemPage").body;
+    for id in [
+        "recall-hero",
+        "mem-cards",
+        "mem-list-head",
+        "mem-page-head",
+        "mem-rows",
+    ] {
+        assert!(
+            page.contains(&format!("$(\"{id}\")")),
+            "renderMemPage leaves {id} alone"
+        );
+    }
+    let back = &js_function(&functions, "backToMemories").body;
+    for close in [
+        "toggleInlineAdd(false)",
+        "toggleImport(false)",
+        "toggleBin()",
+    ] {
+        assert!(
+            back.contains(close),
+            "the way back does not close with {close}"
+        );
+    }
+    // Opening one page closes the others.
+    assert!(js_function(&functions, "toggleInlineAdd")
+        .body
+        .contains("toggleImport(false)"));
+    assert!(js_function(&functions, "toggleImport")
+        .body
+        .contains("toggleInlineAdd(false)"));
+    // Escape goes back, but never drops a half-typed memory or a running import.
+    let esc = code
+        .split_once("if (e.key !== \"Escape\" || e.defaultPrevented) return;")
+        .expect("Escape goes back from a Memories page")
+        .1
+        .split_once("backToMemories();")
+        .expect("Escape calls the way back")
+        .0;
+    assert!(esc.contains("$(\"add-text\").value.trim()"));
+    assert!(esc.contains("imp.busy"));
+    assert!(esc.contains(".confirm-overlay:not(.hidden)"));
+
+    // The review keeps Save in sight and offers Select all beside it.
+    let review = &js_function(&functions, "renderImportReview").body;
+    assert!(review.contains("\"actions import-savebar\" }, [save, approveAll, cancel"));
+    assert!(review.contains("text: \"Select all\""));
+    let css = STYLES_CSS.replace("\r\n", "\n");
+    assert!(css.contains(".import-panel .actions.import-savebar {\n  position: sticky; bottom: 0;"));
+    assert!(
+        !css.contains("max-height: calc(100vh - 260px)"),
+        "the import box scrolls inside the page again"
+    );
 }
 
 /// Session 112 (founder): About Zaaheen comes last in Settings, below Help.

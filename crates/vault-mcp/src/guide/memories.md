@@ -28,12 +28,12 @@ The app shows each memory's type at the start of its line: **fact** (a fact abou
 
 ## Finding memories in the app
 
-1. Open the Zaaheen app, on the **Memories** tab. It lists the most recent memories under **Recently remembered**.
+1. Open the Zaaheen app, on the **Memories** tab. Under the search box are three cards (**Add a memory**, **Bring memories from another AI**, **Recently deleted**), and below them the most recent memories under **Recently remembered**. Each card opens a page of its own; **← Memories** at its top (or the Esc key) comes back.
 2. To search, type in the box "Search your memories, then press Enter" and press Enter (or press **Ctrl K** anywhere to jump to the box). The list title changes to **Recalled**.
 
 ## Adding a memory in the app
 
-1. **Memories** tab, click **+ Add a memory**.
+1. **Memories** tab, click the **Add a memory** card.
 2. Type the memory in the box ("Something worth remembering…").
 3. Choose what it is: **a fact about me**, **something that happened**, or **how I do things**.
 4. Choose the **Area**. Saving stays off until one is chosen.
@@ -43,11 +43,11 @@ The app shows each memory's type at the start of its line: **fact** (a fact abou
 
 The user can bring what another AI app remembers about them into Zaaheen, in the app (not through you):
 
-1. **Memories** tab, click **Bring memories from another AI**.
+1. **Memories** tab, click the **Bring memories from another AI** card.
 2. Choose where it comes from, click **Copy the question**, and ask it in the other AI app in a new chat.
 3. Copy that app's whole answer, paste it into the box, choose the **Area**, and click **Check it**.
-4. Review: new facts are ticked; facts similar to something they have, facts that need a check (they look like a password, an instruction or health information), and facts already saved are shown apart. Every new fact can be edited.
-5. Click **Save**. The report says what was added and skipped. **Undo this import** moves every fact it added to Recently deleted, and brings back anything it replaced.
+4. Review: new facts are ticked (**Select all** ticks every new and similar fact again); facts similar to something they have, facts that need a check (they look like a password, an instruction or health information), and facts already saved are shown apart. Every new fact can be edited.
+5. Click **Save** (it stays at the bottom of the window). The report says what was added and skipped. **Undo this import** moves every fact it added to Recently deleted, and brings back anything it replaced.
 
 Facts without a date never overrule what the user already has, and reach you without an `as_of`. Nothing leaves the computer: the app reads the pasted answer itself.
 
@@ -55,8 +55,8 @@ Facts without a date never overrule what the user already has, and reach you wit
 
 Claude Code, Codex and Gemini CLI keep notes about the user on their computer. The app can bring those in too:
 
-1. **Memories** tab, click **Bring memories from another AI**, then choose **Your AI coding tools**.
-2. Choose the **Area** and click **Look for them**. The app says what it found, for example how many Claude Code notes from how many projects, and the user's instructions files.
+1. **Memories** tab, click the **Bring memories from another AI** card, then choose **Your AI coding tools**.
+2. Choose the **Area** and click **Look for them**. The lines to review come first; **What we read** (click to open) says what it found, for example how many Claude Code notes from how many projects and the user's instructions files, and what it left out.
 3. The same review, **Save** and **Undo this import** as above follow.
 
 What it reads: Claude Code's notes about the user and how they like to work, and the user's own instructions file for each of the three tools. Each instruction comes in as "How the user wants AI apps to work: ...". What it skips: notes about a project and reference notes (such as links), which are counted on the screen as not brought in. Nothing else on the computer is opened, nothing is run, and nothing leaves the computer. These facts come in without a date, so they never overrule what the user already has.
@@ -75,7 +75,7 @@ The app has no edit button. To change a memory, you change it with `memory_updat
 Every deleted memory, and the old wording of every changed one, waits in **Recently deleted** for 30 days, then is erased for good. Only the user can see it there; AI apps cannot.
 
 1. Open the Zaaheen app, on the **Memories** tab.
-2. Click **Recently deleted** (above the list). Each entry says whether it was deleted or replaced, and by whom (you or an AI app).
+2. Click the **Recently deleted** card. Each entry says whether it was deleted or replaced, and by whom (you or an AI app).
 3. Click **restore** to put it back, or **delete now** to erase it straight away.
 4. **Empty Recently deleted** erases them all at once.
 
