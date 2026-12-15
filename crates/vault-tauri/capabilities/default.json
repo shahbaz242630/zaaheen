@@ -15,6 +15,7 @@
     "allow-import-save",
     "allow-import-undo",
     "allow-import-list",
+    "allow-import-find-coding-tools",
     "allow-search-memories",
     "allow-update-memory",
     "allow-delete-memory",

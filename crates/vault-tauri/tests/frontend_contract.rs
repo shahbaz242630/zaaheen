@@ -57,6 +57,10 @@ const COMMAND_SOURCES: &[(&str, &str)] = &[
     ("keeper.rs", include_str!("../src/commands/keeper.rs")),
     ("documents.rs", include_str!("../src/commands/documents.rs")),
     ("import.rs", include_str!("../src/commands/import.rs")),
+    (
+        "import_files.rs",
+        include_str!("../src/commands/import_files.rs"),
+    ),
     ("update.rs", include_str!("../src/commands/update.rs")),
     // No commands: the save-destination rule export.rs and logs.rs share.
     (
@@ -3766,4 +3770,130 @@ fn the_import_screen_never_renders_pasted_text_as_html() {
     let save = &js_function(&functions, "runImportSave").body;
     assert!(save.contains("keep.sort("), "dated facts first (D-6)");
     assert!(calls(save, "invoke"), "saves go to the keeper");
+}
+
+/// The body of a top-level `const NAME = { ... };` word map in app.js.
+fn js_word_map<'a>(code: &'a str, name: &str) -> &'a str {
+    let open = format!("const {name} = {{\n");
+    let start = code
+        .find(&open)
+        .unwrap_or_else(|| panic!("app.js defines no word map `{name}`"))
+        + open.len();
+    let end = code[start..]
+        .find("\n};")
+        .unwrap_or_else(|| panic!("`{name}` is not closed"));
+    &code[start..start + end]
+}
+
+/// ADR-126 D-7, D-10 and ADR-SEC-059 item 1 (import step 2, slice 1): the
+/// "Your AI coding tools" route asks Rust with no argument (the window names
+/// no path), sends what it gets through the same check as a paste, has its
+/// own label for "Your imports" and its own file-specific error words, and
+/// every stable code the command can return has words on the screen.
+#[test]
+fn the_coding_tools_route_names_no_path_and_has_words_for_every_code() {
+    let code = js_code();
+    let functions = top_level_functions(&code);
+
+    let find = &js_function(&functions, "runImportFind").body;
+    assert!(
+        find.contains("invoke(\"import_find_coding_tools\")"),
+        "the window must call import_find_coding_tools with no arguments"
+    );
+    assert!(
+        calls(find, "checkImportText"),
+        "the found text goes through the same check as a paste"
+    );
+    let paste = &js_function(&functions, "runImportCheck").body;
+    assert!(calls(paste, "checkImportText"), "one check for both routes");
+
+    assert!(
+        js_word_map(&code, "IMPORT_KIND_LABELS").contains("coding_tools: \"Your AI coding tools\""),
+        "source kind coding_tools has its own label (D-10)"
+    );
+    assert!(
+        mentions(
+            &js_function(&functions, "renderImportHistory").body,
+            "IMPORT_KIND_LABELS"
+        ),
+        "Your imports reads the source-kind labels, not only the paste chips"
+    );
+    assert!(
+        mentions(
+            &js_function(&functions, "importErr").body,
+            "IMPORT_TOOL_ERR_WORDS"
+        ),
+        "the route has its own error words"
+    );
+    let errors = js_word_map(&code, "IMPORT_TOOL_ERR_WORDS");
+    for err in [
+        "import_find_timeout",
+        "import_find_failed",
+        "import_empty",
+        "import_too_large",
+        "import_too_many_lines",
+    ] {
+        assert!(errors.contains(&format!("  {err}: ")), "no words for {err}");
+    }
+
+    // Every stable code the reader returns has words in the right map.
+    let codes_rs = include_str!("../src/commands/import_files/codes.rs");
+    let command_rs = include_str!("../src/commands/import_files.rs");
+    let arms = |src: &str, kind: &str| -> Vec<String> {
+        src.lines()
+            .filter(|l| l.trim_start().starts_with(kind) && l.contains("=> \""))
+            .flat_map(|l| collect_between(l, "=> \"", "\""))
+            .collect()
+    };
+    let checks: [(&str, Vec<String>); 3] = [
+        (
+            "IMPORT_FOUND_WORDS",
+            arms(codes_rs, "Self::ClaudeCode")
+                .into_iter()
+                .chain(arms(codes_rs, "Self::CodexInstructions"))
+                .chain(arms(codes_rs, "Self::GeminiInstructions"))
+                .collect(),
+        ),
+        ("IMPORT_TOOL_SKIP_WORDS", {
+            let mut v = arms(command_rs, "SkipReason::");
+            for refused in [
+                "NotLocal",
+                "Network",
+                "Link",
+                "CloudOnly",
+                "NotRegular",
+                "Outside",
+                "Changed",
+                "Unreadable",
+                "TooManyEntries",
+                "LimitReached",
+                "TimeLimit",
+            ] {
+                v.extend(arms(codes_rs, &format!("Self::{refused} =>")));
+            }
+            v
+        }),
+        ("IMPORT_LEFT_OUT_WORDS", {
+            let mut v = arms(command_rs, "LeftOutReason::");
+            for why in ["TooLarge", "NotText", "OverLimit"] {
+                v.extend(arms(codes_rs, &format!("Self::{why} =>")));
+            }
+            v
+        }),
+    ];
+    let expected = [4, 16, 5];
+    for ((map, codes), want) in checks.iter().zip(expected) {
+        assert_eq!(
+            codes.len(),
+            want,
+            "{map}: the code list moved in codes.rs or import_files.rs"
+        );
+        let words = js_word_map(&code, map);
+        for c in codes {
+            assert!(
+                words.contains(&format!("\n  {c}: ")) || words.starts_with(&format!("  {c}: ")),
+                "{map} has no words for the code {c:?}"
+            );
+        }
+    }
 }

@@ -312,6 +312,8 @@ pub const GATED_COMMANDS: &[&str] = &[
     "import_save",
     "import_undo",
     "import_list",
+    // Import step 2 (ADR-126 D-7): the coding-tools reader, gated as add_memory.
+    "import_find_coding_tools",
 ];
 
 /// Commands that run whatever the entitlement answer is.
@@ -758,6 +760,7 @@ mod tests {
             include_str!("commands/connect.rs"),
             include_str!("commands/documents.rs"),
             include_str!("commands/import.rs"),
+            include_str!("commands/import_files.rs"),
         ];
 
         for name in GATED_COMMANDS {
@@ -801,6 +804,7 @@ mod tests {
             ("location.rs", include_str!("commands/location.rs")),
             ("connect.rs", include_str!("commands/connect.rs")),
             ("documents.rs", include_str!("commands/documents.rs")),
+            ("import_files.rs", include_str!("commands/import_files.rs")),
             // The open commands too: `account_access` reads the guard, and
             // must read the application's one, not a guard of its own.
             ("account.rs", include_str!("commands/account.rs")),
