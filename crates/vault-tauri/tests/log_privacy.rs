@@ -250,6 +250,18 @@ const CONTENT_ARGUMENTS: &[&str] = &[
     "items",
     "paste",
     "candidates",
+    // ADR-SEC-059 item 8 (import step 2): where the user's files are and
+    // what they are called.
+    "path",
+    "paths",
+    "root",
+    "dir",
+    "folder",
+    "file",
+    "files",
+    "file_name",
+    "entry",
+    "project_name",
 ];
 
 /// One instrumented function: the attribute text and its argument names.
@@ -431,4 +443,162 @@ fn the_instrument_scanner_sees_recorded_and_skipped_arguments() {
     let all = "#[tracing::instrument(skip_all)]\nfn f(content: String) {}\n";
     let found = instrumented_functions(all);
     assert!(skips(&found[0].attribute, "content"));
+}
+
+// ---- The coding-tools reader logs no place (ADR-SEC-059 item 8) -----------
+//
+// The reader opens files in the user's home. Their paths and names say who
+// the user is and what they work on, so its log lines carry counts and
+// reason codes only. The workspace-wide FORBIDDEN_FIELDS list cannot hold
+// these field names: other crates log the app's own folders (the vault, the
+// models) under `path =` and `folder =` on purpose. So this list applies to
+// the reader's files alone.
+
+/// The reader's source files, found by walking its folders (a file added
+/// there later is scanned without anyone listing it): the desktop command
+/// and its modules, and the renderer in vault-connectors.
+fn reader_sources() -> Vec<(PathBuf, String)> {
+    let crates = workspace_crates_dir();
+    let mut files = vec![crates.join("vault-tauri/src/commands/import_files.rs")];
+    rust_files(
+        &crates.join("vault-tauri/src/commands/import_files"),
+        &mut files,
+    );
+    rust_files(
+        &crates.join("vault-connectors/src/import/files"),
+        &mut files,
+    );
+    files.sort();
+    files
+        .into_iter()
+        .map(|f| {
+            let text = fs::read_to_string(&f).unwrap_or_default();
+            (f, text)
+        })
+        .collect()
+}
+
+/// What a reader log line must not hold: a place field, a path printed.
+const READER_FORBIDDEN: &[&str] = &[
+    ".display()",
+    "?path",
+    "%path",
+    "?root",
+    "%root",
+    "?folder",
+    "%folder",
+    "?target",
+    "%target",
+    "?name",
+    "%name",
+    "?shown",
+    "%shown",
+    "path =",
+    "path=",
+    "paths =",
+    "paths=",
+    "root =",
+    "root=",
+    "dir =",
+    "dir=",
+    "folder =",
+    "folder=",
+    "file =",
+    "file=",
+    "files =",
+    "files=",
+    "file_name =",
+    "file_name=",
+    "entry =",
+    "entry=",
+    "project_name =",
+    "project_name=",
+    "name =",
+    "name=",
+    "text =",
+    "text=",
+    // Where the files are, what they are called, how they were read.
+    "group",
+    "home",
+    "canonical",
+    "project",
+    "to_string_lossy",
+];
+
+fn reader_violations(source: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for (line, body) in tracing_call_bodies(source) {
+        for forbidden in READER_FORBIDDEN {
+            if body.contains(forbidden) {
+                found.push(format!("{line}: `{forbidden}`"));
+            }
+        }
+        // A `{` is a format argument (or a block computing one): a value
+        // written into the message, which no field list can check.
+        if body.contains('{') {
+            found.push(format!("{line}: `{{` in a log message"));
+        }
+    }
+    found
+}
+
+#[test]
+fn the_coding_tools_reader_logs_no_place() {
+    let sources = reader_sources();
+    assert!(
+        sources.len() >= 6,
+        "expected the reader's files and the renderer's, found {}",
+        sources.len()
+    );
+    let mut scanned = 0usize;
+    for (file, source) in &sources {
+        assert!(!source.is_empty(), "could not read {}", file.display());
+        scanned += tracing_call_bodies(source).len();
+        let found = reader_violations(source);
+        assert!(
+            found.is_empty(),
+            "ADR-SEC-059 item 8: {} logs where the user's files are \
+             or what they hold:\n  {}\nLog counts and reason codes only.",
+            file.display(),
+            found.join("\n  ")
+        );
+    }
+    assert!(
+        scanned >= 3,
+        "expected the reader's own log lines, found {scanned}: the scan reads nothing"
+    );
+}
+
+#[test]
+fn every_reader_span_skips_all_its_arguments() {
+    let mut spans = 0usize;
+    for (file, source) in reader_sources() {
+        for f in instrumented_functions(&source) {
+            spans += 1;
+            assert!(
+                f.attribute.contains("skip_all"),
+                "{}:{} is instrumented without `skip_all`: a reader span must \
+                 record no argument (ADR-SEC-059 item 8)",
+                file.display(),
+                f.line
+            );
+        }
+    }
+    assert!(spans >= 5, "expected the reader's spans, found {spans}");
+}
+
+#[test]
+fn the_reader_scan_catches_a_path_in_a_log_line() {
+    for bad in [
+        "    tracing::debug!(path = %p.display(), \"read\");\n",
+        "    tracing::info!(\n        ?path,\n        \"read\"\n    );\n",
+        "    tracing::warn!(folder = ?f, \"x\");\n",
+        "    tracing::warn!(\"read {n} notes\");\n",
+        "    tracing::info!(group_count = 1, \"x\");\n",
+        "    tracing::info!(n = p.to_string_lossy().len(), \"x\");\n",
+    ] {
+        assert!(!reader_violations(bad).is_empty(), "missed: {bad}");
+    }
+    let clean = "    tracing::debug!(reason = reason.code(), \"not read\");\n";
+    assert!(reader_violations(clean).is_empty());
 }

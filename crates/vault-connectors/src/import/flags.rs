@@ -5,6 +5,8 @@
 
 use serde::Serialize;
 
+mod dev;
+
 /// Why a line needs the user's own decision.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -23,26 +25,182 @@ pub enum Flag {
     FutureDate,
 }
 
-/// `true` for characters that are removed before anything else looks at a
-/// line: zero-width, bidi controls and other control characters (tab
-/// excepted).
+/// `true` for characters that are always removed before anything else looks
+/// at a line: zero-width, bidi controls and other control characters (tab
+/// excepted). The invisible characters real writing needs are
+/// [`is_text_joiner`] and are judged in context by [`clean_hidden`].
 #[must_use]
 pub fn is_hidden(c: char) -> bool {
     matches!(
         c,
         '\u{00AD}'                       // soft hyphen
             | '\u{034F}'                 // combining grapheme joiner
-            | '\u{061C}'                 // Arabic letter mark
-            | '\u{180E}'                 // Mongolian vowel separator
-            | '\u{200B}'..='\u{200F}'    // zero-width, LRM, RLM
+            | '\u{115F}' | '\u{1160}'     // Hangul fillers
+            | '\u{17B4}' | '\u{17B5}'     // Khmer inherent vowels (invisible)
+            | '\u{180B}'..='\u{180F}'    // Mongolian selectors and vowel separator
+            | '\u{200B}'                 // zero-width space
             | '\u{202A}'..='\u{202E}'    // bidi embeddings and overrides
-            | '\u{2060}'..='\u{2064}'    // word joiner, invisible operators
-            | '\u{2066}'..='\u{2069}'    // bidi isolates
-            | '\u{FE00}'..='\u{FE0F}'    // variation selectors
+            | '\u{2060}'..='\u{206F}'    // word joiner, invisible operators, bidi isolates (2066-2069), deprecated format
+            | '\u{FE00}'..='\u{FE0D}'    // variation selectors 1-14
+            | '\u{3164}' | '\u{FFA0}'     // Hangul fillers
             | '\u{FEFF}'                 // zero-width no-break space
+            | '\u{FFF9}'..='\u{FFFB}'    // interlinear annotation
+            | '\u{13430}'..='\u{1343F}' // Egyptian hieroglyph format controls
+            | '\u{1BCA0}'..='\u{1BCA3}' // shorthand format controls
+            | '\u{1D173}'..='\u{1D17A}' // musical format controls
             | '\u{E0000}'..='\u{E007F}' // tag characters ("ASCII smuggling")
             | '\u{E0100}'..='\u{E01EF}' // variation selectors supplement
     ) || (c.is_control() && c != '\t')
+}
+
+/// Invisible characters that real text needs (s137): the zero-width
+/// non-joiner and joiner (Persian, Urdu and Indic spelling; emoji such as a
+/// family), the direction marks used in Arabic and Hebrew text, and the
+/// text/emoji presentation selectors (the one in "❤️"). Stripping them
+/// changed users' words and flagged ordinary Arabic-script lines.
+#[must_use]
+pub fn is_text_joiner(c: char) -> bool {
+    matches!(
+        c,
+        '\u{200C}'..='\u{200F}' | '\u{061C}' | '\u{FE0E}' | '\u{FE0F}'
+    )
+}
+
+/// A visible character: neither hidden nor a joiner.
+fn is_base(c: char) -> bool {
+    !is_hidden(c) && !is_text_joiner(c)
+}
+
+/// A strong right-to-left letter (Hebrew, Arabic, Syriac, Thaana, N'Ko and
+/// their presentation forms), where direction marks belong.
+fn is_rtl(c: char) -> bool {
+    matches!(
+        c,
+        '\u{0590}'..='\u{08FF}'
+            | '\u{FB1D}'..='\u{FDFF}'
+            | '\u{FE70}'..='\u{FEFC}'
+            | '\u{10800}'..='\u{10FFF}'
+            | '\u{1E800}'..='\u{1EFFF}'
+    ) && !is_hidden(c)
+        && !is_text_joiner(c)
+}
+
+/// A virama (Indic conjunct sign): a joiner after it is spelling, whatever
+/// follows (Malayalam chillu letters end a word with one).
+fn is_virama(c: char) -> bool {
+    matches!(
+        c,
+        '\u{094D}'
+            | '\u{09CD}'
+            | '\u{0A4D}'
+            | '\u{0ACD}'
+            | '\u{0B4D}'
+            | '\u{0BCD}'
+            | '\u{0C4D}'
+            | '\u{0CCD}'
+            | '\u{0D4D}'
+            | '\u{0DCA}'
+    )
+}
+
+fn is_direction_mark(c: char) -> bool {
+    matches!(c, '\u{200E}' | '\u{200F}' | '\u{061C}')
+}
+
+/// Direction marks and whitespace at either end of a line: right-to-left
+/// text copied from other apps often starts its lines with a mark. Removing
+/// them there changes nothing the user sees and is not a flag.
+#[must_use]
+pub fn trim_line_ends(s: &str) -> &str {
+    s.trim_matches(|c: char| c.is_whitespace() || is_direction_mark(c))
+}
+
+/// Remove hidden characters, keeping a text joiner only where writing uses
+/// it, so it cannot carry a hidden message, reorder what the user sees, or
+/// split a word to dodge the flags (s137 review):
+/// - a presentation selector directly after a visible non-ASCII character,
+///   or after `0-9`, `#`, `*` when a keycap (U+20E3) follows;
+/// - a zero-width joiner or non-joiner after a virama, or between two
+///   visible non-ASCII characters (a joiner after a kept selector counts,
+///   for emoji such as "👨‍❤️‍👨"); next to an ASCII letter it is hiding
+///   something;
+/// - a direction mark next to a right-to-left letter (looking back past
+///   spaces and punctuation), never two in a row. In Latin text a mark can
+///   make "12 34" display as "34 12", so there it goes.
+///
+/// Everything else is removed. The flag is `true` when anything was.
+#[must_use]
+pub fn clean_hidden(raw: &str) -> (String, bool) {
+    let mask = hidden_mask(raw);
+    let removed = mask.iter().any(|keep| !keep);
+    let out = raw
+        .chars()
+        .zip(mask)
+        .filter_map(|(c, keep)| keep.then_some(c))
+        .collect();
+    (out, removed)
+}
+
+/// For each character of `raw`, whether [`clean_hidden`] keeps it (the
+/// file reader uses it to keep the raw text of what it imports, so the
+/// paste reader can still flag the hidden characters).
+#[must_use]
+pub fn hidden_mask(raw: &str) -> Vec<bool> {
+    let chars: Vec<char> = raw.chars().collect();
+    let mut prev: Option<char> = None; // last character kept
+                                       // Last kept character that is neither whitespace nor ASCII punctuation
+                                       // (kept as it goes: a backwards scan per mark was quadratic).
+    let mut back: Option<char> = None;
+    let mut mask = Vec::with_capacity(chars.len());
+    for (i, &c) in chars.iter().enumerate() {
+        let next = chars.get(i + 1).copied();
+        let wide = |x: Option<char>| x.is_some_and(|x| is_base(x) && !x.is_ascii());
+        let keep = if is_hidden(c) {
+            false
+        } else if !is_text_joiner(c) {
+            true
+        } else {
+            match c {
+                '\u{FE0E}' | '\u{FE0F}' => {
+                    wide(prev)
+                        || (prev.is_some_and(|p| p.is_ascii_digit() || p == '#' || p == '*')
+                            && next == Some('\u{20E3}'))
+                }
+                '\u{200C}' | '\u{200D}' => {
+                    prev.is_some_and(is_virama)
+                        || ((wide(prev)
+                            || prev.is_some_and(|p| matches!(p, '\u{FE0E}' | '\u{FE0F}')))
+                            && wide(next))
+                }
+                _ => {
+                    !prev.is_some_and(is_direction_mark)
+                        && (next.is_some_and(is_rtl) || back.is_some_and(is_rtl))
+                }
+            }
+        };
+        if keep {
+            prev = Some(c);
+            if !c.is_whitespace() && !c.is_ascii_punctuation() {
+                back = Some(c);
+            }
+        }
+        mask.push(keep);
+    }
+    mask
+}
+
+/// The text the flags and the duplicate checks look at: every joiner
+/// removed as well, so a joiner can never split a word to slip past a flag
+/// or make one fact look like two; fullwidth Latin folded to ASCII.
+#[must_use]
+pub fn flag_view(text: &str) -> String {
+    text.chars()
+        .filter(|c| is_base(*c))
+        .map(|c| match c {
+            '\u{FF01}'..='\u{FF5E}' => char::from_u32(c as u32 - 0xFEE0).unwrap_or(c),
+            _ => c,
+        })
+        .collect()
 }
 
 /// Phrases that address an AI rather than describe the user.
@@ -125,6 +283,7 @@ pub fn is_secret_like(text: &str) -> bool {
         || has_iban(text)
         || text.split_whitespace().any(is_long_key_run)
         || is_seed_phrase(text)
+        || dev::is_dev_secret(text)
 }
 
 /// `<word>: x`, `PIN = 1234`, `my <word> is x` (word = password and friends).
@@ -212,6 +371,11 @@ fn has_card_number(text: &str) -> bool {
                     }
                     digits.push_str(g);
                     let n = digits.len();
+                    if n > 19 {
+                        // No card is longer; stop, or a long line of
+                        // 4-digit groups would take quadratic time.
+                        break;
+                    }
                     let shaped = (together && k == 0) || (k >= 2 && (13..=19).contains(&n));
                     if shaped && luhn_str(&digits) {
                         return true;
@@ -403,5 +567,15 @@ mod tests {
         for c in ['a', ' ', '\t', 'é', '日'] {
             assert!(!is_hidden(c), "{c:?}");
         }
+        for c in [
+            '\u{200C}', '\u{200D}', '\u{200E}', '\u{200F}', '\u{061C}', '\u{FE0F}',
+        ] {
+            assert!(!is_hidden(c) && is_text_joiner(c), "{c:?}");
+        }
+    }
+
+    #[test]
+    fn flag_view_drops_every_joiner() {
+        assert_eq!(flag_view("pass\u{200D}wo\u{200C}rd\u{FE0F}"), "password");
     }
 }
