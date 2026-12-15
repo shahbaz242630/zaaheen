@@ -122,6 +122,9 @@ fn main() {
         // Driven from Rust only (commands::update); the page holds no
         // `updater:` permission (ADR-SEC-051, tests/updater_contract.rs).
         .plugin(tauri_plugin_updater::Builder::new().build())
+        // One coding-tools read at a time (ADR-SEC-059, review M1). Managed
+        // here, before any start path, so the command always finds it.
+        .manage(vault_tauri::commands::import_files::ReaderSlot::new())
         .invoke_handler(tauri::generate_handler![
             // Commands are referenced by their DEFINING module, not through
             // the `commands` re-exports: `#[tauri::command]` emits hidden
@@ -134,6 +137,7 @@ fn main() {
             vault_tauri::commands::import::import_save,
             vault_tauri::commands::import::import_undo,
             vault_tauri::commands::import::import_list,
+            vault_tauri::commands::import_files::import_find_coding_tools,
             vault_tauri::commands::memory::search_memories,
             vault_tauri::commands::memory::update_memory,
             vault_tauri::commands::memory::delete_memory,

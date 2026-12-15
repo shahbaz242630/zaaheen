@@ -16,11 +16,22 @@ use chrono::{DateTime, Duration, NaiveDate, NaiveTime, TimeZone, Utc};
 use vault_core::{Memory, VaultResult};
 use vault_storage::{MemoryFilter, StorageBackend};
 
+/// Files of AI coding tools turned into import lines (ADR-126 D-4),
+/// re-exported for the desktop's reader so it needs no dependency of its own.
+pub use vault_connectors::import::files;
 /// The largest paste accepted (re-exported for the desktop).
 pub use vault_connectors::import::MAX_PASTE_BYTES;
 
 /// Where an import may say it came from (stored as `source_kind`).
-pub const SOURCE_KINDS: &[&str] = &["chatgpt", "claude", "gemini", "copilot", "other"];
+/// `coding_tools`: the files of AI coding tools (ADR-126 D-2).
+pub const SOURCE_KINDS: &[&str] = &[
+    "chatgpt",
+    "claude",
+    "gemini",
+    "copilot",
+    "other",
+    "coding_tools",
+];
 /// `source_agent` of every imported memory.
 pub const IMPORT_SOURCE_AGENT: &str = "import";
 /// Most texts one "similar" call takes.
@@ -33,12 +44,13 @@ pub const SIMILAR_THRESHOLD: f32 = 0.93;
 /// Neighbours fetched per "similar" lookup before dropping retired ones.
 const SIMILAR_NEIGHBOURS: usize = 10;
 
-/// Comparison form of a saved text: lowercase, whitespace collapsed,
-/// trailing punctuation dropped. Applied to the NORMALIZED text, so "I like
-/// tea" and "The user likes tea." meet.
+/// Comparison form of a saved text: joiners and hidden characters dropped
+/// (s137: facts saved before joiners were kept still match), lowercase,
+/// whitespace collapsed, trailing punctuation dropped. Applied to the
+/// NORMALIZED text, so "I like tea" and "The user likes tea." meet.
 #[must_use]
 pub fn canonical(normalized: &str) -> String {
-    normalized
+    vault_connectors::import::flags::flag_view(normalized)
         .to_lowercase()
         .split_whitespace()
         .collect::<Vec<_>>()
@@ -145,6 +157,17 @@ mod tests {
             fingerprint("The user likes tea."),
             fingerprint("The user likes coffee.")
         );
+    }
+
+    #[test]
+    fn canonical_ignores_joiners_so_older_imports_still_match() {
+        // Before s137 every joiner was stripped at save; the same fact
+        // pasted now keeps its ZWNJ and must still be "imported before".
+        let kept =
+            "The user's name is \u{0645}\u{06CC}\u{200C}\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}";
+        let old = "The user's name is \u{0645}\u{06CC}\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}";
+        assert_eq!(fingerprint(kept), fingerprint(old));
+        assert_eq!(canonical("Likes\u{200F} tea"), canonical("Likes tea"));
     }
 
     #[test]

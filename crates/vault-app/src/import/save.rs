@@ -13,7 +13,7 @@ use rmcp::schemars;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use uuid::Uuid;
-use vault_connectors::import::flags::is_hidden;
+use vault_connectors::import::flags::clean_hidden;
 use vault_connectors::import::MAX_FACT_CHARS;
 use vault_core::{Boundary, MemoryType, NewMemory, VaultError, VaultResult};
 use vault_mcp::Adapter;
@@ -283,7 +283,7 @@ fn prepare(item: &SaveItem, today: NaiveDate, now: DateTime<Utc>) -> Result<Prep
     if item.text.contains('\0') {
         return Err(SkipReason::Unusable);
     }
-    let cleaned: String = item.text.chars().filter(|c| !is_hidden(*c)).collect();
+    let (cleaned, _) = clean_hidden(&item.text);
     if cleaned.chars().count() > MAX_FACT_CHARS {
         return Err(SkipReason::TooLong);
     }
