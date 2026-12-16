@@ -60,12 +60,12 @@ export const RELEASE = {
     // The name .github/workflows/release-build.yml gives the production installer.
     file: 'Zaaheen_0.3.11_x64.msi',
     url: 'https://dl.zaaheen.com/Zaaheen_0.3.11_x64.msi',
-    // As Windows Explorer reports it (158,011,392 bytes, the 0.3.11 production build, session 138).
+    // As Windows Explorer reports it (158,015,488 bytes, the 0.3.11 production rebuild with the Memories cards, session 139).
     size: '150 MB',
     // SHA-256 of the file on dl.zaaheen.com, published so people can check their
     // download (security audit s89). Every release sets it from the build's
     // .sha256.txt, read back from dl.zaaheen.com; scripts/release-facts.test.mjs.
-    sha256: '40d876c9aad5268a649a0c6abbc91ce7b7075a3ad0e6e1e87ec49d4d4a9234d1',
+    sha256: 'f66a6ac87c388fc11cbbd9c86d95d6d9f43fa23f1cdde114900278e9aab9dbb5',
     arch: '64-bit',
     // Only Windows 11 has been tested. Do not claim Windows 10 until it has been.
     tested: 'Windows 11',
@@ -76,9 +76,9 @@ export const RELEASE = {
   mac: {
     file: 'Zaaheen_0.3.11_aarch64.dmg',
     url: 'https://dl.zaaheen.com/Zaaheen_0.3.11_aarch64.dmg',
-    // As Finder counts it (156,818,672 bytes, the 0.3.11 production build, session 138).
-    size: '157 MB',
-    sha256: '634fff6755b1bf503d3b6397f65a200c564d81c53c0160efba953328ce117982',
+    // As Finder counts it (157,779,304 bytes, the 0.3.11 production rebuild with the Memories cards, session 139).
+    size: '158 MB',
+    sha256: '468f8b95fbfa33c1da2faab8f9cce89fa0a8b3a68a84c35ffe57a329020b115b',
     arch: 'Apple chip (M1 or newer)',
     // Only macOS 26 has been tested. Do not claim older versions until they have been.
     tested: 'macOS 26',

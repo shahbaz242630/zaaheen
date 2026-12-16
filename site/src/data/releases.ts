@@ -18,7 +18,7 @@ export interface ReleaseNote {
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
     version: '0.3.11',
-    date: '2026-12-15',
+    date: '2026-12-16',
     summary: 'Bring in what your AI coding tools already know about you, with no copy and paste.',
     added: [
       'Bring memories from your AI coding tools. Under Memories, click the "Bring memories from another AI" card, choose "Your AI coding tools" and click "Look for them". Zaaheen reads the notes Claude Code keeps about you and your own instructions file for Claude Code, Codex and Gemini CLI, then shows the same lists to check before anything is saved.',
