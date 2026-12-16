@@ -4,8 +4,8 @@
 
 Zaaheen is a desktop app that gives AI assistants one private, persistent memory about the person using them. Memories are stored and encrypted on that person's own computer and are never uploaded. The account is only for signing in and the subscription; it never holds the memories.
 
-- Current version: 0.3.10, for 64-bit Windows (tested on Windows 11) and for Macs with an Apple chip (M1 or newer) (tested on macOS 26).
-- Download: Windows https://dl.zaaheen.com/Zaaheen_0.3.10_x64.msi (150 MB, SHA-256 6b8567b2335168661660d4cdde84ca24db9e4450573eeff589a684ba9364771c); Mac https://dl.zaaheen.com/Zaaheen_0.3.10_aarch64.dmg (157 MB, SHA-256 abc5ccaa72ce083ca08d0abf66263219484d0524cbb3bd688f7a3608afdc830e), a disk image: drag Zaaheen into Applications and open it from there.
+- Current version: 0.3.11, for 64-bit Windows (tested on Windows 11) and for Macs with an Apple chip (M1 or newer) (tested on macOS 26).
+- Download: Windows https://dl.zaaheen.com/Zaaheen_0.3.11_x64.msi (150 MB, SHA-256 f66a6ac87c388fc11cbbd9c86d95d6d9f43fa23f1cdde114900278e9aab9dbb5); Mac https://dl.zaaheen.com/Zaaheen_0.3.11_aarch64.dmg (158 MB, SHA-256 468f8b95fbfa33c1da2faab8f9cce89fa0a8b3a68a84c35ffe57a329020b115b), a disk image: drag Zaaheen into Applications and open it from there.
 - Can't find Applications on a Mac? Open Finder (the blue and white face at the left of the Dock) and choose Applications in the sidebar on the left. Or, with Finder open, press Shift-Command-A.
 - Free trial: 30 days, no card needed.
 - Price after the trial: $5 a month or $48 a year (US dollars, plus VAT or sales tax where it applies). Both plans include everything. Sold through our reseller Paddle.com.
@@ -43,6 +43,8 @@ Zaaheen runs a local MCP server with six tools:
 - Steps: the Memories tab, then "Bring memories from another AI". Choose where the memories are now, click "Copy the question", ask it in a new chat in the old AI app, copy its whole answer, paste it into the box, choose the area under "Save into:", and click "Check it". Review the list under "Choose what to keep", then click Save (it shows the number of facts).
 - New facts start ticked. Lines that look like a password, key, card or account number, read like an instruction to an AI, or look like health information arrive unticked under "Check these". These checks look for common English words and patterns, so they can miss a sensitive line worded differently or in another language: the user should read the whole list before saving, because only ticked lines are kept. Facts already saved or repeated are listed under "Already saved or repeated" and are not saved again.
 - Undo: "Undo this import" right after saving, or "Undo" next to it under "Your imports" later. Every fact it added moves to "Recently deleted" for 30 days, and anything it replaced comes back.
+- Your AI coding tools: instead of pasting, the person can choose "Your AI coding tools" next to "From:", choose the area, and click "Look for them". Zaaheen reads only the notes Claude Code, Codex and Gemini CLI keep about the person on that computer: Claude Code's notes about the person and how they like to work, and the person's own instructions file for each of the three tools (each instruction is saved as "How the user wants AI apps to work: ..."). Notes about a project and reference notes are skipped and counted under "Not brought in". Nothing else is opened, nothing is run, and nothing leaves the computer. The same review, Save and Undo follow.
+- Imported facts without a date, including everything from the AI coding tools, never overrule what the person already has.
 - Nothing leaves the computer: the app reads the pasted answer itself. Guide: https://zaaheen.com/docs/import-memories/.
 
 ## Helping someone connect Zaaheen
@@ -132,14 +134,12 @@ Please follow both steps. If you skip one, your app may not use Zaaheen.
 
 ## Release notes
 
-- Latest: 0.3.10, 2026-12-09. Bring your memories over from another AI app, and a steadier nightly tidy-up.
-- New in 0.3.10: Bring your memories from another AI app. Under Memories, click "Bring memories from another AI", choose ChatGPT, Claude, Gemini, Copilot or another AI, and copy the question Zaaheen gives you. Ask it in your old AI, paste its whole answer back into Zaaheen, and check the list. Only the facts you tick are saved.
-- New in 0.3.10: Lines that look like a password, read like an instruction to an AI, or mention health arrive unticked under "Check these", so you decide about them first.
-- New in 0.3.10: You can undo a whole import with one click. Every fact it added moves to Recently deleted, where you can restore it for 30 days.
-- Fixed in 0.3.10: The nightly tidy-up now works through a large backlog a little at a time, so it finishes reliably.
-- Fixed in 0.3.10: When two memories are merged, the merged one now keeps the newest date.
-- Fixed in 0.3.10: Memories that your AI apps actually use are kept fresh, and are never archived as unused.
-- Fixed in 0.3.10: Security update to the part of the app that reads data.
+- Latest: 0.3.11, 2026-12-16. Bring in what your AI coding tools already know about you, with no copy and paste.
+- New in 0.3.11: Bring memories from your AI coding tools. Under Memories, click the "Bring memories from another AI" card, choose "Your AI coding tools" and click "Look for them". Zaaheen reads the notes Claude Code keeps about you and your own instructions file for Claude Code, Codex and Gemini CLI, then shows the same lists to check before anything is saved.
+- New in 0.3.11: Each instruction from those files is saved as how you want AI apps to work, so every AI app you connect follows it.
+- New in 0.3.11: A clearer Memories tab. Add a memory, Bring memories from another AI and Recently deleted are now cards under the search, and each opens on a page of its own with "← Memories" (or the Esc key) to come back. When you bring memories in, Save stays at the bottom of the window with "Select all" beside it.
+- Fixed in 0.3.11: Lines in Persian, Urdu, Arabic and many other languages, and lines with emoji, are now brought in exactly as written, and no longer marked for checking because of the invisible characters these languages need.
+- Fixed in 0.3.11: The import screen no longer shows the word "null" before you choose an app, or under an empty list.
 - Every release, newest first: https://zaaheen.com/docs/release-notes/.
 
 ## Cancelling
