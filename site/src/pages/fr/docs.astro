@@ -275,7 +275,9 @@ const topic = (id: string) =>
               <p>Ouvrez <em>Memories</em> et choisissez <em>Bring memories from another AI</em>. Copiez la
                  question que Zaaheen vous donne, posez-la dans l’application d’IA que vous utilisiez, puis
                  collez sa réponse complète. Rien n’est enregistré sans votre coche, et vous pouvez annuler
-                 toute l’importation plus tard. <a href={L('/docs/import-memories/')}>Guide complet (en anglais)</a>.</p>
+                 toute l’importation plus tard. Si vous utilisez Claude Code, Codex ou Gemini CLI,
+                 choisissez plutôt <em>Your AI coding tools</em> : Zaaheen lit seulement les notes
+                 qu’ils gardent sur vous dans cet ordinateur. <a href={L('/docs/import-memories/')}>Guide complet (en anglais)</a>.</p>
             </div>
           </div>
 
@@ -286,8 +288,8 @@ const topic = (id: string) =>
                 <span class="set-where">Memories › Recently deleted</span>
               </div>
               <p>Quand vous ou une application d’IA supprimez ou modifiez un souvenir, la version
-                 précédente attend 30 jours dans <em>Recently deleted</em>. Ouvrez-la depuis le lien
-                 au-dessus de votre liste de souvenirs, puis choisissez <em>restore</em> pour
+                 précédente attend 30 jours dans <em>Recently deleted</em>. Ouvrez-la depuis sa carte dans l’onglet
+                 <em>Memories</em>, puis choisissez <em>restore</em> pour
                  récupérer un souvenir. <em>delete now</em> en efface un tout de suite, et
                  <em>Empty Recently deleted</em> les efface tous. Après 30 jours, ils sont effacés
                  pour de bon. Vous seul voyez cette liste : les applications d’IA ne peuvent pas

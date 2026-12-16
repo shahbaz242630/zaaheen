@@ -17,6 +17,20 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.3.11',
+    date: '2026-12-16',
+    summary: 'Bring in what your AI coding tools already know about you, with no copy and paste.',
+    added: [
+      'Bring memories from your AI coding tools. Under Memories, click the "Bring memories from another AI" card, choose "Your AI coding tools" and click "Look for them". Zaaheen reads the notes Claude Code keeps about you and your own instructions file for Claude Code, Codex and Gemini CLI, then shows the same lists to check before anything is saved.',
+      'Each instruction from those files is saved as how you want AI apps to work, so every AI app you connect follows it.',
+      'A clearer Memories tab. Add a memory, Bring memories from another AI and Recently deleted are now cards under the search, and each opens on a page of its own with "← Memories" (or the Esc key) to come back. When you bring memories in, Save stays at the bottom of the window with "Select all" beside it.',
+    ],
+    fixed: [
+      'Lines in Persian, Urdu, Arabic and many other languages, and lines with emoji, are now brought in exactly as written, and no longer marked for checking because of the invisible characters these languages need.',
+      'The import screen no longer shows the word "null" before you choose an app, or under an empty list.',
+    ],
+  },
+  {
     version: '0.3.10',
     date: '2026-12-09',
     summary: 'Bring your memories over from another AI app, and a steadier nightly tidy-up.',

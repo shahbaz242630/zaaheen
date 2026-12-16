@@ -55,17 +55,17 @@ export const RELEASE = {
   // scripts/audit.mjs treats a home page without the installer link as "not on
   // sale"). Set true in the same change that uploads the installer.
   available: true,
-  version: '0.3.10',
+  version: '0.3.11',
   windows: {
     // The name .github/workflows/release-build.yml gives the production installer.
-    file: 'Zaaheen_0.3.10_x64.msi',
-    url: 'https://dl.zaaheen.com/Zaaheen_0.3.10_x64.msi',
-    // As Windows Explorer reports it (157,921,280 bytes, the 0.3.10 production build, session 136).
+    file: 'Zaaheen_0.3.11_x64.msi',
+    url: 'https://dl.zaaheen.com/Zaaheen_0.3.11_x64.msi',
+    // As Windows Explorer reports it (158,015,488 bytes, the 0.3.11 production rebuild with the Memories cards, session 139).
     size: '150 MB',
     // SHA-256 of the file on dl.zaaheen.com, published so people can check their
     // download (security audit s89). Every release sets it from the build's
     // .sha256.txt, read back from dl.zaaheen.com; scripts/release-facts.test.mjs.
-    sha256: '6b8567b2335168661660d4cdde84ca24db9e4450573eeff589a684ba9364771c',
+    sha256: 'f66a6ac87c388fc11cbbd9c86d95d6d9f43fa23f1cdde114900278e9aab9dbb5',
     arch: '64-bit',
     // Only Windows 11 has been tested. Do not claim Windows 10 until it has been.
     tested: 'Windows 11',
@@ -74,11 +74,11 @@ export const RELEASE = {
   // (founder, session 77). Signed and notarised by Apple, a disk image to drag
   // into Applications.
   mac: {
-    file: 'Zaaheen_0.3.10_aarch64.dmg',
-    url: 'https://dl.zaaheen.com/Zaaheen_0.3.10_aarch64.dmg',
-    // As Finder counts it (156,702,207 bytes, the 0.3.10 production build, session 136).
-    size: '157 MB',
-    sha256: 'abc5ccaa72ce083ca08d0abf66263219484d0524cbb3bd688f7a3608afdc830e',
+    file: 'Zaaheen_0.3.11_aarch64.dmg',
+    url: 'https://dl.zaaheen.com/Zaaheen_0.3.11_aarch64.dmg',
+    // As Finder counts it (157,779,304 bytes, the 0.3.11 production rebuild with the Memories cards, session 139).
+    size: '158 MB',
+    sha256: '468f8b95fbfa33c1da2faab8f9cce89fa0a8b3a68a84c35ffe57a329020b115b',
     arch: 'Apple chip (M1 or newer)',
     // Only macOS 26 has been tested. Do not claim older versions until they have been.
     tested: 'macOS 26',
@@ -183,7 +183,7 @@ export const FAQ: readonly Faq[] = [
   },
   {
     q: 'Can I use one memory across Claude Code, Cursor and Codex?',
-    a: 'Yes. Connect each of them to Zaaheen once, and they all read from and save to the same memory on your computer. A preference you tell Claude Code is there when you open Cursor or Codex.',
+    a: 'Yes. Connect each of them to Zaaheen once, and they all read from and save to the same memory on your computer. A preference you tell Claude Code is there when you open Cursor or Codex. The notes Claude Code, Codex and Gemini CLI already keep about you can come in too: in the Zaaheen app, open "Bring memories from another AI" and choose "Your AI coding tools".',
     // The full answer is the Learn article (s91).
     link: { href: '/learn/one-memory-across-claude-code-cursor-and-codex/', text: 'One memory across Claude Code, Cursor and Codex' },
   },
