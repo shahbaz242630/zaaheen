@@ -1,6 +1,6 @@
 name: Monthly Tech-Debt Check
 
-# Auto-fires first Monday of each month at 09:00 UTC.
+# Auto-fires on the 1st of each month at 09:00 UTC.
 # Tracks the recurring pin / CVE checks documented in HANDOFF.md tech-debt section:
 #   - ADR-006: OpenSSL CVE check (vendored via openssl-src)
 #   - ADR-011: protobuf CVE check (protoc binary)
@@ -17,8 +17,10 @@ name: Monthly Tech-Debt Check
 
 on:
   schedule:
-    # Cron: 0 9 1-7 * 1 = 09:00 UTC on day-of-month 1-7 IF day-of-week is Monday.
-    # The intersection (1-7 AND Monday) = first Monday of every month.
+    # Cron: 0 9 1 * * = 09:00 UTC on the 1st of every month.
+    # Do not write "first Monday" as `0 9 1-7 * 1`: when day-of-month and
+    # day-of-week are both set, cron runs when EITHER matches, so that ran on
+    # the 1st to the 7th and on every Monday, and opened 81 issues (s140).
     # GitHub Actions cron ALWAYS runs in UTC, and deliberately no local
     # equivalent is given here. The previous note read "09:00 UTC = 09:00 GMT /
     # 10:00 BST", which assumed a UK reader and was wrong twice over: it is
@@ -26,7 +28,7 @@ on:
     # UTC+4 (verified 2026-08-26). A hardcoded local time in a comment rots the
     # moment anyone travels or the clocks change. Convert from UTC when you
     # need a local time; do not record one here.
-    - cron: '0 9 1-7 * 1'
+    - cron: '0 9 1 * *'
   # Manual trigger via Actions UI — useful for testing the workflow on
   # demand without waiting for the next scheduled run. Removable if pure
   # auto-only is preferred; doesn't affect the cron schedule.
