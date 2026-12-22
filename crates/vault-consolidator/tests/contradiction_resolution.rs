@@ -573,11 +573,12 @@ async fn assert_neither_invalidated(storage: &StorageBackend, a: MemoryId, b: Me
         )
         .await
         .expect("list memories");
-    for id in [a, b] {
+    // Name the row by position, not by its id: test output prints no ids.
+    for (which, id) in [("first", a), ("second", b)] {
         let row = all.iter().find(|m| m.id == id).expect("row must exist");
         assert!(
             row.valid_until.is_none(),
-            "co-topical compatible fact {id} MUST NOT be invalidated — \
+            "{which} co-topical compatible fact MUST NOT be invalidated — \
              keep_separate verdict means no action"
         );
     }
