@@ -13,13 +13,14 @@ const appsThen = VERIFIED_APPS.join(', ');
 // (their words in quotes), never run anyone down, and date the check. Every
 // competitor fact below was read on that company's own pricing page on
 // CHECKED_ON, with a dated screenshot kept in
-// C:\Projects\MemoryVault-artifacts\pricing-research-s69\evidence\. Re-check
+// C:\Projects\MemoryVault-artifacts\pricing-research-2026-12-29\evidence\ (facts in FACTS.md there). Re-check
 // before any change to this file, and at least every three months.
-// Left out on purpose: Supermemory (its paid plan says "For developers building
-// with AI memory"), Mem0 (a developer API) and Notion (full Notion AI needs a
+// Left out on purpose: Mem (closes on 15 January 2027, no new subscriptions;
+// removed s141), Supermemory (its pricing page is written mainly for developers
+// building with it), Mem0 (a developer API) and Notion (full Notion AI needs a
 // team Business plan): not the same need.
 
-export const CHECKED_ON = '27 September 2026';
+export const CHECKED_ON = '29 December 2026';
 
 export interface Competitor {
   name: string;
@@ -32,11 +33,11 @@ export interface Competitor {
   apps: string;
 }
 
-// Seven rows (founder, session 69: "big names like obsedian . memai", and the
+// Six rows since Mem closed (seven at first; founder, session 69: "big names
+// like obsedian . memai", and the
 // columns "where memories are kept", "encrypted", "used for training yes or
-// no"). Facts from each company's own pages (pricing-research-s69
-// competitor-privacy-facts.md, prices and training policies re-checked in a
-// browser with screenshots). "Not stated" where the company says nothing:
+// no"). Facts from each company's own pages (pricing-research-2026-12-29
+// FACTS.md, every cell re-read in a browser with screenshots). "Not stated" where the company says nothing:
 // never a guessed "No". Built-in memory is described as built into that app,
 // which is what it is; no company says its memory is shut to other apps.
 export const COMPARISON: readonly Competitor[] = [
@@ -52,7 +53,7 @@ export const COMPARISON: readonly Competitor[] = [
   {
     name: 'MemoryPlugin',
     kind: 'Core plan',
-    price: '$15 a month or $89 a year',
+    price: '$15 a month or $120 a year',
     where: 'Their servers',
     encrypted: 'Yes, in transit and at rest, not end-to-end',
     training: 'No',
@@ -61,20 +62,11 @@ export const COMPARISON: readonly Competitor[] = [
   {
     name: 'Pieces',
     kind: 'Pro plan',
-    price: '$18.99 a month',
+    price: '$18.99 a month or $169.99 a year',
     where: 'Your computer',
-    encrypted: 'Not stated',
+    encrypted: 'Yes: "Locally cached data on your device is also encrypted"',
     training: 'No',
     apps: 'Yes: "every MCP-ready AI tool"',
-  },
-  {
-    name: 'Mem',
-    kind: 'AI notes app, Plus plan',
-    price: '$9 a month (free plan available)',
-    where: 'Their servers',
-    encrypted: 'Yes, at rest and in transit, not end-to-end',
-    training: 'No',
-    apps: "Yes, through Mem's own connector",
   },
   {
     name: 'Obsidian',
@@ -83,7 +75,7 @@ export const COMPARISON: readonly Competitor[] = [
     where: 'Your computer. Sync copies notes to their servers',
     encrypted: 'Sync: yes, end-to-end',
     training: 'Not stated',
-    apps: 'Only through community-made plugins',
+    apps: "Yes, through Obsidian's own Connectors",
   },
   {
     name: 'ChatGPT memory',
@@ -100,19 +92,24 @@ export const COMPARISON: readonly Competitor[] = [
     price: 'Included, even on the free plan',
     where: 'Their servers',
     encrypted: 'Yes, at rest and in transit',
-    training: 'Only if you allow it',
+    training: 'If you allow it; you can turn it off in settings',
     apps: 'Built into Claude',
   },
 ];
 
 export const COMPARISON_SOURCES = [
-  { name: 'MemoryPlugin', url: 'https://www.memoryplugin.com/pricing' },
+  { name: 'MemoryPlugin', url: 'https://www.memoryplugin.com/#pricing' },
+  { name: 'MemoryPlugin security', url: 'https://www.memoryplugin.com/trust' },
   { name: 'Pieces', url: 'https://pieces.app/pricing' },
-  { name: 'Mem', url: 'https://get.mem.ai/pricing' },
+  { name: 'Pieces privacy policy', url: 'https://pieces.app/legal/privacy' },
   { name: 'Obsidian', url: 'https://obsidian.md/pricing' },
+  { name: 'Obsidian Connectors', url: 'https://obsidian.md/help/connectors' },
   { name: 'ChatGPT memory', url: 'https://help.openai.com/en/articles/8590148-memory-in-chatgpt' },
+  { name: 'ChatGPT pricing', url: 'https://chatgpt.com/pricing' },
+  { name: 'OpenAI security', url: 'https://openai.com/security-and-privacy/' },
   { name: 'Claude pricing', url: 'https://claude.com/pricing' },
   { name: 'Claude training policy', url: 'https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training' },
+  { name: 'Claude data protection', url: 'https://privacy.claude.com/en/articles/10458704-how-does-anthropic-protect-the-personal-data-of-claude-users' },
   { name: 'Supermemory', url: 'https://supermemory.ai/pricing' },
 ] as const;
 
@@ -143,13 +140,13 @@ export const PRICING_FAQ: readonly Faq[] = [
     link: { href: '/learn/share-memory-between-chatgpt-and-claude/', text: 'How to share memory between ChatGPT and Claude' },
   },
   {
-    q: 'How is Zaaheen different from MemoryPlugin, Pieces, Mem or Supermemory?',
-    a: `Zaaheen keeps your memories on your own computer, encrypted, and our servers never receive them. MemoryPlugin and Mem keep yours on their servers. Pieces also keeps memories on your computer; its Pro plan is $18.99 a month and its trial needs a card. Zaaheen costs less than MemoryPlugin Core or Pieces Pro, and its trial needs no card. Supermemory's paid plan is aimed at developers building with AI memory, so it is not in the table. The table above has the details for the others, checked on each company's own website on ${CHECKED_ON}.`,
+    q: 'How is Zaaheen different from MemoryPlugin, Pieces or Supermemory?',
+    a: `Zaaheen keeps your memories on your own computer, encrypted, and our servers never receive them. MemoryPlugin keeps yours on its servers. Pieces also keeps memories on your computer; its Pro plan is $18.99 a month and its trial needs a card. Zaaheen costs less than MemoryPlugin Core or Pieces Pro, and its trial needs no card. Supermemory's pricing page is written mainly for developers building with it, so it is not in the table. The table above has the details for the others, checked on each company's own website on ${CHECKED_ON}.`,
     link: { href: '/learn/ai-memory-apps-compared/', text: 'AI memory apps compared' },
   },
   {
     q: 'Is Zaaheen like Obsidian?',
-    a: 'Obsidian is a notes app: you write and organise notes yourself, and AI apps can reach them only through community-made plugins. Zaaheen is built for your AI apps: they save what they learn about you and find it again by themselves, across every app you connect. Both keep your data on your own computer.',
+    a: 'Obsidian is a notes app: you write and organise notes yourself, and its own Connectors let AI apps such as Claude, ChatGPT and Cursor work with them. Zaaheen is built for your AI apps: they save what they learn about you and find it again by themselves, across every app you connect. Both keep your data on your own computer.',
   },
   {
     q: 'Does Zaaheen use my memories to train AI?',

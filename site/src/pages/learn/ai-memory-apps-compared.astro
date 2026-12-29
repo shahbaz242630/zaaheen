@@ -9,29 +9,30 @@ import { COMPANY, PRICES, TRIAL } from '../../data/site';
 // data/pricing.ts (UK CAP Code 3.33 to 3.44, EU 2006/114/EC Art 4; UAE has no
 // contrary rule, research s94): same need, their own words, no running down,
 // names as plain text, dated. Every competitor fact was read on that company's
-// own page on 2026-10-13 and is linked where it is made:
-// - MemoryPlugin (memoryplugin.com, pricing on the home page): Core $89 a year,
+// own page on 2026-12-29 and is linked where it is made:
+// - MemoryPlugin (memoryplugin.com, pricing on the home page): Core $120 a year,
 //   Pro $180 a year, 7-day trial; "21+ AI tools"; "Encrypted in transit and at
-//   rest"; where the data is kept is not stated.
+//   rest"; "On US-based infrastructure" (memoryplugin.com/trust).
 // - Hjarni (hjarni.com): free up to 25 notes; Pro $12 a month, yearly billing
 //   "two months free" ($120); ChatGPT and Claude directories plus MCP apps;
 //   "EU-hosted (Hetzner)"; "Encrypted in transit & at rest".
 // - Basic Memory (basicmemory.com, docs.basicmemory.com): Local $0, open source,
-//   "Your files never leave your computer", plain Markdown; Cloud from $15 per
-//   seat a month after a 7-day trial; no encryption statement.
+//   "Your files never leave your computer", plain Markdown; Cloud from $19 per
+//   workspace a month after a 7-day trial; no encryption statement.
 // - Supermemory (supermemory.ai/pricing, /docs/supermemory-mcp/introduction):
 //   Free $0 with $5 credits a month, Pro $19 a month; remote MCP server
 //   mcp.supermemory.ai, OAuth; self-hosting on Scale and Enterprise. GitHub
 //   (supermemoryai/supermemory): MIT; local version `npx supermemory local`,
-//   data in ~/.supermemory.
+//   data in ~/.supermemory; its server binary is not open source and it is free
+//   up to 10,000 stored documents (docs/self-hosting/overview).
 // - Mem0 GitHub (mem0ai/mem0): Apache 2.0; "Self-Hosted Server" via Docker.
-// - Mem0 (mem0.ai/pricing, docs.mem0.ai/platform/mem0-mcp): Hobby free, Starter
-//   $19 a month; "Memories you store this way live in your Mem0 account, not on
+// - Mem0 (mem0.ai/pricing, docs.mem0.ai/platform/mem0-mcp): "Free and custom
+//   plans" (no named paid price any more); "Memories you store this way live in your Mem0 account, not on
 //   your computer"; Node.js 18+ for the quick setup.
 // The chart compares only apps for the same need (an everyday user's memory
 // across AI apps), so Supermemory and Mem0, aimed at developers, are text only,
 // as on the Pricing page.
-const CHECKED = '13 October 2026';
+const CHECKED = '29 December 2026';
 const OUTLINE = [
   { id: 'what', title: 'What to compare' },
   { id: 'table', title: 'The apps side by side' },
@@ -47,6 +48,7 @@ const BASIC_DOCS = 'https://docs.basicmemory.com/';
 const SUPERMEMORY = 'https://supermemory.ai/pricing';
 const SUPERMEMORY_MCP = 'https://supermemory.ai/docs/supermemory-mcp/introduction';
 const SUPERMEMORY_GITHUB = 'https://github.com/supermemoryai/supermemory';
+const SUPERMEMORY_LOCAL = 'https://supermemory.ai/docs/self-hosting/overview';
 const MEM0 = 'https://mem0.ai/pricing';
 const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
 ---
@@ -82,11 +84,11 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
       </thead>
       <tbody>
         <tr><th scope="row">Zaaheen</th><td>Your computer, encrypted. Our servers never receive them</td><td>{TRIAL.days} days free, no card, then ${PRICES.monthly} a month or ${PRICES.yearly} a year</td><td>Everyday users of several AI apps</td></tr>
-        <tr><th scope="row">MemoryPlugin</th><td>Their service; the site says "Encrypted in transit and at rest"</td><td>Core $89 a year, Pro $180 a year, 7-day trial</td><td>Everyday users, many AI websites</td></tr>
+        <tr><th scope="row">MemoryPlugin</th><td>Their service; the site says "Encrypted in transit and at rest"</td><td>Core $120 a year, Pro $180 a year, 7-day trial</td><td>Everyday users, many AI websites</td></tr>
         <tr><th scope="row">Hjarni</th><td>"EU-hosted (Hetzner)", "Encrypted in transit &amp; at rest"</td><td>Free up to 25 notes, Pro $12 a month</td><td>Everyday users and teams</td></tr>
-        <tr><th scope="row">Basic Memory</th><td>Local: Markdown files on your computer. Cloud: their service</td><td>Local free, Cloud from $15 a month</td><td>People who like notes they can read and edit</td></tr>
+        <tr><th scope="row">Basic Memory</th><td>Local: Markdown files on your computer. Cloud: their service</td><td>Local free, Cloud from $19 a month</td><td>People who like notes they can read and edit</td></tr>
         <tr><th scope="row">Supermemory</th><td>Their service by default; a free local version, set up with a terminal command, keeps it on your computer</td><td>Free with $5 of credits a month, Pro $19 a month</td><td>Mostly developers building with AI memory</td></tr>
-        <tr><th scope="row">Mem0</th><td>Its MCP server: your Mem0 account, "not on your computer". Developers can also run Mem0 themselves</td><td>Free Hobby plan, Starter $19 a month</td><td>Developers building AI apps</td></tr>
+        <tr><th scope="row">Mem0</th><td>Its MCP server: your Mem0 account, "not on your computer". Developers can also run Mem0 themselves</td><td>Free plan with monthly limits, then custom pricing</td><td>Developers building AI apps</td></tr>
       </tbody>
     </table>
     <p class="learn-note">Prices and details are as of {CHECKED}, from each company's own website,
@@ -99,8 +101,8 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
     <h3>MemoryPlugin</h3>
     <p>MemoryPlugin works with a long list of AI apps, "21+ AI tools" in its own words, including
        ChatGPT, Claude, Gemini, Perplexity, Cursor and Claude Code. Your
-       memories are kept by its service; its site says they are encrypted in transit and at rest
-       and doesn't say where they're stored. Core is $89 a year after a 7-day trial
+       memories are kept by its service; its site says they are encrypted in transit and at rest,
+       on US-based infrastructure. Core is $120 a year after a 7-day trial
        (<a href={MEMORYPLUGIN}>MemoryPlugin's site</a>). Its reach into AI websites is wider than
        ours.</p>
 
@@ -115,7 +117,7 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
     <p>Basic Memory writes what your AI apps learn as plain Markdown notes, which you can open and
        edit yourself, in Obsidian for example. The local version is free and open source, and its
        site says "Your files never leave your computer"; you install it by following its
-       quickstart. A Cloud version starts at $15 a month after a 7-day trial and needs no install
+       quickstart. A Cloud version starts at $19 a month after a 7-day trial and needs no install
        (<a href={BASIC}>Basic Memory's site</a>, <a href={BASIC_DOCS}>its docs</a>). If you want
        to read your memory as notes, this is built for that.</p>
 
@@ -123,14 +125,16 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
     <p>Supermemory is a memory service with plugins for Claude Code and Cursor. You add its server,
        mcp.supermemory.ai, to your app and sign in, with no key to copy
        (<a href={SUPERMEMORY_MCP}>its setup page</a>). The free plan includes $5 of credits a
-       month, and Pro is $19 a month (<a href={SUPERMEMORY}>Supermemory's pricing</a>). It is open
-       source, and a free local version, started with a terminal command, keeps your memory in a
-       folder on your computer (<a href={SUPERMEMORY_GITHUB}>its GitHub page</a>). Most of its
+       month, and Pro is $19 a month (<a href={SUPERMEMORY}>Supermemory's pricing</a>). Much of its
+       code is open source, and a local version, free for up to 10,000 stored documents and started
+       with a terminal command, keeps your memory in a folder on your computer
+       (<a href={SUPERMEMORY_GITHUB}>its GitHub page</a>, <a href={SUPERMEMORY_LOCAL}>its
+       self-hosting docs</a>). Most of its
        plans are written for developers building with AI memory.</p>
 
     <h3>Mem0</h3>
-    <p>Mem0 is memory for developers to build into their own AI apps, with a free Hobby plan and
-       Starter at $19 a month (<a href={MEM0}>Mem0's pricing</a>). Its MCP server also connects
+    <p>Mem0 is memory for developers to build into their own AI apps, with a free plan and
+       custom pricing for higher limits (<a href={MEM0}>Mem0's pricing</a>). Its MCP server also connects
        Claude, Cursor and Codex directly, and its docs are clear that the memories "live in your
        Mem0 account, not on your computer" (<a href={MEM0_MCP}>Mem0's docs</a>). For a developer
        building an app, it is a strong choice.</p>
@@ -162,9 +166,9 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
       measure="US dollars a year"
       bars={[
         { label: 'Zaaheen', value: PRICES.yearly, note: 'yearly plan' },
-        { label: 'MemoryPlugin Core', value: 89, note: 'yearly plan' },
+        { label: 'MemoryPlugin Core', value: 120, note: 'yearly plan' },
         { label: 'Hjarni Pro', value: 120, note: 'yearly billing' },
-        { label: 'Basic Memory Cloud', value: 180, note: '12 months' },
+        { label: 'Basic Memory Cloud', value: 228, note: '12 months' },
       ]}
       source={{ text: `Each company's own website, prices as of ${CHECKED} and may change. Supermemory and Mem0 are left out because their plans are priced for developers. Hjarni and Basic Memory also have free options, described above.` }}
     />

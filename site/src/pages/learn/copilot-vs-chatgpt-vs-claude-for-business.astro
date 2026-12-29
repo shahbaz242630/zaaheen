@@ -11,7 +11,7 @@ import DecisionFlow from '../../components/learn/DecisionFlow.astro';
 // on 2026-12-14 (US-English pages, prices in USD). AED = USD x 3.6725, the
 // fixed peg, rounded to 2 dp: conversions, not local list prices. VAT extra.
 // - Microsoft 365 Copilot $30 user/month paid yearly ($31.50 monthly, annual
-//   commitment); Copilot Business $21 (promotion $18 to 31 Dec 2026), up to 300
+//   commitment); Copilot Business $21 (promotion $18, extended to 30 Jun 2027 through resellers), up to 300
 //   users; usage-based billing for select advanced features on every plan:
 //   microsoft.com/en-us/microsoft-365/copilot/enterprise, /copilot/solutions/business.
 // - Copilot Chat at no extra cost with an eligible Microsoft 365 subscription:
@@ -73,6 +73,7 @@ const OUTLINE = [
   { id: 'faq', title: 'Questions' },
 ];
 const COPILOT = 'https://www.microsoft.com/en-us/copilot/solutions/business';
+const MS_PARTNER = 'https://learn.microsoft.com/en-us/partner-center/announcements/2026-december';
 const COPILOT_ENT = 'https://www.microsoft.com/en-us/microsoft-365/copilot/enterprise';
 const COPILOT_CHAT = 'https://www.microsoft.com/en-us/microsoft-365/copilot/chat';
 const MS_ADR = 'https://learn.microsoft.com/en-us/microsoft-365/enterprise/m365-dr-adr-overview';
@@ -236,8 +237,9 @@ const SILMA = 'https://huggingface.co/spaces/silma-ai/Arabic-LLM-Leaderboard';
         <tr><th scope="row">Microsoft 365 Copilot (on top of Microsoft 365)</th><td>$30</td><td>$600 = AED 2,203.50</td><td>AED 26,442.00</td></tr>
       </tbody>
     </table>
-    <p>Microsoft is selling Copilot Business at $18 until 31 December 2026 for a first-year
-       commitment; after that the list price above applies. Google's page shows the Workspace price
+    <p>Microsoft is selling Copilot Business at a promotional $18, and has told its resellers the
+       offer runs to 30 June 2027 (<a href={MS_PARTNER}>Microsoft Partner Center</a>); budget at the
+       list price above. Google's page shows the Workspace price
        under its yearly option, so confirm whether $14 is the yearly or monthly price before you
        sign. And not everyone needs a seat on day one: Copilot Chat comes at no extra cost with an
        eligible Microsoft 365 plan (<a href={COPILOT_CHAT}>Microsoft</a>), and Gemini chat is in every
