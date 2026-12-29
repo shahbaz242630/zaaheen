@@ -39,7 +39,7 @@ const COMPARISON_ES = [
   },
   {
     kind: 'Plan Core',
-    price: '15 USD al mes o 89 USD al año',
+    price: '15 USD al mes o 120 USD al año',
     where: 'Sus servidores',
     encrypted: 'Sí, en tránsito y en reposo, no de extremo a extremo',
     training: 'No',
@@ -47,19 +47,11 @@ const COMPARISON_ES = [
   },
   {
     kind: 'Plan Pro',
-    price: '18,99 USD al mes',
+    price: '18,99 USD al mes o 169,99 USD al año',
     where: 'Tu computadora',
-    encrypted: 'No lo indica',
+    encrypted: 'Sí: "Locally cached data on your device is also encrypted"',
     training: 'No',
     apps: 'Sí: "every MCP-ready AI tool"',
-  },
-  {
-    kind: 'App de notas con IA, plan Plus',
-    price: '9 USD al mes (hay plan gratis)',
-    where: 'Sus servidores',
-    encrypted: 'Sí, en reposo y en tránsito, no de extremo a extremo',
-    training: 'No',
-    apps: 'Sí, con el conector propio de Mem',
   },
   {
     kind: 'App de notas',
@@ -67,7 +59,7 @@ const COMPARISON_ES = [
     where: 'Tu computadora. Sync copia las notas a sus servidores',
     encrypted: 'Sync: sí, de extremo a extremo',
     training: 'No lo indica',
-    apps: 'Solo con plugins hechos por la comunidad',
+    apps: 'Sí, con los Connectors propios de Obsidian',
   },
   {
     kind: 'Integrada en ChatGPT',
@@ -82,7 +74,7 @@ const COMPARISON_ES = [
     price: 'Incluida, incluso en el plan gratis',
     where: 'Sus servidores',
     encrypted: 'Sí, en reposo y en tránsito',
-    training: 'Solo si lo permites',
+    training: 'Si lo permites; puedes desactivarlo en los ajustes',
     apps: 'Integrada en Claude',
   },
 ];
@@ -91,6 +83,12 @@ const ROWS = COMPARISON.map((c, i) => ({ ...c, ...COMPARISON_ES[i] }));
 
 const SOURCE_NAMES: Record<string, string> = {
   'ChatGPT memory': 'memoria de ChatGPT',
+  'MemoryPlugin security': 'seguridad de MemoryPlugin',
+  'Pieces privacy policy': 'política de privacidad de Pieces',
+  'Obsidian Connectors': 'Connectors de Obsidian',
+  'ChatGPT pricing': 'precios de ChatGPT',
+  'OpenAI security': 'seguridad de OpenAI',
+  'Claude data protection': 'protección de datos de Claude',
   'Claude pricing': 'precios de Claude',
   'Claude training policy': 'política de entrenamiento de Claude',
 };
@@ -135,13 +133,13 @@ const FAQ: { q: string; a: string; link?: { href: string; text: string } }[] = [
     link: { href: L('/learn/share-memory-between-chatgpt-and-claude/'), text: 'Cómo compartir memoria entre ChatGPT y Claude' },
   },
   {
-    q: '¿En qué se diferencia Zaaheen de MemoryPlugin, Pieces, Mem o Supermemory?',
-    a: `Zaaheen guarda tus recuerdos en tu propia computadora, cifrados, y nuestros servidores nunca los reciben. MemoryPlugin y Mem guardan los tuyos en sus servidores. Pieces también guarda los recuerdos en tu computadora; su plan Pro cuesta 18,99 USD al mes y su prueba pide tarjeta. Zaaheen cuesta menos que MemoryPlugin Core o Pieces Pro, y su prueba no pide tarjeta. El plan de pago de Supermemory está pensado para desarrolladores que crean con memoria para IA, así que no está en la tabla. La tabla de arriba tiene los detalles de los demás, comprobados en el sitio web de cada empresa el ${checkedOn}.`,
+    q: '¿En qué se diferencia Zaaheen de MemoryPlugin, Pieces o Supermemory?',
+    a: `Zaaheen guarda tus recuerdos en tu propia computadora, cifrados, y nuestros servidores nunca los reciben. MemoryPlugin guarda los tuyos en sus servidores. Pieces también guarda los recuerdos en tu computadora; su plan Pro cuesta 18,99 USD al mes y su prueba pide tarjeta. Zaaheen cuesta menos que MemoryPlugin Core o Pieces Pro, y su prueba no pide tarjeta. La página de precios de Supermemory está escrita sobre todo para desarrolladores que crean con él, así que no está en la tabla. La tabla de arriba tiene los detalles de los demás, comprobados en el sitio web de cada empresa el ${checkedOn}.`,
     link: { href: L('/learn/ai-memory-apps-compared/'), text: 'Apps de memoria para IA comparadas' },
   },
   {
     q: '¿Zaaheen es como Obsidian?',
-    a: 'Obsidian es una app de notas: tú escribes y organizas las notas, y las apps de IA solo llegan a ellas con plugins hechos por la comunidad. Zaaheen está hecho para tus apps de IA: guardan lo que aprenden sobre ti y lo encuentran solas, en todas las apps que conectes. Los dos guardan tus datos en tu propia computadora.',
+    a: 'Obsidian es una app de notas: tú escribes y organizas las notas, y sus propios Connectors permiten que apps de IA como Claude, ChatGPT y Cursor trabajen con ellas. Zaaheen está hecho para tus apps de IA: guardan lo que aprenden sobre ti y lo encuentran solas, en todas las apps que conectes. Los dos guardan tus datos en tu propia computadora.',
   },
   {
     q: '¿Zaaheen usa mis recuerdos para entrenar IA?',

@@ -5,13 +5,15 @@ import BarChart from '../../components/learn/BarChart.astro';
 import { COMPANY, PRICES, TRIAL } from '../../data/site';
 
 // Learn comparison page 4 (s94). Rules: see ai-memory-apps-compared.astro and
-// data/pricing.ts. Facts read on 2026-10-13:
+// data/pricing.ts. Facts read on 2026-12-29:
 // - supermemory.ai: "Works with" ChatGPT, Claude, Cursor, Hermes, MCP, Claude
 //   Code; "Build with supermemory"; deploy in your data center, VPC or laptop;
 //   "SOC 2 certified, HIPAA compliant and GDPR aligned".
 // - supermemory.ai/pricing: Free $0 with $5 credits a month, Pro $19 a month
-//   ($20 credits), Max $100, Scale $399; self-hosted on Scale and Enterprise; no
-//   statement on storage location or encryption.
+//   ($20 credits), Max $100, Scale $399; self-hosted on Scale and Enterprise.
+// - supermemory.ai/security: encrypted in transit and at rest; United States by
+//   default. docs/self-hosting: local data saved "as one encrypted snapshot
+//   file"; "The server binary is not open source"; free to 10,000 documents.
 // - supermemory.ai/docs/supermemory-mcp/introduction: remote MCP server
 //   https://mcp.supermemory.ai/mcp, OAuth sign-in, "no API key is required".
 // - GitHub supermemoryai/supermemory: MIT, 31.2k stars; "I use AI tools":
@@ -20,7 +22,7 @@ import { COMPANY, PRICES, TRIAL } from '../../data/site';
 // No price chart: Supermemory's paid plans are priced for developers (same need
 // rule, as on the Pricing page). Chart: the 2026-06-05 Cursor test, as in
 // one-memory-across-claude-code-cursor-and-codex.
-const CHECKED = '13 October 2026';
+const CHECKED = '29 December 2026';
 const OUTLINE = [
   { id: 'what', title: 'What Supermemory is' },
   { id: 'differ', title: 'Where Zaaheen differs' },
@@ -31,7 +33,8 @@ const OUTLINE = [
 const SM_HOME = 'https://supermemory.ai/';
 const SM_PRICING = 'https://supermemory.ai/pricing';
 const SM_MCP = 'https://supermemory.ai/docs/supermemory-mcp/introduction';
-const SM_GITHUB = 'https://github.com/supermemoryai/supermemory';
+const SM_LOCAL = 'https://supermemory.ai/docs/self-hosting/overview';
+const SM_SECURITY = 'https://supermemory.ai/security/';
 ---
 <Learn
   path="/learn/supermemory-alternative/"
@@ -46,18 +49,20 @@ const SM_GITHUB = 'https://github.com/supermemoryai/supermemory';
     <p>There are two ways to use it. The hosted service: you add its server, mcp.supermemory.ai, to
        your app and sign in, with no key to copy (<a href={SM_MCP}>its setup page</a>). The free plan
        includes $5 of credits a month and Pro is $19 a month (<a href={SM_PRICING}>its pricing</a>).
-       Or the local version: Supermemory is open source, and one terminal command starts it on your
-       computer, with your memory in a folder there (<a href={SM_GITHUB}>its GitHub page</a>).</p>
+       Or the local version: one terminal command starts it on your computer, with your memory in a
+       folder there. It is free for up to 10,000 stored documents
+       (<a href={SM_LOCAL}>its self-hosting docs</a>).</p>
   </section>
 
   <section id="differ">
     <h2>Where Zaaheen differs</h2>
     <ul>
       <li><strong>Setup without a terminal.</strong> Zaaheen is a normal installer for Windows and
-          Mac. You connect each AI app from its Agents tab, and there are no commands to run.</li>
+          Mac. You connect each AI app from its Agents tab, and there is almost nothing to type.</li>
       <li><strong>Encrypted on your computer.</strong> Zaaheen encrypts your memories on your own
-          computer, and our servers never receive them. Supermemory's pages we read don't describe
-          encryption for its local version.</li>
+          computer, and our servers never receive them. Supermemory's hosted service
+          keeps them on its servers, encrypted in transit and at rest, in the United States by default
+          (<a href={SM_SECURITY}>its security page</a>).</li>
       <li><strong>Made for people, not products.</strong> Supermemory's paid plans are written for
           developers building with memory. Zaaheen is one plan for one person: ${PRICES.monthly} a
           month or ${PRICES.yearly} a year after {TRIAL.days} days free.</li>
@@ -84,7 +89,7 @@ const SM_GITHUB = 'https://github.com/supermemoryai/supermemory';
         <tr><th scope="row">Where memories are kept</th><td>Hosted service, or a local folder with the local version</td><td>Your computer, encrypted</td></tr>
         <tr><th scope="row">Setup</th><td>Hosted: add a server address and sign in. Local: a terminal command</td><td>An installer, then connect each app</td></tr>
         <tr><th scope="row">Price</th><td>Free with $5 of credits a month; Pro $19 a month</td><td>{TRIAL.days} days free, then ${PRICES.monthly} a month or ${PRICES.yearly} a year</td></tr>
-        <tr><th scope="row">Open source</th><td>Yes</td><td>No</td></tr>
+        <tr><th scope="row">Open source</th><td>Partly: its public code is, the local server program is not</td><td>No</td></tr>
       </tbody>
     </table>
     <p class="learn-note">As of {CHECKED}, from Supermemory's own pages, and may change. Check the
@@ -110,7 +115,8 @@ const SM_GITHUB = 'https://github.com/supermemoryai/supermemory';
   <section id="better">
     <h2>Where Supermemory is the better choice</h2>
     <p>If you build AI products, Supermemory offers an API, connectors and team plans that Zaaheen
-       doesn't. If you're comfortable in a terminal, its local version is free and open source. And
+       doesn't. If you're comfortable in a terminal, its local version is free for up to
+       10,000 stored documents. And
        its free hosted plan lets you try a shared memory without paying anything.</p>
   </section>
 

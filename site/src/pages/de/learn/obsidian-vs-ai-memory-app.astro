@@ -7,7 +7,7 @@ import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 // Learn comparison page 7 in German (ADR-113): the English page's structure,
 // sources and facts with its words translated; the sources are in the English
 // page's header comment. Quotes from Obsidian's site are translated faithfully.
-const CHECKED = '13. Oktober 2026';
+const CHECKED = '29. Dezember 2026';
 const OUTLINE = [
   { id: 'short', title: 'Die kurze Antwort' },
   { id: 'obsidian', title: 'Obsidian als KI-Gedächtnis' },
@@ -16,6 +16,7 @@ const OUTLINE = [
   { id: 'both', title: 'Beides nutzen' },
 ];
 const OBSIDIAN = 'https://obsidian.md/pricing';
+const CONNECTORS = 'https://obsidian.md/help/connectors';
 const BASIC = 'https://basicmemory.com/';
 ---
 <Learn
@@ -26,7 +27,8 @@ const BASIC = 'https://basicmemory.com/';
   <section id="short">
     <h2>Die kurze Antwort</h2>
     <p>Obsidian wird auf zwei Arten als KI-Gedächtnis genutzt: Notizen in einen Chat einfügen oder den
-       Vault über ein Community-Plugin oder ein Werkzeug wie Basic Memory mit einer KI-App verbinden. Das
+       Vault über die eigenen Connectors von Obsidian, ein Community-Plugin oder ein Werkzeug wie Basic
+       Memory mit einer KI-App verbinden. Das
        funktioniert, und viele mögen es, weil jede Erinnerung eine Notiz ist, die sie öffnen und
        korrigieren können. Der Preis dafür: Du pflegst die Notizen selbst, und KI-Apps damit zu
        verbinden braucht etwas Einrichtung.</p>
@@ -34,15 +36,17 @@ const BASIC = 'https://basicmemory.com/';
 
   <section id="obsidian">
     <h2>Obsidian als KI-Gedächtnis</h2>
-    <p>Obsidian ist für die private Nutzung kostenlos, nach eigenen Worten „Free without limits“ (kostenlos ohne Einschränkungen). Die Synchronisierung zwischen Geräten kostet 4 USD pro Monat bei jährlicher
+    <p>Obsidian ist kostenlos, nach eigenen Worten „Free without limits“ (kostenlos ohne Einschränkungen). Die Synchronisierung zwischen Geräten kostet 4 USD pro Monat bei jährlicher
        Abrechnung, und Obsidian sagt, synchronisierte Notizen seien mit AES-256-Ende-zu-Ende-Verschlüsselung
        geschützt, „preventing us from reading it“ (sodass wir sie nicht lesen können) (<a href={OBSIDIAN}>Preise von Obsidian</a>). Es
        läuft auch auf dem Handy.</p>
-    <p>Obsidian selbst verbindet sich nicht mit KI-Apps. Damit Claude oder Cursor deinen Vault lesen und
-       beschreiben können, fügst du ein Community-Plugin hinzu oder ein separates Werkzeug wie Basic
-       Memory, das kostenlos und Open Source ist und einfaches Markdown schreibt, das Obsidian öffnen
-       kann (<a href={BASIC}>Website von Basic Memory</a>). Dieses Werkzeug braucht Python und etwas
-       Einrichtung.</p>
+    <p>Obsidian hat jetzt offizielle Connectors für KI-Apps wie Claude, ChatGPT und Cursor. Du fügst sie
+       in jeder KI-App hinzu, und sie bringen ihr bei, deine Notizen zu lesen und zu schreiben; um den
+       Vault über Obsidian zu durchsuchen, muss dessen Desktop-App laufen
+       (<a href={CONNECTORS}>Hilfeseite von Obsidian</a>). Du kannst auch ein Community-Plugin nutzen
+       oder ein separates Werkzeug wie Basic Memory, dessen lokale Version kostenlos und Open Source ist
+       und einfaches Markdown schreibt, das Obsidian öffnen kann (<a href={BASIC}>Website von Basic
+       Memory</a>). Dieses Werkzeug braucht etwas Einrichtung.</p>
   </section>
 
   <section id="app">
@@ -65,12 +69,12 @@ const BASIC = 'https://basicmemory.com/';
 
     <table class="learn-table" tabindex="0">
       <thead>
-        <tr><th scope="col"></th><th scope="col">Obsidian (mit einem KI-Plugin)</th><th scope="col">Zaaheen</th></tr>
+        <tr><th scope="col"></th><th scope="col">Obsidian (mit KI verbunden)</th><th scope="col">Zaaheen</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">Wer das Gedächtnis schreibt</th><td>Vor allem du; die KI kann über ein Plugin Notizen hinzufügen</td><td>Deine KI-Apps, während du mit ihnen sprichst</td></tr>
+        <tr><th scope="row">Wer das Gedächtnis schreibt</th><td>Vor allem du; verbundene KI-Apps können Notizen hinzufügen</td><td>Deine KI-Apps, während du mit ihnen sprichst</td></tr>
         <tr><th scope="row">Als Notizen lesbar?</th><td>Ja, jede Notiz ist eine Datei</td><td>Du siehst und löschst Erinnerungen in der App; nicht als Dateien</td></tr>
-        <tr><th scope="row">KI-Apps</th><td>Über Community-Plugins oder Werkzeuge wie Basic Memory</td><td>Eingebaut, über den Tab <em>Agents</em></td></tr>
+        <tr><th scope="row">KI-Apps</th><td>Über die Connectors von Obsidian, Community-Plugins oder Werkzeuge wie Basic Memory</td><td>Eingebaut, über den Tab <em>Agents</em></td></tr>
         <tr><th scope="row">Verschlüsselung</th><td>Ende-zu-Ende bei Obsidian Sync</td><td>Auf deinem Computer</td></tr>
         <tr><th scope="row">Handys</th><td>Ja</td><td>Nein</td></tr>
       </tbody>
@@ -87,7 +91,7 @@ const BASIC = 'https://basicmemory.com/';
       measure="US-Dollar pro Jahr"
       max={60}
       bars={[
-        { label: 'Obsidian', value: 0, note: 'privat kostenlos' },
+        { label: 'Obsidian', value: 0, note: 'kostenlos' },
         { label: 'Basic Memory (lokal)', value: 0, note: 'kostenlos' },
         { label: 'Obsidian mit Sync', value: 48, note: '4 USD/Monat, jährlich' },
         { label: 'Zaaheen', value: PRICES.yearly, note: 'Jahrestarif' },

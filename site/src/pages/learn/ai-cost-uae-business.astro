@@ -13,8 +13,9 @@ import StepPath from '../../components/learn/StepPath.astro';
 // the vendor's own page on 14 December 2026; they are US list prices, converted
 // at the UAE dirham's fixed peg of AED 3.6725 to USD 1 (not local price lists).
 // - Microsoft 365 Copilot Business: "Originally starting from $21.00 now
-//   starting from $18.00 ... user/month, paid yearly"; promotion 1 Jul to
-//   31 Dec 2026, so the list price $21 (AED 77.12) is quoted. Microsoft 365
+//   starting from $18.00 ... user/month, paid yearly"; promotion,
+//   extended to 30 Jun 2027 for sales through resellers (Partner Center, 16 Dec
+//   2026; both re-read 29 Dec 2026), so the list price $21 (AED 77.12) is quoted. Microsoft 365
 //   Copilot (enterprise): "$30.00 user/month, paid yearly" (AED 110.18).
 //   Copilot Chat "included at no additional cost with eligible Microsoft 365
 //   plans". "Usage-based billing for select advanced AI features."
@@ -76,6 +77,7 @@ const OUTLINE = [
   { id: 'faq', title: 'Questions' },
 ];
 const MS_BUSINESS = 'https://www.microsoft.com/en-us/copilot/solutions/business';
+const MS_PARTNER = 'https://learn.microsoft.com/en-us/partner-center/announcements/2026-december';
 const MS_ENTERPRISE = 'https://www.microsoft.com/en-us/copilot/solutions/enterprise';
 const OPENAI = 'https://openai.com/business/pricing/';
 const CLAUDE = 'https://claude.com/pricing';
@@ -146,9 +148,10 @@ const MOF_VAT = 'https://mof.gov.ae/en/public-finance/tax/value-added-tax-vat/';
 
     <p>Three things change the real number:</p>
     <ul>
-      <li><strong>Promotions end.</strong> Microsoft is selling Copilot Business at $18 until
-          31 December 2026, for the first year only (<a href={MS_BUSINESS}>Microsoft</a>). Budget at
-          the $21 list price.</li>
+      <li><strong>Promotions end.</strong> Microsoft is selling Copilot Business at a promotional
+          $18 (<a href={MS_BUSINESS}>Microsoft</a>), and has told its resellers the offer runs to
+          30 June 2027 (<a href={MS_PARTNER}>Microsoft Partner Center</a>). Budget at the $21 list
+          price.</li>
       <li><strong>Heavy users need bigger seats.</strong> ChatGPT Business and Claude Team both
           sell a premium seat at $100 a month yearly or $125 monthly, about AED 367 or AED 459
           (<a href={OPENAI}>OpenAI</a>, <a href={CLAUDE}>Anthropic</a>).</li>
@@ -289,9 +292,9 @@ const MOF_VAT = 'https://mof.gov.ae/en/public-finance/tax/value-added-tax-vat/';
        and the <a href="/learn/ai-policy-template-uae/">free AI policy template</a> cover both.</p>
     <p>Running costs grow with use. IBM's survey of 207 US executives found that the cloud costs of
        running generative AI were twice the cost of the models themselves
-       (<a href={IBM}>IBM Institute for Business Value, 2024</a>). Prices also move: Google's
-       Gemini Flash API price doubles on 1 January 2027, the day after Microsoft's Copilot
-       promotion ends. If you are weighing your own hardware instead of a monthly bill, our guide
+       (<a href={IBM}>IBM Institute for Business Value, 2024</a>). Prices also move: Google
+       set the API prices of its Gemini 3.8 Flash and 3.6 Flash models to double on 1 January 2027
+       (<a href={GEMINI_API}>Google</a>). If you are weighing your own hardware instead of a monthly bill, our guide
        on <a href="/learn/run-your-own-ai-model-uae/">running your own AI model</a> sets out the
        sums.</p>
     <p>Finally, VAT. The UAE's standard rate is 5% (<a href={MOF_VAT}>Ministry of Finance</a>).

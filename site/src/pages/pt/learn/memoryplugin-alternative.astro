@@ -7,7 +7,7 @@ import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 // Learn comparison page 5 in Portuguese (ADR-113): the English page's
 // structure with its words translated. Every MemoryPlugin fact, price and date
 // is the English page's, from the sources listed in its header comment.
-const CHECKED = '13 de outubro de 2026';
+const CHECKED = '29 de dezembro de 2026';
 const monthly = `US$ ${PRICES.monthly} por mês`;
 const yearly = `US$ ${PRICES.yearly} por ano`;
 const OUTLINE = [
@@ -21,7 +21,7 @@ const MP = 'https://www.memoryplugin.com/';
 ---
 <Learn
   path="/pt/learn/memoryplugin-alternative/"
-  lede={`O MemoryPlugin dá a mais de 20 ferramentas de IA uma memória única, guardada no serviço dele, a partir de US$ 89 por ano. O Zaaheen faz um trabalho parecido para os apps de IA do seu computador, mas com suas memórias criptografadas nesse computador, por ${yearly}. O MemoryPlugin alcança mais lugares, incluindo o ChatGPT na web e no celular; o Zaaheen mantém suas memórias mais perto de você.`}
+  lede={`O MemoryPlugin dá a mais de 20 ferramentas de IA uma memória única, guardada no serviço dele, a partir de US$ 120 por ano. O Zaaheen faz um trabalho parecido para os apps de IA do seu computador, mas com suas memórias criptografadas nesse computador, por ${yearly}. O MemoryPlugin alcança mais lugares, incluindo o ChatGPT na web e no celular; o Zaaheen mantém suas memórias mais perto de você.`}
   outline={OUTLINE}
 >
   <section id="what">
@@ -29,12 +29,12 @@ const MP = 'https://www.memoryplugin.com/';
     <p>O MemoryPlugin conecta uma longa lista de ferramentas de IA a uma memória única, "21+ AI
        tools" (mais de 21 ferramentas de IA) nas palavras dele, entre elas ChatGPT, Claude, Gemini,
        Grok, Perplexity, Cursor, Claude Code e Codex (<a href={MP}>site do MemoryPlugin</a>). Ele
-       chega lá de várias formas: uma extensão de navegador para sites de IA, um GPT personalizado
+       chega lá de várias formas: uma extensão de navegador para sites de IA, um plugin para o ChatGPT
        que também funciona nos apps de celular do ChatGPT e um servidor MCP para o Claude Desktop e
        o Claude Code.</p>
     <p>O serviço dele guarda suas memórias, e o site diz que elas são "Encrypted in transit and at
        rest" (criptografadas em trânsito e em repouso) e nunca vendidas nem usadas para treinar
-       modelos. Ele não diz onde ficam armazenadas. O Core custa US$ 89 por ano e guarda as suas
+       modelos. Ele diz que ficam armazenadas em infraestrutura nos Estados Unidos. O Core custa US$ 120 por ano e guarda as suas
        últimas 500 conversas de histórico; o Pro custa US$ 180 por ano e acrescenta recursos como
        um grafo de conhecimento e buckets compartilhados. Os dois vêm com um teste de 7 dias.</p>
   </section>
@@ -70,7 +70,7 @@ const MP = 'https://www.memoryplugin.com/';
       measure="Dólares americanos por ano"
       bars={[
         { label: 'Zaaheen', value: PRICES.yearly, note: 'plano anual' },
-        { label: 'MemoryPlugin Core', value: 89, note: 'plano anual' },
+        { label: 'MemoryPlugin Core', value: 120, note: 'plano anual' },
         { label: 'MemoryPlugin Pro', value: 180, note: 'plano anual' },
       ]}
       source={{ text: `O próprio site do MemoryPlugin e o nosso, preços de ${CHECKED}, que podem mudar. O MemoryPlugin mostra esses valores como preços reduzidos ao lado de preços mais altos riscados.` }}
@@ -83,7 +83,7 @@ const MP = 'https://www.memoryplugin.com/';
         <tr><th scope="row">Onde as memórias ficam</th><td>No serviço dele, "Encrypted in transit and at rest" (criptografadas em trânsito e em repouso)</td><td>Seu computador, criptografadas</td></tr>
         <tr><th scope="row">Ferramentas de IA</th><td>"21+", incluindo sites de IA e o ChatGPT no celular</td><td>Apps no seu computador compatíveis com MCP</td></tr>
         <tr><th scope="row">Teste</th><td>7 dias</td><td>{TRIAL.days} dias, sem cartão</td></tr>
-        <tr><th scope="row">Onde roda</th><td>Onde as extensões de navegador, o GPT personalizado ou o servidor MCP dele funcionam</td><td>Windows e Macs com chip da Apple</td></tr>
+        <tr><th scope="row">Onde roda</th><td>Onde as extensões de navegador, o plugin para o ChatGPT ou o servidor MCP dele funcionam</td><td>Windows e Macs com chip da Apple</td></tr>
       </tbody>
     </table>
     <p class="learn-note">Situação em {CHECKED}, segundo o próprio site do MemoryPlugin, e pode

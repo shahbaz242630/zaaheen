@@ -5,17 +5,18 @@ import BarChart from '../../components/learn/BarChart.astro';
 import { COMPANY, PRICES, TRIAL } from '../../data/site';
 
 // Learn comparison page 7 (s94). Rules: see ai-memory-apps-compared.astro and
-// data/pricing.ts. Facts read on 2026-10-13:
+// data/pricing.ts. Facts read on 2026-12-29:
 // - Obsidian pricing (obsidian.md/pricing): personal use "Free without limits";
 //   Sync $4 a month billed yearly ($48 a year) or $5 monthly, "AES-256
 //   end-to-end encryption, preventing us from reading it"; commercial licence
 //   optional, $50 a year.
 // - Basic Memory (basicmemory.com, docs): local $0, open source, plain Markdown,
-//   works with Obsidian; Python 3.12+; Cloud from $15 a month.
-// - Obsidian has no built-in MCP server: AI apps reach a vault through community
-//   plugins or a tool like Basic Memory (Obsidian's own pages describe no AI
-//   connection; research s94).
-const CHECKED = '13 October 2026';
+//   works with Obsidian; Python 3.12+; Cloud from $19 a month.
+// - Obsidian Connectors (obsidian.md/help/connectors, new since s94): official,
+//   installed in each AI app; skills only, no MCP server; they teach the agent
+//   to write notes, and to search them with the Obsidian desktop app running.
+//   No price stated, so never call them free.
+const CHECKED = '29 December 2026';
 const OUTLINE = [
   { id: 'short', title: 'The short answer' },
   { id: 'obsidian', title: 'Obsidian as AI memory' },
@@ -24,6 +25,7 @@ const OUTLINE = [
   { id: 'both', title: 'Using both' },
 ];
 const OBSIDIAN = 'https://obsidian.md/pricing';
+const CONNECTORS = 'https://obsidian.md/help/connectors';
 const BASIC = 'https://basicmemory.com/';
 ---
 <Learn
@@ -34,21 +36,24 @@ const BASIC = 'https://basicmemory.com/';
   <section id="short">
     <h2>The short answer</h2>
     <p>People use Obsidian as AI memory in two ways: pasting notes into a chat, or connecting the
-       vault to an AI app through a community plugin or a tool like Basic Memory. It works, and many
+       vault to an AI app through Obsidian's own Connectors, a community
+       plugin or a tool like Basic Memory. It works, and many
        people like it, because every memory is a note they can open and fix. The trade is that you
        look after the notes, and connecting AI apps to them takes some setup.</p>
   </section>
 
   <section id="obsidian">
     <h2>Obsidian as AI memory</h2>
-    <p>Obsidian is free for personal use, "Free without limits" in its own words. Sync between
+    <p>Obsidian is free, "Free without limits" in its own words. Sync between
        devices costs $4 a month billed yearly, and Obsidian says synced notes are protected with
        AES-256 end-to-end encryption, "preventing us from reading it"
        (<a href={OBSIDIAN}>Obsidian's pricing</a>). It runs on phones too.</p>
-    <p>Obsidian itself doesn't connect to AI apps. For Claude or Cursor to read and write your
-       vault you add a community plugin, or a separate tool such as Basic Memory, which is free, open
-       source and writes plain Markdown that Obsidian can open (<a href={BASIC}>Basic Memory's
-       site</a>). That tool needs Python and some setup.</p>
+    <p>Obsidian now has official Connectors for AI apps including Claude, ChatGPT and Cursor. You
+       add them in each AI app, and they teach it to read and write your notes; searching your
+       vault through Obsidian needs its desktop app running (<a href={CONNECTORS}>Obsidian's
+       help page</a>). You can also use a community plugin, or a separate tool such as Basic
+       Memory, whose local version is free, open source and writes plain Markdown that Obsidian
+       can open (<a href={BASIC}>Basic Memory's site</a>). That tool takes some setup.</p>
   </section>
 
   <section id="app">
@@ -70,12 +75,12 @@ const BASIC = 'https://basicmemory.com/';
 
     <table class="learn-table" tabindex="0">
       <thead>
-        <tr><th scope="col"></th><th scope="col">Obsidian (with an AI plugin)</th><th scope="col">Zaaheen</th></tr>
+        <tr><th scope="col"></th><th scope="col">Obsidian (connected to AI)</th><th scope="col">Zaaheen</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">Who writes the memory</th><td>Mostly you; the AI can add notes through a plugin</td><td>Your AI apps, as you talk</td></tr>
+        <tr><th scope="row">Who writes the memory</th><td>Mostly you; connected AI apps can add notes</td><td>Your AI apps, as you talk</td></tr>
         <tr><th scope="row">Can you read it as notes</th><td>Yes, every note is a file</td><td>You see and delete memories in the app; not as files</td></tr>
-        <tr><th scope="row">AI apps</th><td>Through community plugins or tools like Basic Memory</td><td>Built in, from the Agents tab</td></tr>
+        <tr><th scope="row">AI apps</th><td>Through Obsidian's Connectors, community plugins or tools like Basic Memory</td><td>Built in, from the Agents tab</td></tr>
         <tr><th scope="row">Encryption</th><td>End-to-end on Obsidian Sync</td><td>On your computer</td></tr>
         <tr><th scope="row">Phones</th><td>Yes</td><td>No</td></tr>
       </tbody>
@@ -92,7 +97,7 @@ const BASIC = 'https://basicmemory.com/';
       measure="US dollars a year"
       max={60}
       bars={[
-        { label: 'Obsidian', value: 0, note: 'free for personal use' },
+        { label: 'Obsidian', value: 0, note: 'free' },
         { label: 'Basic Memory (local)', value: 0, note: 'free' },
         { label: 'Obsidian with Sync', value: 48, note: '$4 a month, yearly' },
         { label: 'Zaaheen', value: PRICES.yearly, note: 'yearly plan' },

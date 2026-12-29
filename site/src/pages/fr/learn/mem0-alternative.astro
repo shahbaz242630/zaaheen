@@ -8,7 +8,7 @@ import MemoryFlow from '../../../components/learn/MemoryFlow.astro';
 import BarChart from '../../../components/learn/BarChart.astro';
 import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 
-const CHECKED = '13 octobre 2026';
+const CHECKED = '29 décembre 2026';
 const monthly = `${PRICES.monthly} USD par mois`;
 const yearly = `${PRICES.yearly} USD par an`;
 const OUTLINE = [
@@ -30,8 +30,9 @@ const OPENMEMORY = 'https://mem0.ai/openmemory';
   <section id="what">
     <h2>Ce qu’est Mem0</h2>
     <p>Mem0 offre aux développeurs une mémoire qu'ils peuvent ajouter aux produits d'IA qu'ils
-       construisent, via une API. Il propose une offre Hobby gratuite avec 10 000 souvenirs ajoutés et
-       1 000 recherches par mois, puis Starter à 19 USD par mois et Pro à 249 USD par mois
+       construisent, via une API. Il propose une offre gratuite : 10 000 souvenirs ajoutés et 1 000
+       recherches par mois pendant les 30 premiers jours, puis des limites plus élevées avec votre
+       propre clé de modèle d'IA. Au-delà, les tarifs sont à l'usage ou sur mesure
        (<a href={MEM0}>tarifs de Mem0</a>).</p>
     <p>Il propose aussi un serveur MCP, pour que des applications comme Claude Desktop, Claude Code,
        Codex et Cursor utilisent directement votre mémoire Mem0. Il vous faut un compte Mem0, et
@@ -75,7 +76,7 @@ const OPENMEMORY = 'https://mem0.ai/openmemory';
         <tr><th scope="row">Conçu pour</th><td>Les développeurs qui créent des applications d'IA</td><td>Les personnes qui utilisent plusieurs applications d'IA</td></tr>
         <tr><th scope="row">Où les souvenirs sont conservés</th><td>Votre compte Mem0, en ligne</td><td>Votre ordinateur, chiffrés</td></tr>
         <tr><th scope="row">Mise en place</th><td>Compte Mem0, Node.js, une commande d'installation</td><td>Un installateur, puis connecter chaque application</td></tr>
-        <tr><th scope="row">Prix</th><td>Offre Hobby gratuite ; Starter 19 USD par mois</td><td>{TRIAL.days} jours gratuits, puis {monthly} ou {yearly}</td></tr>
+        <tr><th scope="row">Prix</th><td>Offre gratuite avec des limites ; puis tarifs à l'usage ou sur mesure</td><td>{TRIAL.days} jours gratuits, puis {monthly} ou {yearly}</td></tr>
         <tr><th scope="row">Open source</th><td>Oui</td><td>Non</td></tr>
       </tbody>
     </table>

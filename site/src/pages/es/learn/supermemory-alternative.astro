@@ -7,7 +7,7 @@ import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 // Learn comparison page 4 in Spanish (ADR-113), translated from the English
 // page; its sources, read on the date below, are in the English page's header
 // comment.
-const CHECKED = '13 de octubre de 2026';
+const CHECKED = '29 de diciembre de 2026';
 const monthly = `${PRICES.monthly} USD al mes`;
 const yearly = `${PRICES.yearly} USD al año`;
 const OUTLINE = [
@@ -20,7 +20,8 @@ const OUTLINE = [
 const SM_HOME = 'https://supermemory.ai/';
 const SM_PRICING = 'https://supermemory.ai/pricing';
 const SM_MCP = 'https://supermemory.ai/docs/supermemory-mcp/introduction';
-const SM_GITHUB = 'https://github.com/supermemoryai/supermemory';
+const SM_LOCAL = 'https://supermemory.ai/docs/self-hosting/overview';
+const SM_SECURITY = 'https://supermemory.ai/security/';
 ---
 <Learn
   path="/es/learn/supermemory-alternative/"
@@ -36,20 +37,21 @@ const SM_GITHUB = 'https://github.com/supermemoryai/supermemory';
     <p>Hay dos formas de usarla. El servicio alojado: añades su servidor, mcp.supermemory.ai, a tu
        app e inicias sesión, sin ninguna clave que copiar (<a href={SM_MCP}>su página de
        configuración</a>). El plan gratis incluye 5 USD de créditos al mes y Pro cuesta 19 USD al mes
-       (<a href={SM_PRICING}>sus precios</a>). O la versión local: Supermemory es de código abierto,
-       y un comando en la terminal la inicia en tu computadora, con tu memoria en una carpeta allí
-       (<a href={SM_GITHUB}>su página de GitHub</a>).</p>
+       (<a href={SM_PRICING}>sus precios</a>). O la versión local: un comando en la terminal
+       la inicia en tu computadora, con tu memoria en una carpeta allí. Es gratis hasta 10.000
+       documentos guardados (<a href={SM_LOCAL}>su documentación de autoalojamiento</a>).</p>
   </section>
 
   <section id="differ">
     <h2>En qué se diferencia Zaaheen</h2>
     <ul>
       <li><strong>Configuración sin terminal.</strong> Zaaheen es un instalador normal para Windows
-          y Mac. Conectas cada app de IA desde su pestaña <em>Agents</em>, y no hay comandos que
-          ejecutar.</li>
+          y Mac. Conectas cada app de IA desde su pestaña <em>Agents</em>, y casi no hay nada que
+          escribir.</li>
       <li><strong>Cifrado en tu computadora.</strong> Zaaheen cifra tus recuerdos en tu propia
-          computadora, y nuestros servidores nunca los reciben. Las páginas de Supermemory que
-          leímos no describen cifrado para su versión local.</li>
+          computadora, y nuestros servidores nunca los reciben. El servicio alojado de
+          Supermemory los guarda en sus servidores, cifrados en tránsito y en reposo, en Estados Unidos
+          de forma predeterminada (<a href={SM_SECURITY}>su página de seguridad</a>).</li>
       <li><strong>Hecho para personas, no para productos.</strong> Los planes de pago de Supermemory
           están pensados para desarrolladores que crean con memoria. Zaaheen es un solo plan para una
           persona: {monthly} o {yearly} después de {TRIAL.days} días gratis.</li>
@@ -76,7 +78,7 @@ const SM_GITHUB = 'https://github.com/supermemoryai/supermemory';
         <tr><th scope="row">Dónde se guardan los recuerdos</th><td>Servicio alojado, o una carpeta local con la versión local</td><td>Tu computadora, cifrados</td></tr>
         <tr><th scope="row">Configuración</th><td>Alojado: añadir la dirección de un servidor e iniciar sesión. Local: un comando en la terminal</td><td>Un instalador, y luego conectar cada app</td></tr>
         <tr><th scope="row">Precio</th><td>Gratis con 5 USD de créditos al mes; Pro 19 USD al mes</td><td>{TRIAL.days} días gratis, luego {monthly} o {yearly}</td></tr>
-        <tr><th scope="row">Código abierto</th><td>Sí</td><td>No</td></tr>
+        <tr><th scope="row">Código abierto</th><td>En parte: su código público sí, el programa del servidor local no</td><td>No</td></tr>
       </tbody>
     </table>
     <p class="learn-note">A fecha del {CHECKED}, según las páginas de Supermemory, y puede cambiar.
@@ -102,8 +104,8 @@ const SM_GITHUB = 'https://github.com/supermemoryai/supermemory';
   <section id="better">
     <h2>Cuándo Supermemory es mejor opción</h2>
     <p>Si creas productos de IA, Supermemory ofrece una API, conectores y planes para equipos que
-       Zaaheen no tiene. Si te manejas bien en una terminal, su versión local es gratis y de código
-       abierto. Y su plan alojado gratis te permite probar una memoria compartida sin pagar
+       Zaaheen no tiene. Si te manejas bien en una terminal, su versión local es gratis hasta
+       10.000 documentos guardados. Y su plan alojado gratis te permite probar una memoria compartida sin pagar
        nada.</p>
   </section>
 
