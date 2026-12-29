@@ -215,11 +215,13 @@ proptest! {
         // -- Input shaping (sync; prop_assume! works here) -----------------
         // Dedup by boundary name while preserving first-seen order +
         // its paired count. The regex generator doesn't dedup, so two
-        // generated tuples may share a name.
+        // generated tuples may share a name. Names differing only by
+        // capitals count as the same area: the store refuses the second
+        // one (ADR-115), so such a corpus cannot exist in a vault.
         let mut seen = HashSet::new();
         let mut bws: Vec<(Boundary, usize)> = Vec::new();
         for (name, count) in &raw_corpus {
-            if seen.insert(name.clone()) {
+            if seen.insert(name.to_ascii_lowercase()) {
                 let b = Boundary::new(name).expect("regex matches Boundary charset");
                 bws.push((b, *count));
             }
