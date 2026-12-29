@@ -17,7 +17,7 @@ import { COMPANY, PRICES, TRIAL } from '../../data/site';
 //   "two months free" ($120); ChatGPT and Claude directories plus MCP apps;
 //   "EU-hosted (Hetzner)"; "Encrypted in transit & at rest".
 // - Basic Memory (basicmemory.com, docs.basicmemory.com): Local $0, open source,
-//   "Your files never leave your computer", plain Markdown; Cloud from $19 per
+//   "Local mode keeps notes on your machine" (docs quickstart), plain Markdown; Cloud from $19 per
 //   workspace a month after a 7-day trial; no encryption statement.
 // - Supermemory (supermemory.ai/pricing, /docs/supermemory-mcp/introduction):
 //   Free $0 with $5 credits a month, Pro $19 a month; remote MCP server
@@ -88,7 +88,7 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
         <tr><th scope="row">Hjarni</th><td>"EU-hosted (Hetzner)", "Encrypted in transit &amp; at rest"</td><td>Free up to 25 notes, Pro $12 a month</td><td>Everyday users and teams</td></tr>
         <tr><th scope="row">Basic Memory</th><td>Local: Markdown files on your computer. Cloud: their service</td><td>Local free, Cloud from $19 a month</td><td>People who like notes they can read and edit</td></tr>
         <tr><th scope="row">Supermemory</th><td>Their service by default; a free local version, set up with a terminal command, keeps it on your computer</td><td>Free with $5 of credits a month, Pro $19 a month</td><td>Mostly developers building with AI memory</td></tr>
-        <tr><th scope="row">Mem0</th><td>Its MCP server: your Mem0 account, "not on your computer". Developers can also run Mem0 themselves</td><td>Free plan with monthly limits, then custom pricing</td><td>Developers building AI apps</td></tr>
+        <tr><th scope="row">Mem0</th><td>Its MCP server: your Mem0 account, "not on your computer". Developers can also run Mem0 themselves</td><td>Free plan with limits, then usage-based or custom pricing</td><td>Developers building AI apps</td></tr>
       </tbody>
     </table>
     <p class="learn-note">Prices and details are as of {CHECKED}, from each company's own website,
@@ -115,8 +115,7 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
 
     <h3>Basic Memory</h3>
     <p>Basic Memory writes what your AI apps learn as plain Markdown notes, which you can open and
-       edit yourself, in Obsidian for example. The local version is free and open source, and its
-       site says "Your files never leave your computer"; you install it by following its
+       edit yourself, in Obsidian for example. The local version is free and open source, and its docs say "Local mode keeps notes on your machine"; you install it by following its
        quickstart. A Cloud version starts at $19 a month after a 7-day trial and needs no install
        (<a href={BASIC}>Basic Memory's site</a>, <a href={BASIC_DOCS}>its docs</a>). If you want
        to read your memory as notes, this is built for that.</p>
@@ -133,8 +132,8 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
        plans are written for developers building with AI memory.</p>
 
     <h3>Mem0</h3>
-    <p>Mem0 is memory for developers to build into their own AI apps, with a free plan and
-       custom pricing for higher limits (<a href={MEM0}>Mem0's pricing</a>). Its MCP server also connects
+    <p>Mem0 is memory for developers to build into their own AI apps, with a free plan, then
+       usage-based or custom pricing (<a href={MEM0}>Mem0's pricing</a>). Its MCP server also connects
        Claude, Cursor and Codex directly, and its docs are clear that the memories "live in your
        Mem0 account, not on your computer" (<a href={MEM0_MCP}>Mem0's docs</a>). For a developer
        building an app, it is a strong choice.</p>

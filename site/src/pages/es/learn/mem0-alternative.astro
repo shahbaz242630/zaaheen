@@ -7,7 +7,7 @@ import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 // Learn comparison page 3 in Spanish (ADR-113), translated from the English
 // page; its sources, read on the date below, are in the English page's header
 // comment. Quotes from Mem0's pages are translated, in quotation marks.
-const CHECKED = '13 de octubre de 2026';
+const CHECKED = '29 de diciembre de 2026';
 const monthly = `${PRICES.monthly} USD al mes`;
 const yearly = `${PRICES.yearly} USD al año`;
 const OUTLINE = [
@@ -29,8 +29,9 @@ const OPENMEMORY = 'https://mem0.ai/openmemory';
   <section id="what">
     <h2>Qué es Mem0</h2>
     <p>Mem0 da a los desarrolladores una memoria que pueden añadir a los productos de IA que crean,
-       mediante una API. Tiene un plan Hobby gratis con 10.000 recuerdos añadidos y 1.000 búsquedas
-       al mes, y luego Starter a 19 USD al mes y Pro a 249 USD al mes (<a href={MEM0}>precios de
+       mediante una API. Tiene un plan gratis: 10.000 recuerdos añadidos y 1.000 búsquedas al mes
+       durante los primeros 30 días, y luego límites más altos si usas tu propia clave de un modelo de
+       IA. Por encima de eso, el precio es según el uso o a medida (<a href={MEM0}>precios de
        Mem0</a>).</p>
     <p>También ofrece un servidor MCP, para que apps como Claude Desktop, Claude Code, Codex y Cursor
        usen tu memoria de Mem0 directamente. Necesitas una cuenta de Mem0, y la configuración rápida
@@ -73,7 +74,7 @@ const OPENMEMORY = 'https://mem0.ai/openmemory';
         <tr><th scope="row">Pensado para</th><td>Desarrolladores que crean apps de IA</td><td>Personas que usan varias apps de IA</td></tr>
         <tr><th scope="row">Dónde se guardan los recuerdos</th><td>Tu cuenta de Mem0, en internet</td><td>Tu computadora, cifrados</td></tr>
         <tr><th scope="row">Configuración</th><td>Cuenta de Mem0, Node.js, un comando de configuración</td><td>Un instalador, y luego conectar cada app</td></tr>
-        <tr><th scope="row">Precio</th><td>Plan Hobby gratis; Starter 19 USD al mes</td><td>{TRIAL.days} días gratis, luego {monthly} o {yearly}</td></tr>
+        <tr><th scope="row">Precio</th><td>Plan gratis con límites; después, precio según el uso o a medida</td><td>{TRIAL.days} días gratis, luego {monthly} o {yearly}</td></tr>
         <tr><th scope="row">Código abierto</th><td>Sí</td><td>No</td></tr>
       </tbody>
     </table>

@@ -7,7 +7,7 @@ import MemoryFlow from '../../../components/learn/MemoryFlow.astro';
 import BarChart from '../../../components/learn/BarChart.astro';
 import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 
-const CHECKED = '11 novembre 2026';
+const CHECKED = '29 décembre 2026';
 const monthly = `${PRICES.monthly} USD par mois`;
 const yearly = `${PRICES.yearly} USD par an`;
 const OUTLINE = [
@@ -19,7 +19,8 @@ const OUTLINE = [
 ];
 const MB_HOME = 'https://membase.com/';
 const MB_PRIVACY = 'https://membase.com/privacy';
-const MB_GITHUB = 'https://github.com/unibaseio/membase';
+const MB_GITHUB = 'https://github.com/membaseai/membase';
+const MB_PRICING = 'https://membase.com/pricing';
 ---
 <Learn
   path="/fr/learn/membase-alternative/"
@@ -28,7 +29,7 @@ const MB_GITHUB = 'https://github.com/unibaseio/membase';
 >
   <section id="what">
     <h2>Ce qu’est Membase</h2>
-    <p>Cette page parle de Membase sur membase.com, conçu par une entreprise appelée Unibase. Un autre
+    <p>Cette page parle de Membase sur membase.com. Un autre
        produit, sur membase.so, porte aussi ce nom ; les deux n'ont aucun lien
        (<a href={MB_HOME}>site de Membase</a>).</p>
     <p>Membase construit une mémoire à long terme unique à partir de vos conversations et de vos
@@ -36,10 +37,12 @@ const MB_GITHUB = 'https://github.com/unibaseio/membase';
        Kimi dans Chrome, et Claude Code, Cursor et Codex se connectent via son serveur MCP. Les
        développeurs peuvent aussi l'utiliser depuis leur code. Une application de bureau est annoncée
        comme bientôt disponible (<a href={MB_HOME}>sa page d'accueil</a>).</p>
-    <p>Votre mémoire est conservée sur le service de Membase, qui selon sa politique de
+    <p>Avec un compte Membase, votre mémoire est conservée sur le service de Membase, qui selon sa politique de
        confidentialité fonctionne sur Amazon Web Services à Singapour, et les parties utiles de ce que
        vous enregistrez sont envoyées à son fournisseur d'IA, actuellement OpenAI
-       (<a href={MB_PRIVACY}>sa politique de confidentialité</a>). Il existe aussi un mode local pour
+       (<a href={MB_PRIVACY}>sa politique de confidentialité</a>). L'extension Chrome seule garde par
+       défaut ce qu'elle enregistre dans votre navigateur, et sa synchronisation facultative est
+       chiffrée avec une clé que vous seul détenez. Il existe aussi un mode local pour
        ceux qui utilisent Python, qui garde la mémoire dans un dossier sur votre ordinateur mais
        demande votre propre clé d'API OpenAI (<a href={MB_GITHUB}>sa page GitHub</a>).</p>
   </section>
@@ -81,11 +84,11 @@ const MB_GITHUB = 'https://github.com/unibaseio/membase';
       </thead>
       <tbody>
         <tr><th scope="row">Où les souvenirs sont conservés</th><td>Son service hébergé à Singapour ; ou un dossier local avec le mode local en Python</td><td>Votre ordinateur, chiffrés</td></tr>
-        <tr><th scope="row">Chiffrement</th><td>Chiffré au repos ; le service hébergé n'est pas chiffré de bout en bout, selon ses propres mots</td><td>Chiffré sur votre ordinateur ; nos serveurs ne reçoivent jamais vos souvenirs</td></tr>
+        <tr><th scope="row">Chiffrement</th><td>Chiffré au repos ; le service hébergé n'est pas chiffré de bout en bout, selon ses propres mots ; la synchronisation facultative de l'extension l'est</td><td>Chiffré sur votre ordinateur ; nos serveurs ne reçoivent jamais vos souvenirs</td></tr>
         <tr><th scope="row">Triés et recherchés par</th><td>OpenAI, en hébergé comme en local</td><td>Des modèles d'IA qui tournent sur votre ordinateur</td></tr>
         <tr><th scope="row">Mise en place</th><td>Extension de navigateur, serveur MCP, ou Python pour le mode local</td><td>Un installateur, puis connecter chaque application</td></tr>
         <tr><th scope="row">Application de bureau</th><td>Bientôt disponible</td><td>Windows et Mac</td></tr>
-        <tr><th scope="row">Prix</th><td>Aucun prix sur son site lors de notre vérification</td><td>{TRIAL.days} jours gratuits, puis {monthly} ou {yearly}</td></tr>
+        <tr><th scope="row">Prix</th><td>Gratuit avec 200 Mo ; Standard 19 USD par mois ; Pro 69 USD par mois (<a href={MB_PRICING}>tarifs</a>)</td><td>{TRIAL.days} jours gratuits, puis {monthly} ou {yearly}</td></tr>
       </tbody>
     </table>
     <p class="learn-note">Au {CHECKED}, d'après les pages de Membase ; cela peut changer. Consultez
@@ -115,7 +118,8 @@ const MB_GITHUB = 'https://github.com/unibaseio/membase';
        Gemini, Grok et d'autres, ce que Zaaheen ne fait pas. Elle peut aussi construire une mémoire à
        partir des fichiers et des pages que vous enregistrez, et les développeurs disposent d'une API
        et d'outils pour construire avec. Et si cela ne vous gêne pas que votre mémoire soit en ligne,
-       elle vous suit sur n'importe quel ordinateur.</p>
+       elle vous suit sur n'importe quel ordinateur. Membase a aussi une offre gratuite, ce que
+       Zaaheen n'a pas après l'essai.</p>
   </section>
 
   <section id="limits">
@@ -131,7 +135,7 @@ const MB_GITHUB = 'https://github.com/unibaseio/membase';
           d'offre gratuite.</li>
     </ul>
     <p class="learn-note">Membase est un nom qui appartient à son propriétaire. Nous n'avons aucun
-       lien avec Membase ni avec Unibase. Informations vérifiées le {CHECKED} ; si quelque chose ici
+       lien avec Membase. Informations vérifiées le {CHECKED} ; si quelque chose ici
        est faux ou dépassé, écrivez-nous à <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> et
        nous le corrigerons.</p>
   </section>
