@@ -42,7 +42,7 @@ const ROWS: Record<string, { kind: string; price: string; where: string; encrypt
   },
   MemoryPlugin: {
     kind: 'Core-Tarif',
-    price: '15 USD pro Monat oder 89 USD pro Jahr',
+    price: '15 USD pro Monat oder 120 USD pro Jahr',
     where: 'Deren Server',
     encrypted: 'Ja, bei der Übertragung und gespeichert, nicht Ende-zu-Ende',
     training: 'Nein',
@@ -50,19 +50,11 @@ const ROWS: Record<string, { kind: string; price: string; where: string; encrypt
   },
   Pieces: {
     kind: 'Pro-Tarif',
-    price: '18,99 USD pro Monat',
+    price: '18,99 USD pro Monat oder 169,99 USD pro Jahr',
     where: 'Dein Computer',
-    encrypted: 'Keine Angabe',
+    encrypted: 'Ja: "Locally cached data on your device is also encrypted"',
     training: 'Nein',
     apps: 'Ja: "every MCP-ready AI tool"',
-  },
-  Mem: {
-    kind: 'KI-Notiz-App, Plus-Tarif',
-    price: '9 USD pro Monat (kostenloser Tarif verfügbar)',
-    where: 'Deren Server',
-    encrypted: 'Ja, gespeichert und bei der Übertragung, nicht Ende-zu-Ende',
-    training: 'Nein',
-    apps: 'Ja, über den eigenen Connector von Mem',
   },
   Obsidian: {
     kind: 'Notiz-App',
@@ -70,7 +62,7 @@ const ROWS: Record<string, { kind: string; price: string; where: string; encrypt
     where: 'Dein Computer. Sync kopiert Notizen auf deren Server',
     encrypted: 'Sync: ja, Ende-zu-Ende',
     training: 'Keine Angabe',
-    apps: 'Nur über Plugins aus der Community',
+    apps: 'Ja, über die eigenen Connectors von Obsidian',
   },
   'ChatGPT memory': {
     kind: 'In ChatGPT eingebaut',
@@ -85,13 +77,19 @@ const ROWS: Record<string, { kind: string; price: string; where: string; encrypt
     price: 'Inklusive, auch im kostenlosen Tarif',
     where: 'Deren Server',
     encrypted: 'Ja, gespeichert und bei der Übertragung',
-    training: 'Nur wenn du es erlaubst',
+    training: 'Wenn du es erlaubst; in den Einstellungen abschaltbar',
     apps: 'In Claude eingebaut',
   },
 };
 const NAMES: Record<string, string> = {
   'ChatGPT memory': 'ChatGPT-Gedächtnis',
   'Claude memory': 'Claude-Gedächtnis',
+  'MemoryPlugin security': 'Sicherheit bei MemoryPlugin',
+  'Pieces privacy policy': 'Datenschutzerklärung von Pieces',
+  'Obsidian Connectors': 'Connectors von Obsidian',
+  'ChatGPT pricing': 'ChatGPT-Preise',
+  'OpenAI security': 'Sicherheit bei OpenAI',
+  'Claude data protection': 'Datenschutz bei Claude',
   'Claude pricing': 'Claude-Preise',
   'Claude training policy': 'Claude-Richtlinie zum Training',
 };
@@ -132,13 +130,13 @@ const PRICING_FAQ: { q: string; a: string; link?: { href: string; text: string }
     link: { href: L('/learn/share-memory-between-chatgpt-and-claude/'), text: 'So teilen ChatGPT und Claude ein Gedächtnis' },
   },
   {
-    q: 'Was unterscheidet Zaaheen von MemoryPlugin, Pieces, Mem oder Supermemory?',
-    a: `Zaaheen speichert deine Erinnerungen verschlüsselt auf deinem eigenen Computer, und unsere Server bekommen sie nie. MemoryPlugin und Mem speichern deine auf ihren Servern. Pieces speichert Erinnerungen ebenfalls auf deinem Computer; sein Pro-Tarif kostet 18,99 USD pro Monat, und die Testphase braucht eine Karte. Zaaheen kostet weniger als MemoryPlugin Core oder Pieces Pro, und seine Testphase braucht keine Karte. Der kostenpflichtige Tarif von Supermemory richtet sich an Entwickler, die mit KI-Gedächtnis bauen, deshalb steht er nicht in der Tabelle. Die Tabelle oben zeigt die Details der anderen, geprüft am ${checkedOn} auf der Website der jeweiligen Firma.`,
+    q: 'Was unterscheidet Zaaheen von MemoryPlugin, Pieces oder Supermemory?',
+    a: `Zaaheen speichert deine Erinnerungen verschlüsselt auf deinem eigenen Computer, und unsere Server bekommen sie nie. MemoryPlugin speichert deine auf seinen Servern. Pieces speichert Erinnerungen ebenfalls auf deinem Computer; sein Pro-Tarif kostet 18,99 USD pro Monat, und die Testphase braucht eine Karte. Zaaheen kostet weniger als MemoryPlugin Core oder Pieces Pro, und seine Testphase braucht keine Karte. Die Preisseite von Supermemory richtet sich vor allem an Entwickler, die damit bauen, deshalb steht es nicht in der Tabelle. Die Tabelle oben zeigt die Details der anderen, geprüft am ${checkedOn} auf der Website der jeweiligen Firma.`,
     link: { href: L('/learn/ai-memory-apps-compared/'), text: 'KI-Gedächtnis-Apps im Vergleich' },
   },
   {
     q: 'Ist Zaaheen wie Obsidian?',
-    a: 'Obsidian ist eine Notiz-App: Du schreibst und ordnest Notizen selbst, und KI-Apps kommen nur über Plugins aus der Community an sie heran. Zaaheen ist für deine KI-Apps gebaut: Sie speichern, was sie über dich lernen, und finden es selbst wieder, in jeder App, die du verbindest. Beide behalten deine Daten auf deinem eigenen Computer.',
+    a: 'Obsidian ist eine Notiz-App: Du schreibst und ordnest Notizen selbst, und über die eigenen Connectors von Obsidian können KI-Apps wie Claude, ChatGPT und Cursor mit ihnen arbeiten. Zaaheen ist für deine KI-Apps gebaut: Sie speichern, was sie über dich lernen, und finden es selbst wieder, in jeder App, die du verbindest. Beide behalten deine Daten auf deinem eigenen Computer.',
   },
   {
     q: 'Nutzt Zaaheen meine Erinnerungen, um KI zu trainieren?',

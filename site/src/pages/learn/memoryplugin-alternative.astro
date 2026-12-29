@@ -5,17 +5,16 @@ import BarChart from '../../components/learn/BarChart.astro';
 import { COMPANY, PRICES, TRIAL } from '../../data/site';
 
 // Learn comparison page 5 (s94). Rules: see ai-memory-apps-compared.astro and
-// data/pricing.ts. Facts read on memoryplugin.com on 2026-10-13: Core $89 a year,
-// Pro $180 a year, 7-day trial, 14-day refund, no monthly amount shown in the
-// page text; Core keeps chat history to the last 500 conversations, Pro adds a
+// data/pricing.ts. Facts read on memoryplugin.com on 2026-12-29: Core $15 a month
+// or $120 a year, Pro $25 or $180, 7-day trial, 14-day refund; Core keeps chat history to the last 500 conversations, Pro adds a
 // knowledge graph (early beta), summaries, insights, shared buckets; "21+ AI
 // tools" incl. ChatGPT, Claude, Gemini, Grok, Perplexity, Cursor, Claude Code,
-// Codex; browser extension, a Custom GPT (works in ChatGPT's iOS and Android
+// Codex; browser extension, a ChatGPT plugin (works in ChatGPT's iOS and Android
 // apps), an MCP server for Claude Desktop and Claude Code; "Encrypted in transit
-// and at rest"; "never sold, and never used to train models"; storage location
-// not stated. Same need as Zaaheen (an everyday user's memory across AI apps),
+// and at rest"; "never sold, and never used to train models"; stored
+// "On US-based infrastructure" (memoryplugin.com/trust). Same need as Zaaheen (an everyday user's memory across AI apps),
 // so the price chart compares them, as the Pricing page does.
-const CHECKED = '13 October 2026';
+const CHECKED = '29 December 2026';
 const OUTLINE = [
   { id: 'what', title: 'What MemoryPlugin is' },
   { id: 'differ', title: 'Where Zaaheen differs' },
@@ -27,7 +26,7 @@ const MP = 'https://www.memoryplugin.com/';
 ---
 <Learn
   path="/learn/memoryplugin-alternative/"
-  lede={`MemoryPlugin gives more than 20 AI tools one memory, kept by its own service, from $89 a year. Zaaheen does a similar job for the AI apps on your computer, with your memories encrypted on that computer instead, for $${PRICES.yearly} a year. MemoryPlugin reaches further, including ChatGPT on the web and your phone; Zaaheen keeps your memories closer.`}
+  lede={`MemoryPlugin gives more than 20 AI tools one memory, kept by its own service, from $120 a year. Zaaheen does a similar job for the AI apps on your computer, with your memories encrypted on that computer instead, for $${PRICES.yearly} a year. MemoryPlugin reaches further, including ChatGPT on the web and your phone; Zaaheen keeps your memories closer.`}
   outline={OUTLINE}
 >
   <section id="what">
@@ -35,11 +34,11 @@ const MP = 'https://www.memoryplugin.com/';
     <p>MemoryPlugin connects a long list of AI tools to one memory, "21+ AI tools" in its own words,
        among them ChatGPT, Claude, Gemini, Grok, Perplexity, Cursor, Claude Code and Codex
        (<a href={MP}>MemoryPlugin's site</a>). It gets there several ways: a browser extension for
-       AI websites, a custom GPT that also works in ChatGPT's phone apps, and an MCP server for
+       AI websites, a ChatGPT plugin that also works in ChatGPT's phone apps, and an MCP server for
        Claude Desktop and Claude Code.</p>
     <p>Its service keeps your memories, and the site says they are "Encrypted in transit and at
-       rest" and never sold or used to train models. It doesn't say where they are stored. Core
-       costs $89 a year and keeps your last 500 conversations of chat history; Pro is $180 a year
+       rest" and never sold or used to train models. It says they are stored on US-based infrastructure. Core
+       costs $120 a year and keeps your last 500 conversations of chat history; Pro is $180 a year
        and adds features such as a knowledge graph and shared buckets. Both come with a 7-day
        trial.</p>
   </section>
@@ -75,7 +74,7 @@ const MP = 'https://www.memoryplugin.com/';
       measure="US dollars a year"
       bars={[
         { label: 'Zaaheen', value: PRICES.yearly, note: 'yearly plan' },
-        { label: 'MemoryPlugin Core', value: 89, note: 'yearly plan' },
+        { label: 'MemoryPlugin Core', value: 120, note: 'yearly plan' },
         { label: 'MemoryPlugin Pro', value: 180, note: 'yearly plan' },
       ]}
       source={{ text: `MemoryPlugin's own website and ours, prices as of ${CHECKED} and may change. MemoryPlugin shows these as reduced prices next to higher ones struck through.` }}
@@ -88,7 +87,7 @@ const MP = 'https://www.memoryplugin.com/';
         <tr><th scope="row">Where memories are kept</th><td>Its service, "Encrypted in transit and at rest"</td><td>Your computer, encrypted</td></tr>
         <tr><th scope="row">AI tools</th><td>"21+", including AI websites and ChatGPT on phones</td><td>Apps on your computer that support MCP</td></tr>
         <tr><th scope="row">Trial</th><td>7 days</td><td>{TRIAL.days} days, no card</td></tr>
-        <tr><th scope="row">Where it runs</th><td>Wherever its browser extensions, custom GPT or MCP server work</td><td>Windows, and Macs with Apple chips</td></tr>
+        <tr><th scope="row">Where it runs</th><td>Wherever its browser extensions, ChatGPT plugin or MCP server work</td><td>Windows, and Macs with Apple chips</td></tr>
       </tbody>
     </table>
     <p class="learn-note">As of {CHECKED}, from MemoryPlugin's own website, and may change. Check

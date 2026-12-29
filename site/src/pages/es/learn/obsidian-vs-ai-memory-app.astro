@@ -7,7 +7,7 @@ import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 // Learn comparison page 7 in Spanish (ADR-113), translated from the English
 // page; its sources, read on the date below, are in the English page's header
 // comment. Quotes from Obsidian's site are translated, in quotation marks.
-const CHECKED = '13 de octubre de 2026';
+const CHECKED = '29 de diciembre de 2026';
 const OUTLINE = [
   { id: 'short', title: 'La respuesta corta' },
   { id: 'obsidian', title: 'Obsidian como memoria de IA' },
@@ -16,6 +16,7 @@ const OUTLINE = [
   { id: 'both', title: 'Usar los dos' },
 ];
 const OBSIDIAN = 'https://obsidian.md/pricing';
+const CONNECTORS = 'https://obsidian.md/help/connectors';
 const BASIC = 'https://basicmemory.com/';
 ---
 <Learn
@@ -26,23 +27,25 @@ const BASIC = 'https://basicmemory.com/';
   <section id="short">
     <h2>La respuesta corta</h2>
     <p>La gente usa Obsidian como memoria de IA de dos formas: pegando notas en un chat, o conectando
-       la bóveda (vault) a una app de IA mediante un plugin de la comunidad o una herramienta como
-       Basic Memory. Funciona, y a mucha gente le gusta, porque cada recuerdo es una nota que puede
+       la bóveda (vault) a una app de IA mediante los Connectors propios de Obsidian, un plugin
+       de la comunidad o una herramienta como Basic Memory. Funciona, y a mucha gente le gusta, porque cada recuerdo es una nota que puede
        abrir y corregir. La contrapartida es que tú cuidas de las notas, y conectar las apps de IA a
        ellas requiere algo de configuración.</p>
   </section>
 
   <section id="obsidian">
     <h2>Obsidian como memoria de IA</h2>
-    <p>Obsidian es gratis para uso personal, "Free without limits" (gratis y sin límites) en sus propias palabras. La
+    <p>Obsidian es gratis, "Free without limits" (gratis y sin límites) en sus propias palabras. La
        sincronización entre dispositivos cuesta 4 USD al mes con pago anual, y Obsidian dice que las
        notas sincronizadas están protegidas con cifrado de extremo a extremo AES-256, "preventing us from reading it" (lo que nos impide leerlas) (<a href={OBSIDIAN}>precios de Obsidian</a>). También funciona en
        teléfonos.</p>
-    <p>Obsidian por sí solo no se conecta a apps de IA. Para que Claude o Cursor lean y escriban en
-       tu bóveda, añades un plugin de la comunidad o una herramienta aparte como Basic Memory, que es
-       gratis, de código abierto y escribe Markdown sencillo que Obsidian puede abrir
-       (<a href={BASIC}>sitio de Basic Memory</a>). Esa herramienta necesita Python y algo de
-       configuración.</p>
+    <p>Obsidian tiene ahora Connectors oficiales para apps de IA como Claude, ChatGPT y Cursor. Los
+       añades en cada app de IA, y le enseñan a leer y escribir tus notas; para buscar en tu bóveda a
+       través de Obsidian, su app de escritorio tiene que estar abierta (<a href={CONNECTORS}>página
+       de ayuda de Obsidian</a>). También puedes usar un plugin de la comunidad o una herramienta
+       aparte como Basic Memory, cuya versión local es gratis, de código abierto y escribe Markdown
+       sencillo que Obsidian puede abrir (<a href={BASIC}>sitio de Basic Memory</a>). Esa herramienta
+       requiere algo de configuración.</p>
   </section>
 
   <section id="app">
@@ -65,12 +68,12 @@ const BASIC = 'https://basicmemory.com/';
 
     <table class="learn-table" tabindex="0">
       <thead>
-        <tr><th scope="col"></th><th scope="col">Obsidian (con un plugin de IA)</th><th scope="col">Zaaheen</th></tr>
+        <tr><th scope="col"></th><th scope="col">Obsidian (conectado a la IA)</th><th scope="col">Zaaheen</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">Quién escribe la memoria</th><td>Sobre todo tú; la IA puede añadir notas mediante un plugin</td><td>Tus apps de IA, mientras hablas</td></tr>
+        <tr><th scope="row">Quién escribe la memoria</th><td>Sobre todo tú; las apps de IA conectadas pueden añadir notas</td><td>Tus apps de IA, mientras hablas</td></tr>
         <tr><th scope="row">¿Puedes leerla como notas?</th><td>Sí, cada nota es un archivo</td><td>Ves y borras los recuerdos en la app; no como archivos</td></tr>
-        <tr><th scope="row">Apps de IA</th><td>Mediante plugins de la comunidad o herramientas como Basic Memory</td><td>Integradas, desde la pestaña <em>Agents</em></td></tr>
+        <tr><th scope="row">Apps de IA</th><td>Mediante los Connectors de Obsidian, plugins de la comunidad o herramientas como Basic Memory</td><td>Integradas, desde la pestaña <em>Agents</em></td></tr>
         <tr><th scope="row">Cifrado</th><td>De extremo a extremo en Obsidian Sync</td><td>En tu computadora</td></tr>
         <tr><th scope="row">Teléfonos</th><td>Sí</td><td>No</td></tr>
       </tbody>
@@ -87,7 +90,7 @@ const BASIC = 'https://basicmemory.com/';
       measure="Dólares estadounidenses al año"
       max={60}
       bars={[
-        { label: 'Obsidian', value: 0, note: 'gratis para uso personal' },
+        { label: 'Obsidian', value: 0, note: 'gratis' },
         { label: 'Basic Memory (local)', value: 0, note: 'gratis' },
         { label: 'Obsidian con Sync', value: 48, note: '4 USD al mes, pago anual' },
         { label: 'Zaaheen', value: PRICES.yearly, note: 'plan anual' },
