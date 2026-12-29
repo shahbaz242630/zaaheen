@@ -271,12 +271,21 @@ const MCPB_PLATFORM: &str = "darwin";
 /// Opening its link or file then goes to that app through Launch Services.
 #[cfg(target_os = "macos")]
 fn scheme_is_registered(scheme: &str) -> bool {
-    let app = match scheme {
-        "cursor" => "Cursor.app",
-        "claude" => "Claude.app",
-        _ => return false,
-    };
-    mac_app_installed(app)
+    mac_app_names(scheme)
+        .iter()
+        .any(|app| mac_app_installed(app))
+}
+
+/// The bundle names an app may have on a Mac. Cursor was renamed Grok Build
+/// on 30 November 2026 and kept its `cursor://` install links; its documents
+/// do not give the new bundle's name, so both are looked for.
+#[cfg(any(target_os = "macos", test))]
+fn mac_app_names(scheme: &str) -> &'static [&'static str] {
+    match scheme {
+        "cursor" => &["Cursor.app", "Grok Build.app"],
+        "claude" => &["Claude.app"],
+        _ => &[],
+    }
 }
 
 /// `.mcpb` opens in Claude when Claude is installed; if it does not, the

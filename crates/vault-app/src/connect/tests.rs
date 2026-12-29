@@ -353,3 +353,12 @@ fn an_unregistered_scheme_or_file_type_is_not_found() {
     assert!(!scheme_is_registered("zaaheen-test-no-such-scheme"));
     assert!(!file_type_is_registered(".zaaheen-test-no-such-type"));
 }
+
+/// Cursor was renamed Grok Build (30 November 2026): a Mac with either
+/// bundle has the app. A scheme this module does not know finds nothing.
+#[test]
+fn a_mac_finds_cursor_under_its_old_and_new_name() {
+    assert_eq!(mac_app_names("cursor"), ["Cursor.app", "Grok Build.app"]);
+    assert_eq!(mac_app_names("claude"), ["Claude.app"]);
+    assert!(mac_app_names("other").is_empty());
+}
