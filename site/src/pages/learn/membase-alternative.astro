@@ -7,22 +7,24 @@ import { COMPANY, PRICES, TRIAL } from '../../data/site';
 // Learn comparison page 6 (s122; founder: Google's AI named Membase among
 // Zaaheen's competitors). Rules: see ai-memory-apps-compared.astro and
 // data/pricing.ts. Translated into de/es/fr/pt (in i18n TRANSLATED). Facts
-// read on 2026-11-11:
+// read on 2026-12-29:
 // - membase.com: "the memory layer for AI agents and the people who use them";
-//   built by Unibase, "not affiliated with membase.so"; Chrome extension for
+// "not affiliated with membase.so"; Chrome extension for
 //   ChatGPT, Claude, Gemini, Grok, DeepSeek and Kimi; Claude Code, Cursor and
 //   Codex through its MCP server; desktop "Coming soon"; "The hosted service
 //   is not end-to-end encrypted"; SDKs, CLI and MCP server on GitHub, "The core
-//   memory engine is proprietary and ships as a compiled package". No prices.
+//   memory engine is proprietary and ships as a compiled package".
+// - membase.com/pricing: Free (200 MB), Standard $19, Pro $69 a month.
+// - membase.com/terms (6 Dec 2026): "operated by Membase"; no other company named.
 // - membase.com/privacy (updated 2026-11-09): "Data is stored and processed on
 //   Amazon Web Services in Singapore (ap-southeast-1)"; content is sent to "the
 //   model provider we use (currently OpenAI)"; "encrypted at rest".
-// - github.com/unibaseio/membase: local mode `pip install
-//   'unibaseio-membase[local]'`, "Python 3.12 or 3.13 · needs OPENAI_API_KEY",
+// - github.com/membaseai/membase: local mode `pip install
+//   'membase-ai[local]'`, "Python 3.12 or 3.13 · needs OPENAI_API_KEY",
 //   memory in ~/.membase; MIT for the SDK, the compiled engine under its own
 //   Unibase licence; 140 stars.
 // Chart: the 2026-06-05 Cursor test, as on the other comparison pages.
-const CHECKED = '11 November 2026';
+const CHECKED = '29 December 2026';
 const OUTLINE = [
   { id: 'what', title: 'What Membase is' },
   { id: 'differ', title: 'Where Zaaheen differs' },
@@ -32,7 +34,8 @@ const OUTLINE = [
 ];
 const MB_HOME = 'https://membase.com/';
 const MB_PRIVACY = 'https://membase.com/privacy';
-const MB_GITHUB = 'https://github.com/unibaseio/membase';
+const MB_GITHUB = 'https://github.com/membaseai/membase';
+const MB_PRICING = 'https://membase.com/pricing';
 ---
 <Learn
   path="/learn/membase-alternative/"
@@ -41,16 +44,17 @@ const MB_GITHUB = 'https://github.com/unibaseio/membase';
 >
   <section id="what">
     <h2>What Membase is</h2>
-    <p>This page is about Membase at membase.com, made by a company called Unibase. A different
-       product, at membase.so, also uses the name; the two are not connected
+    <p>This page is about Membase at membase.com. A different product, at membase.so, also uses the name; the two are not connected
        (<a href={MB_HOME}>Membase's site</a>).</p>
     <p>Membase builds one long-term memory from your chats and files. Its browser extension works
        with ChatGPT, Claude, Gemini, Grok, DeepSeek and Kimi in Chrome, and Claude Code, Cursor and
        Codex connect through its MCP server. Developers can also use it from code. A desktop app is
        listed as coming soon (<a href={MB_HOME}>its home page</a>).</p>
-    <p>Your memory is kept on Membase's service, which its privacy policy says runs on Amazon Web
+    <p>With a Membase account, your memory is kept on Membase's service, which its privacy policy says runs on Amazon Web
        Services in Singapore, and the relevant parts of what you save are sent to its AI provider,
-       currently OpenAI (<a href={MB_PRIVACY}>its privacy policy</a>). There is also a local mode for
+       currently OpenAI (<a href={MB_PRIVACY}>its privacy policy</a>). The Chrome extension on its own
+       keeps what it saves in your browser by default, and its optional sync is encrypted with a key
+       only you hold. There is also a local mode for
        people who use Python, which keeps the memory in a folder on your computer but needs your own
        OpenAI API key (<a href={MB_GITHUB}>its GitHub page</a>).</p>
   </section>
@@ -89,11 +93,11 @@ const MB_GITHUB = 'https://github.com/unibaseio/membase';
       </thead>
       <tbody>
         <tr><th scope="row">Where memories are kept</th><td>Its hosted service in Singapore; or a local folder with the Python local mode</td><td>Your computer, encrypted</td></tr>
-        <tr><th scope="row">Encryption</th><td>Encrypted at rest; the hosted service is not end-to-end encrypted, in its own words</td><td>Encrypted on your computer; our servers never receive your memories</td></tr>
+        <tr><th scope="row">Encryption</th><td>Encrypted at rest; the hosted service is not end-to-end encrypted, in its own words; the extension's optional sync is</td><td>Encrypted on your computer; our servers never receive your memories</td></tr>
         <tr><th scope="row">Sorted and searched by</th><td>OpenAI, hosted or local</td><td>AI models running on your computer</td></tr>
         <tr><th scope="row">Setup</th><td>Browser extension, MCP server, or Python for local mode</td><td>An installer, then connect each app</td></tr>
         <tr><th scope="row">Desktop app</th><td>Coming soon</td><td>Windows and Mac</td></tr>
-        <tr><th scope="row">Price</th><td>No prices on its site when we checked</td><td>{TRIAL.days} days free, then ${PRICES.monthly} a month or ${PRICES.yearly} a year</td></tr>
+        <tr><th scope="row">Price</th><td>Free with 200 MB; Standard $19 a month; Pro $69 a month (<a href={MB_PRICING}>its pricing</a>)</td><td>{TRIAL.days} days free, then ${PRICES.monthly} a month or ${PRICES.yearly} a year</td></tr>
       </tbody>
     </table>
     <p class="learn-note">As of {CHECKED}, from Membase's own pages, and may change. Check the
@@ -121,7 +125,8 @@ const MB_GITHUB = 'https://github.com/unibaseio/membase';
     <p>If you mostly use AI in a web browser, Membase's extension reaches ChatGPT, Gemini, Grok and
        others there, which Zaaheen doesn't. It can also build memory from files and pages you save,
        and developers get an API and tools to build with. And if you're happy for your memory to live
-       online, it follows you to any computer.</p>
+       online, it follows you to any computer. It also has a free plan, which
+       Zaaheen doesn't after the trial.</p>
   </section>
 
   <section id="limits">
@@ -132,7 +137,7 @@ const MB_GITHUB = 'https://github.com/unibaseio/membase';
       <li>Your memory lives on one computer; there is no sync between computers yet.</li>
       <li>It isn't open source, and after the {TRIAL.days}-day trial there is no free plan.</li>
     </ul>
-    <p class="learn-note">Membase is a name of its owner. We have no link with Membase or Unibase.
+    <p class="learn-note">Membase is a name of its owner. We have no link with Membase.
        Facts checked on {CHECKED}; if anything here is wrong or out of date, tell us at
        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> and we'll correct it.</p>
   </section>

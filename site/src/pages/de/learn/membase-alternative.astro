@@ -7,7 +7,7 @@ import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 // Learn comparison page 6 in German (ADR-113): the English page's structure,
 // sources and facts with its words translated; the sources are in the English
 // page's header comment.
-const CHECKED = '11. November 2026';
+const CHECKED = '29. Dezember 2026';
 const OUTLINE = [
   { id: 'what', title: 'Was Membase ist' },
   { id: 'differ', title: 'Worin sich Zaaheen unterscheidet' },
@@ -17,7 +17,8 @@ const OUTLINE = [
 ];
 const MB_HOME = 'https://membase.com/';
 const MB_PRIVACY = 'https://membase.com/privacy';
-const MB_GITHUB = 'https://github.com/unibaseio/membase';
+const MB_GITHUB = 'https://github.com/membaseai/membase';
+const MB_PRICING = 'https://membase.com/pricing';
 const monthly = `${PRICES.monthly} USD pro Monat`;
 const yearly = `${PRICES.yearly} USD pro Jahr`;
 ---
@@ -28,17 +29,18 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
 >
   <section id="what">
     <h2>Was Membase ist</h2>
-    <p>Diese Seite handelt von Membase unter membase.com, gemacht von einer Firma namens Unibase. Ein
+    <p>Diese Seite handelt von Membase unter membase.com. Ein
        anderes Produkt unter membase.so trägt denselben Namen; die beiden haben nichts miteinander zu
        tun (<a href={MB_HOME}>Website von Membase</a>).</p>
     <p>Membase baut aus deinen Chats und Dateien ein Langzeitgedächtnis. Die Browser-Erweiterung
        funktioniert in Chrome mit ChatGPT, Claude, Gemini, Grok, DeepSeek und Kimi, und Claude Code,
        Cursor und Codex verbinden sich über den MCP-Server. Entwickler können es auch aus eigenem Code
        nutzen. Eine Desktop-App ist als „demnächst“ angekündigt (<a href={MB_HOME}>Startseite</a>).</p>
-    <p>Dein Gedächtnis liegt auf dem Dienst von Membase, der laut Datenschutzerklärung bei Amazon Web
+    <p>Mit einem Membase-Konto liegt dein Gedächtnis auf dem Dienst von Membase, der laut Datenschutzerklärung bei Amazon Web
        Services in Singapur läuft, und die relevanten Teile dessen, was du speicherst, gehen an den
-       KI-Anbieter von Membase, derzeit OpenAI (<a href={MB_PRIVACY}>Datenschutzerklärung</a>). Es
-       gibt auch einen lokalen Modus für Leute, die Python nutzen. Er hält das Gedächtnis in einem
+       KI-Anbieter von Membase, derzeit OpenAI (<a href={MB_PRIVACY}>Datenschutzerklärung</a>). Die
+       Chrome-Erweiterung allein behält das Gespeicherte standardmäßig in deinem Browser, und ihre
+       optionale Synchronisierung ist mit einem Schlüssel verschlüsselt, den nur du hast. Es gibt auch einen lokalen Modus für Leute, die Python nutzen. Er hält das Gedächtnis in einem
        Ordner auf deinem Computer, braucht aber deinen eigenen OpenAI-API-Schlüssel
        (<a href={MB_GITHUB}>GitHub-Seite</a>).</p>
   </section>
@@ -81,11 +83,11 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
       </thead>
       <tbody>
         <tr><th scope="row">Wo Erinnerungen liegen</th><td>Auf dem gehosteten Dienst in Singapur; oder in einem lokalen Ordner mit dem lokalen Python-Modus</td><td>Dein Computer, verschlüsselt</td></tr>
-        <tr><th scope="row">Verschlüsselung</th><td>Verschlüsselt gespeichert; der gehostete Dienst ist nach eigenen Worten nicht Ende-zu-Ende-verschlüsselt</td><td>Verschlüsselt auf deinem Computer; unsere Server erhalten deine Erinnerungen nie</td></tr>
+        <tr><th scope="row">Verschlüsselung</th><td>Verschlüsselt gespeichert; der gehostete Dienst ist nach eigenen Worten nicht Ende-zu-Ende-verschlüsselt; die optionale Synchronisierung der Erweiterung schon</td><td>Verschlüsselt auf deinem Computer; unsere Server erhalten deine Erinnerungen nie</td></tr>
         <tr><th scope="row">Sortiert und durchsucht von</th><td>OpenAI, gehostet oder lokal</td><td>KI-Modelle, die auf deinem Computer laufen</td></tr>
         <tr><th scope="row">Einrichtung</th><td>Browser-Erweiterung, MCP-Server oder Python für den lokalen Modus</td><td>Ein Installationsprogramm, dann jede App verbinden</td></tr>
         <tr><th scope="row">Desktop-App</th><td>Demnächst</td><td>Windows und Mac</td></tr>
-        <tr><th scope="row">Preis</th><td>Keine Preise auf der Website, als wir nachgesehen haben</td><td>{TRIAL.days} Tage kostenlos, danach {monthly} oder {yearly}</td></tr>
+        <tr><th scope="row">Preis</th><td>Kostenlos mit 200 MB; Standard 19 USD pro Monat; Pro 69 USD pro Monat (<a href={MB_PRICING}>Preise</a>)</td><td>{TRIAL.days} Tage kostenlos, danach {monthly} oder {yearly}</td></tr>
       </tbody>
     </table>
     <p class="learn-note">Stand {CHECKED}, von den Seiten von Membase, Änderungen möglich. Den
@@ -114,7 +116,7 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
        Gemini, Grok und andere, was Zaaheen nicht kann. Membase kann auch aus Dateien und Seiten, die
        du speicherst, ein Gedächtnis bauen, und Entwickler bekommen eine API und Werkzeuge zum Bauen.
        Und wenn es dir recht ist, dass dein Gedächtnis online liegt, begleitet es dich an jeden
-       Computer.</p>
+       Computer. Es gibt auch einen kostenlosen Tarif, den Zaaheen nach der Testphase nicht hat.</p>
   </section>
 
   <section id="limits">
@@ -125,8 +127,8 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
       <li>Dein Gedächtnis liegt auf einem Computer; eine Synchronisierung zwischen Computern gibt es noch nicht.</li>
       <li>Es ist nicht Open Source, und nach der {TRIAL.days}-tägigen Testphase gibt es keinen kostenlosen Tarif.</li>
     </ul>
-    <p class="learn-note">Membase ist ein Name seines Inhabers. Wir haben keine Verbindung zu Membase
-       oder Unibase. Fakten geprüft am {CHECKED}; wenn hier etwas falsch oder veraltet ist, schreib uns
+    <p class="learn-note">Membase ist ein Name seines Inhabers. Wir haben keine Verbindung zu Membase.
+       Fakten geprüft am {CHECKED}; wenn hier etwas falsch oder veraltet ist, schreib uns
        an <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>, und wir korrigieren es.</p>
   </section>
 </Learn>

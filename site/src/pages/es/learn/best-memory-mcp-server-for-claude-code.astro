@@ -9,7 +9,7 @@ import { localize } from '../../../i18n/locales';
 // page; its sources, read on the date below, are in the English page's header
 // comment. A roundup: no ranking, no "best" claim for Zaaheen.
 const L = (href: string) => localize(href, 'es');
-const CHECKED = '13 de octubre de 2026';
+const CHECKED = '29 de diciembre de 2026';
 const OUTLINE = [
   { id: 'what', title: 'Qué añade un servidor de memoria' },
   { id: 'options', title: 'Las opciones' },
@@ -22,6 +22,7 @@ const MMS = 'https://github.com/doobidoo/mcp-memory-service';
 const BASIC = 'https://basicmemory.com/';
 const BASIC_QS = 'https://docs.basicmemory.com/start-here/quickstart-local/';
 const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
+const MEM0_PRICING = 'https://mem0.ai/pricing';
 const CC_MEMORY = 'https://code.claude.com/docs/en/memory';
 ---
 <Learn
@@ -31,8 +32,8 @@ const CC_MEMORY = 'https://code.claude.com/docs/en/memory';
 >
   <section id="what">
     <h2>Qué añade un servidor de memoria a Claude Code</h2>
-    <p>Claude Code ya recuerda dentro de un proyecto: CLAUDE.md, que escribes tú, y la memoria
-       automática, que escribe él, las dos guardadas en tu computadora para ese repositorio
+    <p>Claude Code ya tiene su propia memoria: los archivos CLAUDE.md, que escribes tú para un proyecto o
+       para todos, y la memoria automática, que escribe él para cada repositorio
        (<a href={CC_MEMORY}>documentación de Anthropic</a>). Un servidor de memoria añade una memoria
        en la que Claude Code puede buscar y guardar en todos tus proyectos y, según el servidor, que
        otras apps de IA también pueden usar.</p>
@@ -42,7 +43,7 @@ const CC_MEMORY = 'https://code.claude.com/docs/en/memory';
     <h2>Las opciones</h2>
 
     <h3>El servidor de memoria de referencia de Anthropic</h3>
-    <p>Se describe a sí mismo como "A basic implementation of persistent memory using a local knowledge graph" (una implementación básica de memoria persistente usando un grafo de conocimiento local). Es gratis y con licencia MIT. Añades un comando npx a la configuración
+    <p>Se describe a sí mismo como "A basic implementation of persistent memory using a local knowledge graph" (una implementación básica de memoria persistente usando un grafo de conocimiento local). Es gratis y de código abierto. Añades un comando npx a la configuración
        de tu app, o lo ejecutas con Docker, y guarda todo en un archivo llamado memory.jsonl
        (<a href={REF}>su página de GitHub</a>). Su página no menciona el cifrado.</p>
 
@@ -56,12 +57,12 @@ const CC_MEMORY = 'https://code.claude.com/docs/en/memory';
     <h3>Basic Memory</h3>
     <p>Escribe los recuerdos como notas Markdown sencillas que puedes abrir y editar. La versión
        local es gratis y necesita Python 3.12 o superior, instalado con uv o, en un Mac, con Homebrew
-       (<a href={BASIC_QS}>su guía de inicio rápido</a>). Una versión Cloud alojada cuesta desde
-       15 USD al mes (<a href={BASIC}>sitio de Basic Memory</a>).</p>
+       (<a href={BASIC_QS}>su guía de inicio rápido</a>). Una versión Cloud alojada cuesta desde 19 USD al mes (<a href={BASIC}>sitio de Basic Memory</a>).</p>
 
     <h3>Mem0</h3>
     <p>Una memoria alojada: su servidor MCP funciona del lado de Mem0 y tus recuerdos viven en tu
-       cuenta de Mem0, con un plan Hobby gratis (<a href={MEM0_MCP}>documentación de Mem0</a>). Buena
+       cuenta de Mem0, con un plan gratis (<a href={MEM0_MCP}>documentación de Mem0</a>,
+       <a href={MEM0_PRICING}>precios</a>). Buena
        opción si quieres la memoria en internet y no en una computadora.</p>
 
     <h3>Zaaheen</h3>

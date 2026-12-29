@@ -7,7 +7,7 @@ import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 // Learn comparison page 3 in German (ADR-113): the English page's structure,
 // sources and facts with its words translated; the sources are in the English
 // page's header comment. Quotes from Mem0's pages are translated faithfully.
-const CHECKED = '13. Oktober 2026';
+const CHECKED = '29. Dezember 2026';
 const OUTLINE = [
   { id: 'what', title: 'Was Mem0 ist' },
   { id: 'differ', title: 'Worin sich Zaaheen unterscheidet' },
@@ -29,8 +29,9 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
   <section id="what">
     <h2>Was Mem0 ist</h2>
     <p>Mem0 gibt Entwicklern ein Gedächtnis, das sie über eine API in die KI-Produkte einbauen können,
-       die sie entwickeln. Es gibt einen kostenlosen Hobby-Tarif mit 10.000 hinzugefügten Erinnerungen
-       und 1.000 Suchen pro Monat, danach Starter für 19 USD pro Monat und Pro für 249 USD pro Monat
+       die sie entwickeln. Es gibt einen kostenlosen Tarif: in den ersten 30 Tagen 10.000 hinzugefügte
+       Erinnerungen und 1.000 Suchen pro Monat, danach höhere Limits, wenn du deinen eigenen Schlüssel
+       für ein KI-Modell mitbringst. Darüber hinaus gelten Preise nach Nutzung oder individuelle Preise
        (<a href={MEM0}>Preise von Mem0</a>).</p>
     <p>Es bietet auch einen MCP-Server, damit Apps wie Claude Desktop, Claude Code, Codex und Cursor dein
        Mem0-Gedächtnis direkt nutzen können. Du brauchst ein Mem0-Konto, und die Schnelleinrichtung
@@ -73,7 +74,7 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
         <tr><th scope="row">Gemacht für</th><td>Entwickler, die KI-Apps bauen</td><td>Leute, die mehrere KI-Apps nutzen</td></tr>
         <tr><th scope="row">Wo Erinnerungen liegen</th><td>Dein Mem0-Konto, online</td><td>Dein Computer, verschlüsselt</td></tr>
         <tr><th scope="row">Einrichtung</th><td>Mem0-Konto, Node.js, ein Einrichtungsbefehl</td><td>Ein Installationsprogramm, dann jede App verbinden</td></tr>
-        <tr><th scope="row">Preis</th><td>Kostenloser Hobby-Tarif; Starter 19 USD pro Monat</td><td>{TRIAL.days} Tage kostenlos, danach {monthly} oder {yearly}</td></tr>
+        <tr><th scope="row">Preis</th><td>Kostenloser Tarif mit Limits; danach Preise nach Nutzung oder individuell</td><td>{TRIAL.days} Tage kostenlos, danach {monthly} oder {yearly}</td></tr>
         <tr><th scope="row">Open Source</th><td>Ja</td><td>Nein</td></tr>
       </tbody>
     </table>

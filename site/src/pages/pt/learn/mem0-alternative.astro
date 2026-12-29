@@ -7,7 +7,7 @@ import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 // Learn comparison page 3 in Portuguese (ADR-113): the English page's
 // structure with its words translated. Every Mem0 fact, price and date is the
 // English page's, from the sources listed in its header comment.
-const CHECKED = '13 de outubro de 2026';
+const CHECKED = '29 de dezembro de 2026';
 const monthly = `US$ ${PRICES.monthly} por mês`;
 const yearly = `US$ ${PRICES.yearly} por ano`;
 const OUTLINE = [
@@ -29,8 +29,9 @@ const OPENMEMORY = 'https://mem0.ai/openmemory';
   <section id="what">
     <h2>O que é o Mem0</h2>
     <p>O Mem0 dá aos desenvolvedores uma memória que eles podem adicionar aos produtos de IA que
-       criam, por meio de uma API. Ele tem um plano Hobby grátis com 10.000 memórias adicionadas e
-       1.000 pesquisas por mês, depois o Starter a US$ 19 por mês e o Pro a US$ 249 por mês
+       criam, por meio de uma API. Ele tem um plano grátis: 10.000 memórias adicionadas e 1.000
+       pesquisas por mês nos primeiros 30 dias, depois limites maiores se você usar sua própria chave
+       de um modelo de IA. Acima disso, o preço é por uso ou sob medida
        (<a href={MEM0}>preços do Mem0</a>).</p>
     <p>Ele também oferece um servidor MCP, para que apps como Claude Desktop, Claude Code, Codex e
        Cursor usem sua memória do Mem0 diretamente. Você precisa de uma conta Mem0, e a configuração
@@ -75,7 +76,7 @@ const OPENMEMORY = 'https://mem0.ai/openmemory';
         <tr><th scope="row">Feito para</th><td>Desenvolvedores que criam apps de IA</td><td>Pessoas que usam vários apps de IA</td></tr>
         <tr><th scope="row">Onde as memórias ficam</th><td>Sua conta Mem0, online</td><td>Seu computador, criptografadas</td></tr>
         <tr><th scope="row">Configuração</th><td>Conta Mem0, Node.js, um comando de configuração</td><td>Um instalador, depois conectar cada app</td></tr>
-        <tr><th scope="row">Preço</th><td>Plano Hobby grátis; Starter US$ 19 por mês</td><td>{TRIAL.days} dias grátis, depois {monthly} ou {yearly}</td></tr>
+        <tr><th scope="row">Preço</th><td>Plano grátis com limites; depois, preço por uso ou sob medida</td><td>{TRIAL.days} dias grátis, depois {monthly} ou {yearly}</td></tr>
         <tr><th scope="row">Código aberto</th><td>Sim</td><td>Não</td></tr>
       </tbody>
     </table>

@@ -7,7 +7,7 @@ import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 // Learn comparison page 4 in German (ADR-113): the English page's structure,
 // sources and facts with its words translated; the sources are in the English
 // page's header comment.
-const CHECKED = '13. Oktober 2026';
+const CHECKED = '29. Dezember 2026';
 const OUTLINE = [
   { id: 'what', title: 'Was Supermemory ist' },
   { id: 'differ', title: 'Worin sich Zaaheen unterscheidet' },
@@ -18,7 +18,8 @@ const OUTLINE = [
 const SM_HOME = 'https://supermemory.ai/';
 const SM_PRICING = 'https://supermemory.ai/pricing';
 const SM_MCP = 'https://supermemory.ai/docs/supermemory-mcp/introduction';
-const SM_GITHUB = 'https://github.com/supermemoryai/supermemory';
+const SM_LOCAL = 'https://supermemory.ai/docs/self-hosting/overview';
+const SM_SECURITY = 'https://supermemory.ai/security/';
 const monthly = `${PRICES.monthly} USD pro Monat`;
 const yearly = `${PRICES.yearly} USD pro Jahr`;
 ---
@@ -37,19 +38,21 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
        mcp.supermemory.ai, in deiner App hinzu und meldest dich an, ohne einen Schlüssel zu kopieren
        (<a href={SM_MCP}>Einrichtungsseite</a>). Der kostenlose Tarif enthält 5 USD Guthaben pro Monat,
        und Pro kostet 19 USD pro Monat (<a href={SM_PRICING}>Preise</a>). Oder die lokale Version:
-       Supermemory ist Open Source, und ein Terminal-Befehl startet es auf deinem Computer, mit deinem
-       Gedächtnis in einem Ordner dort (<a href={SM_GITHUB}>GitHub-Seite</a>).</p>
+       Ein Terminal-Befehl startet sie auf deinem Computer, mit deinem Gedächtnis in einem Ordner dort.
+       Sie ist kostenlos für bis zu 10.000 gespeicherte Dokumente
+       (<a href={SM_LOCAL}>Dokumentation zum Selbsthosten</a>).</p>
   </section>
 
   <section id="differ">
     <h2>Worin sich Zaaheen unterscheidet</h2>
     <ul>
       <li><strong>Einrichtung ohne Terminal.</strong> Zaaheen ist ein normales Installationsprogramm für
-          Windows und Mac. Du verbindest jede KI-App über den Tab <em>Agents</em>, und es gibt keine
-          Befehle auszuführen.</li>
+          Windows und Mac. Du verbindest jede KI-App über den Tab <em>Agents</em>, und musst fast nichts
+          eintippen.</li>
       <li><strong>Verschlüsselt auf deinem Computer.</strong> Zaaheen verschlüsselt deine Erinnerungen
-          auf deinem eigenen Computer, und unsere Server erhalten sie nie. Die Seiten von Supermemory,
-          die wir gelesen haben, beschreiben keine Verschlüsselung für die lokale Version.</li>
+          auf deinem eigenen Computer, und unsere Server erhalten sie nie. Der gehostete Dienst
+          von Supermemory bewahrt sie auf seinen Servern auf, verschlüsselt bei der Übertragung und im
+          Ruhezustand, standardmäßig in den USA (<a href={SM_SECURITY}>Sicherheitsseite</a>).</li>
       <li><strong>Für Menschen gemacht, nicht für Produkte.</strong> Die bezahlten Tarife von
           Supermemory richten sich an Entwickler, die mit Gedächtnis bauen. Zaaheen ist ein Tarif für
           eine Person: {monthly} oder {yearly} nach {TRIAL.days} kostenlosen Tagen.</li>
@@ -76,7 +79,7 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
         <tr><th scope="row">Wo Erinnerungen liegen</th><td>Gehosteter Dienst, oder ein lokaler Ordner mit der lokalen Version</td><td>Dein Computer, verschlüsselt</td></tr>
         <tr><th scope="row">Einrichtung</th><td>Gehostet: eine Serveradresse hinzufügen und anmelden. Lokal: ein Terminal-Befehl</td><td>Ein Installationsprogramm, dann jede App verbinden</td></tr>
         <tr><th scope="row">Preis</th><td>Kostenlos mit 5 USD Guthaben pro Monat; Pro 19 USD pro Monat</td><td>{TRIAL.days} Tage kostenlos, danach {monthly} oder {yearly}</td></tr>
-        <tr><th scope="row">Open Source</th><td>Ja</td><td>Nein</td></tr>
+        <tr><th scope="row">Open Source</th><td>Teilweise: der öffentliche Code ja, das lokale Serverprogramm nicht</td><td>Nein</td></tr>
       </tbody>
     </table>
     <p class="learn-note">Stand {CHECKED}, von den Seiten von Supermemory, Änderungen möglich. Die
@@ -102,7 +105,8 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
   <section id="better">
     <h2>Wann Supermemory die bessere Wahl ist</h2>
     <p>Wenn du KI-Produkte baust, bietet Supermemory eine API, Konnektoren und Team-Tarife, die Zaaheen
-       nicht hat. Wenn du dich im Terminal wohlfühlst, ist die lokale Version kostenlos und Open Source.
+       nicht hat. Wenn du dich im Terminal wohlfühlst, ist die lokale Version für bis zu
+       10.000 gespeicherte Dokumente kostenlos.
        Und mit dem kostenlosen gehosteten Tarif kannst du ein gemeinsames Gedächtnis ausprobieren, ohne
        etwas zu bezahlen.</p>
   </section>

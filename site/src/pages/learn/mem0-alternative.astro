@@ -5,10 +5,10 @@ import BarChart from '../../components/learn/BarChart.astro';
 import { COMPANY, PRICES, TRIAL } from '../../data/site';
 
 // Learn comparison page 3 (s94). Rules: see ai-memory-apps-compared.astro and
-// data/pricing.ts. Facts read on 2026-10-13:
-// - Mem0 pricing (mem0.ai/pricing): Hobby free (10,000 add and 1,000 retrieval
-//   requests a month, 1 project), Starter $19 a month, Pro $249 a month,
-//   Enterprise custom (on-prem).
+// data/pricing.ts. Facts read on 2026-12-29:
+// - Mem0 pricing (mem0.ai/pricing): "Free and custom plans". Free: first 30
+//   days 10,000 adds and 1,000 retrievals a month, then 50,000 / 10,000 with your
+//   own LLM key, usage-based past the limits. Hobby, Starter and Pro are gone.
 // - Mem0 MCP docs (docs.mem0.ai/platform/mem0-mcp): needs a Mem0 Platform
 //   account; Node.js 18+ for the quick setup (npx mcp-add); "Nothing runs on your
 //   machine: the server is hosted by Mem0"; "Memories you store this way live in
@@ -18,7 +18,7 @@ import { COMPANY, PRICES, TRIAL } from '../../data/site';
 // - GitHub mem0ai/mem0: Apache-2.0 (research s94, not re-read).
 // No price chart: Mem0's plans are priced for developers (same need rule, as on
 // the Pricing page). Chart: the 2026-09-26 live test.
-const CHECKED = '13 October 2026';
+const CHECKED = '29 December 2026';
 const OUTLINE = [
   { id: 'what', title: 'What Mem0 is' },
   { id: 'differ', title: 'Where Zaaheen differs' },
@@ -38,8 +38,9 @@ const OPENMEMORY = 'https://mem0.ai/openmemory';
   <section id="what">
     <h2>What Mem0 is</h2>
     <p>Mem0 gives developers a memory they can add to the AI products they build, through an API.
-       It has a free Hobby plan with 10,000 memories added and 1,000 searches a month, then
-       Starter at $19 a month and Pro at $249 a month (<a href={MEM0}>Mem0's pricing</a>).</p>
+       It has a free plan: 10,000 memories added and 1,000 searches a month for the first 30 days,
+       then higher limits if you bring your own AI model key. Above that, pricing is usage-based or
+       custom (<a href={MEM0}>Mem0's pricing</a>).</p>
     <p>It also offers an MCP server, so apps like Claude Desktop, Claude Code, Codex and Cursor can
        use your Mem0 memory directly. You need a Mem0 account, and the quick setup runs a command
        that needs Node.js. Mem0's docs are plain about where things live: "Nothing runs on your
@@ -81,7 +82,7 @@ const OPENMEMORY = 'https://mem0.ai/openmemory';
         <tr><th scope="row">Made for</th><td>Developers building AI apps</td><td>People who use several AI apps</td></tr>
         <tr><th scope="row">Where memories are kept</th><td>Your Mem0 account, online</td><td>Your computer, encrypted</td></tr>
         <tr><th scope="row">Setup</th><td>Mem0 account, Node.js, a setup command</td><td>An installer, then connect each app</td></tr>
-        <tr><th scope="row">Price</th><td>Free Hobby plan; Starter $19 a month</td><td>{TRIAL.days} days free, then ${PRICES.monthly} a month or ${PRICES.yearly} a year</td></tr>
+        <tr><th scope="row">Price</th><td>Free plan with limits; then usage-based or custom pricing</td><td>{TRIAL.days} days free, then ${PRICES.monthly} a month or ${PRICES.yearly} a year</td></tr>
         <tr><th scope="row">Open source</th><td>Yes</td><td>No</td></tr>
       </tbody>
     </table>

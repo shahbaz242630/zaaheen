@@ -8,7 +8,7 @@ import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 // sources and facts with its words translated; the sources are in the English
 // page's header comment. Quotes from MemoryPlugin's site are translated
 // faithfully.
-const CHECKED = '13. Oktober 2026';
+const CHECKED = '29. Dezember 2026';
 const OUTLINE = [
   { id: 'what', title: 'Was MemoryPlugin ist' },
   { id: 'differ', title: 'Worin sich Zaaheen unterscheidet' },
@@ -22,7 +22,7 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
 ---
 <Learn
   path="/de/learn/memoryplugin-alternative/"
-  lede={`MemoryPlugin gibt mehr als 20 KI-Tools ein gemeinsames Gedächtnis, aufbewahrt von seinem eigenen Dienst, ab 89 USD pro Jahr. Zaaheen macht etwas Ähnliches für die KI-Apps auf deinem Computer, mit deinen Erinnerungen stattdessen verschlüsselt auf diesem Computer, für ${yearly}. MemoryPlugin reicht weiter, auch zu ChatGPT im Web und auf dem Handy; Zaaheen hält deine Erinnerungen näher bei dir.`}
+  lede={`MemoryPlugin gibt mehr als 20 KI-Tools ein gemeinsames Gedächtnis, aufbewahrt von seinem eigenen Dienst, ab 120 USD pro Jahr. Zaaheen macht etwas Ähnliches für die KI-Apps auf deinem Computer, mit deinen Erinnerungen stattdessen verschlüsselt auf diesem Computer, für ${yearly}. MemoryPlugin reicht weiter, auch zu ChatGPT im Web und auf dem Handy; Zaaheen hält deine Erinnerungen näher bei dir.`}
   outline={OUTLINE}
 >
   <section id="what">
@@ -30,10 +30,10 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
     <p>MemoryPlugin verbindet eine lange Liste von KI-Tools mit einem Gedächtnis, nach eigenen Worten
        „21+ AI tools“ (21 oder mehr KI-Tools), darunter ChatGPT, Claude, Gemini, Grok, Perplexity, Cursor, Claude Code und Codex
        (<a href={MP}>Website von MemoryPlugin</a>). Dafür nutzt es mehrere Wege: eine
-       Browsererweiterung für KI-Websites, ein Custom GPT, das auch in den Handy-Apps von ChatGPT
+       Browsererweiterung für KI-Websites, ein ChatGPT-Plugin, das auch in den Handy-Apps von ChatGPT
        funktioniert, und einen MCP-Server für Claude Desktop und Claude Code.</p>
     <p>Sein Dienst bewahrt deine Erinnerungen auf, und die Website sagt, sie seien „Encrypted in transit and at rest“ (verschlüsselt bei der Übertragung und im Ruhezustand) und würden nie verkauft oder zum Trainieren von Modellen
-       genutzt. Wo sie gespeichert werden, sagt sie nicht. Core kostet 89 USD pro Jahr und behält deinen
+       genutzt. Gespeichert werden sie laut Website auf Infrastruktur in den USA. Core kostet 120 USD pro Jahr und behält deinen
        Chatverlauf der letzten 500 Unterhaltungen; Pro kostet 180 USD pro Jahr und bietet zusätzlich
        Funktionen wie einen Wissensgraphen und geteilte Buckets. Beide kommen mit einer 7-tägigen
        Testphase.</p>
@@ -70,7 +70,7 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
       measure="US-Dollar pro Jahr"
       bars={[
         { label: 'Zaaheen', value: PRICES.yearly, note: 'Jahrestarif' },
-        { label: 'MemoryPlugin Core', value: 89, note: 'Jahrestarif' },
+        { label: 'MemoryPlugin Core', value: 120, note: 'Jahrestarif' },
         { label: 'MemoryPlugin Pro', value: 180, note: 'Jahrestarif' },
       ]}
       source={{ text: `Die Website von MemoryPlugin und unsere, Preise mit Stand ${CHECKED}, Änderungen möglich. MemoryPlugin zeigt diese Preise als reduzierte Preise neben durchgestrichenen höheren.` }}
@@ -83,7 +83,7 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
         <tr><th scope="row">Wo Erinnerungen liegen</th><td>Sein Dienst, „Encrypted in transit and at rest“ (verschlüsselt bei der Übertragung und im Ruhezustand)</td><td>Dein Computer, verschlüsselt</td></tr>
         <tr><th scope="row">KI-Tools</th><td>„21+“, auch KI-Websites und ChatGPT auf dem Handy</td><td>Apps auf deinem Computer, die MCP unterstützen</td></tr>
         <tr><th scope="row">Testphase</th><td>7 Tage</td><td>{TRIAL.days} Tage, ohne Karte</td></tr>
-        <tr><th scope="row">Wo es läuft</th><td>Überall, wo seine Browsererweiterungen, das Custom GPT oder der MCP-Server funktionieren</td><td>Windows und Macs mit Apple-Chips</td></tr>
+        <tr><th scope="row">Wo es läuft</th><td>Überall, wo seine Browsererweiterungen, das ChatGPT-Plugin oder der MCP-Server funktionieren</td><td>Windows und Macs mit Apple-Chips</td></tr>
       </tbody>
     </table>
     <p class="learn-note">Stand {CHECKED}, von der Website von MemoryPlugin, Änderungen möglich. Die

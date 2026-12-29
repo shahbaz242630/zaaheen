@@ -9,7 +9,7 @@ import MemoryFlow from '../../../components/learn/MemoryFlow.astro';
 import BarChart from '../../../components/learn/BarChart.astro';
 import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 
-const CHECKED = '13 octobre 2026';
+const CHECKED = '29 décembre 2026';
 const monthly = `${PRICES.monthly} USD par mois`;
 const yearly = `${PRICES.yearly} USD par an`;
 const OUTLINE = [
@@ -27,6 +27,7 @@ const BASIC_DOCS = 'https://docs.basicmemory.com/';
 const SUPERMEMORY = 'https://supermemory.ai/pricing';
 const SUPERMEMORY_MCP = 'https://supermemory.ai/docs/supermemory-mcp/introduction';
 const SUPERMEMORY_GITHUB = 'https://github.com/supermemoryai/supermemory';
+const SUPERMEMORY_LOCAL = 'https://supermemory.ai/docs/self-hosting/overview';
 const MEM0 = 'https://mem0.ai/pricing';
 const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
 ---
@@ -65,11 +66,11 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
       </thead>
       <tbody>
         <tr><th scope="row">Zaaheen</th><td>Votre ordinateur, chiffrés. Nos serveurs ne les reçoivent jamais</td><td>{TRIAL.days} jours gratuits, sans carte, puis {monthly} ou {yearly}</td><td>Les utilisateurs de tous les jours de plusieurs applications d'IA</td></tr>
-        <tr><th scope="row">MemoryPlugin</th><td>Son service ; le site indique « Encrypted in transit and at rest » (chiffré en transit et au repos)</td><td>Core 89 USD par an, Pro 180 USD par an, essai de 7 jours</td><td>Les utilisateurs de tous les jours, de nombreux sites d'IA</td></tr>
+        <tr><th scope="row">MemoryPlugin</th><td>Son service ; le site indique « Encrypted in transit and at rest » (chiffré en transit et au repos)</td><td>Core 120 USD par an, Pro 180 USD par an, essai de 7 jours</td><td>Les utilisateurs de tous les jours, de nombreux sites d'IA</td></tr>
         <tr><th scope="row">Hjarni</th><td>« EU-hosted (Hetzner) », « Encrypted in transit &amp; at rest » (hébergé dans l'UE, chiffré en transit et au repos)</td><td>Gratuit jusqu'à 25 notes, Pro 12 USD par mois</td><td>Les utilisateurs de tous les jours et les équipes</td></tr>
-        <tr><th scope="row">Basic Memory</th><td>Local : des fichiers Markdown sur votre ordinateur. Cloud : son service</td><td>Local gratuit, Cloud à partir de 15 USD par mois</td><td>Les personnes qui aiment des notes qu'elles peuvent lire et modifier</td></tr>
+        <tr><th scope="row">Basic Memory</th><td>Local : des fichiers Markdown sur votre ordinateur. Cloud : son service</td><td>Local gratuit, Cloud à partir de 19 USD par mois</td><td>Les personnes qui aiment des notes qu'elles peuvent lire et modifier</td></tr>
         <tr><th scope="row">Supermemory</th><td>Son service par défaut ; une version locale gratuite, installée avec une commande dans un terminal, les garde sur votre ordinateur</td><td>Gratuit avec 5 USD de crédits par mois, Pro 19 USD par mois</td><td>Surtout les développeurs qui construisent avec une mémoire d'IA</td></tr>
-        <tr><th scope="row">Mem0</th><td>Son serveur MCP : votre compte Mem0, « not on your computer » (pas sur votre ordinateur). Les développeurs peuvent aussi faire tourner Mem0 eux-mêmes</td><td>Offre Hobby gratuite, Starter 19 USD par mois</td><td>Les développeurs qui créent des applications d'IA</td></tr>
+        <tr><th scope="row">Mem0</th><td>Son serveur MCP : votre compte Mem0, « not on your computer » (pas sur votre ordinateur). Les développeurs peuvent aussi faire tourner Mem0 eux-mêmes</td><td>Offre gratuite avec des limites, puis tarifs à l'usage ou sur mesure</td><td>Les développeurs qui créent des applications d'IA</td></tr>
       </tbody>
     </table>
     <p class="learn-note">Prix et informations au {CHECKED}, d'après le site web de chaque
@@ -83,7 +84,7 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
     <h3>MemoryPlugin</h3>
     <p>MemoryPlugin fonctionne avec une longue liste d'applications d'IA, « 21+ AI tools » (21 outils d'IA ou plus) selon ses propres termes, dont ChatGPT, Claude, Gemini, Perplexity, Cursor et Claude
        Code. Vos souvenirs sont conservés par son service ; son site indique qu'ils sont chiffrés
-       en transit et au repos, sans dire où ils sont stockés. Core coûte 89 USD par an après un
+       en transit et au repos, sur une infrastructure située aux États-Unis. Core coûte 120 USD par an après un
        essai de 7 jours (<a href={MEMORYPLUGIN}>site de MemoryPlugin</a>). Sa portée sur les sites
        d'IA est plus large que la nôtre.</p>
 
@@ -98,8 +99,8 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
     <h3>Basic Memory</h3>
     <p>Basic Memory écrit ce que vos applications d'IA apprennent sous forme de simples notes
        Markdown, que vous pouvez ouvrir et modifier vous-même, dans Obsidian par exemple. La version
-       locale est gratuite et open source, et son site indique « Your files never leave your computer » (vos fichiers ne quittent jamais votre ordinateur) ; vous l'installez en suivant son guide de démarrage rapide. Une version
-       Cloud démarre à 15 USD par mois après un essai de 7 jours et ne demande aucune installation
+       locale est gratuite et open source, et sa documentation indique « Local mode keeps notes on your machine » (le mode local garde les notes sur votre machine) ; vous l'installez en suivant son guide de démarrage rapide. Une version
+       Cloud démarre à 19 USD par mois après un essai de 7 jours et ne demande aucune installation
        (<a href={BASIC}>site de Basic Memory</a>, <a href={BASIC_DOCS}>sa documentation</a>). Si
        vous voulez lire votre mémoire sous forme de notes, elle est faite pour ça.</p>
 
@@ -108,14 +109,15 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
        ajoutez son serveur, mcp.supermemory.ai, à votre application et vous vous connectez, sans clé
        à copier (<a href={SUPERMEMORY_MCP}>sa page d'installation</a>). L'offre gratuite inclut
        5 USD de crédits par mois, et Pro coûte 19 USD par mois (<a href={SUPERMEMORY}>tarifs de
-       Supermemory</a>). Il est open source, et une version locale gratuite, lancée avec une commande
-       dans un terminal, garde votre mémoire dans un dossier sur votre ordinateur
-       (<a href={SUPERMEMORY_GITHUB}>sa page GitHub</a>). La plupart de ses offres s'adressent aux
+       Supermemory</a>). Une grande partie de son code est open source, et une version locale, gratuite
+       jusqu'à 10 000 documents stockés et lancée avec une commande dans un terminal, garde votre
+       mémoire dans un dossier sur votre ordinateur (<a href={SUPERMEMORY_GITHUB}>sa page GitHub</a>,
+       <a href={SUPERMEMORY_LOCAL}>sa documentation d'auto-hébergement</a>). La plupart de ses offres s'adressent aux
        développeurs qui construisent avec une mémoire d'IA.</p>
 
     <h3>Mem0</h3>
     <p>Mem0 est une mémoire que les développeurs intègrent à leurs propres applications d'IA, avec
-       une offre Hobby gratuite et Starter à 19 USD par mois (<a href={MEM0}>tarifs de Mem0</a>). Son
+       une offre gratuite, puis des tarifs à l'usage ou sur mesure (<a href={MEM0}>tarifs de Mem0</a>). Son
        serveur MCP connecte aussi directement Claude, Cursor et Codex, et sa documentation précise
        que les souvenirs « live in your Mem0 account, not on your computer » (vivent dans votre compte Mem0, pas sur votre ordinateur)
        (<a href={MEM0_MCP}>documentation de Mem0</a>). Pour un développeur qui crée une application,
@@ -149,9 +151,9 @@ const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
       measure="Dollars américains par an"
       bars={[
         { label: 'Zaaheen', value: PRICES.yearly, note: 'offre annuelle' },
-        { label: 'MemoryPlugin Core', value: 89, note: 'offre annuelle' },
+        { label: 'MemoryPlugin Core', value: 120, note: 'offre annuelle' },
         { label: 'Hjarni Pro', value: 120, note: 'facturation annuelle' },
-        { label: 'Basic Memory Cloud', value: 180, note: '12 mois' },
+        { label: 'Basic Memory Cloud', value: 228, note: '12 mois' },
       ]}
       source={{ text: `Le site web de chaque entreprise, prix au ${CHECKED}, susceptibles de changer. Supermemory et Mem0 ne figurent pas ici car leurs offres sont tarifées pour les développeurs. Hjarni et Basic Memory ont aussi des options gratuites, décrites plus haut.` }}
     />

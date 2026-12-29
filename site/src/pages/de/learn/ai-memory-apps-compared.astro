@@ -8,7 +8,7 @@ import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 // sources and facts with its words translated; the rules and the sources are
 // in the English page's header comment. Quotes from other companies' sites are
 // translated faithfully; facts, prices and dates are unchanged.
-const CHECKED = '13. Oktober 2026';
+const CHECKED = '29. Dezember 2026';
 const OUTLINE = [
   { id: 'what', title: 'Was du vergleichen solltest' },
   { id: 'table', title: 'Die Apps im Überblick' },
@@ -24,6 +24,7 @@ const BASIC_DOCS = 'https://docs.basicmemory.com/';
 const SUPERMEMORY = 'https://supermemory.ai/pricing';
 const SUPERMEMORY_MCP = 'https://supermemory.ai/docs/supermemory-mcp/introduction';
 const SUPERMEMORY_GITHUB = 'https://github.com/supermemoryai/supermemory';
+const SUPERMEMORY_LOCAL = 'https://supermemory.ai/docs/self-hosting/overview';
 const MEM0 = 'https://mem0.ai/pricing';
 const MEM0_MCP = 'https://docs.mem0.ai/platform/mem0-mcp';
 const monthly = `${PRICES.monthly} USD pro Monat`;
@@ -62,11 +63,11 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
       </thead>
       <tbody>
         <tr><th scope="row">Zaaheen</th><td>Auf deinem Computer, verschlüsselt. Unsere Server erhalten sie nie</td><td>{TRIAL.days} Tage kostenlos, ohne Karte, danach {monthly} oder {yearly}</td><td>Alltagsnutzer mehrerer KI-Apps</td></tr>
-        <tr><th scope="row">MemoryPlugin</th><td>Ihr Dienst; die Website sagt „Encrypted in transit and at rest“ (verschlüsselt bei der Übertragung und im Ruhezustand)</td><td>Core 89 USD pro Jahr, Pro 180 USD pro Jahr, 7 Tage Testphase</td><td>Alltagsnutzer, viele KI-Websites</td></tr>
+        <tr><th scope="row">MemoryPlugin</th><td>Ihr Dienst; die Website sagt „Encrypted in transit and at rest“ (verschlüsselt bei der Übertragung und im Ruhezustand)</td><td>Core 120 USD pro Jahr, Pro 180 USD pro Jahr, 7 Tage Testphase</td><td>Alltagsnutzer, viele KI-Websites</td></tr>
         <tr><th scope="row">Hjarni</th><td>„EU-hosted (Hetzner)“, „Encrypted in transit &amp; at rest“ (in der EU gehostet, verschlüsselt bei der Übertragung und im Ruhezustand)</td><td>Kostenlos bis 25 Notizen, Pro 12 USD pro Monat</td><td>Alltagsnutzer und Teams</td></tr>
-        <tr><th scope="row">Basic Memory</th><td>Local: Markdown-Dateien auf deinem Computer. Cloud: ihr Dienst</td><td>Local kostenlos, Cloud ab 15 USD pro Monat</td><td>Leute, die Notizen mögen, die sie lesen und bearbeiten können</td></tr>
+        <tr><th scope="row">Basic Memory</th><td>Local: Markdown-Dateien auf deinem Computer. Cloud: ihr Dienst</td><td>Local kostenlos, Cloud ab 19 USD pro Monat</td><td>Leute, die Notizen mögen, die sie lesen und bearbeiten können</td></tr>
         <tr><th scope="row">Supermemory</th><td>Standardmäßig ihr Dienst; eine kostenlose lokale Version, eingerichtet mit einem Terminal-Befehl, behält es auf deinem Computer</td><td>Kostenlos mit 5 USD Guthaben pro Monat, Pro 19 USD pro Monat</td><td>Vor allem Entwickler, die mit KI-Gedächtnis bauen</td></tr>
-        <tr><th scope="row">Mem0</th><td>Sein MCP-Server: dein Mem0-Konto, „not on your computer“ (nicht auf deinem Computer). Entwickler können Mem0 auch selbst betreiben</td><td>Kostenloser Hobby-Tarif, Starter 19 USD pro Monat</td><td>Entwickler, die KI-Apps bauen</td></tr>
+        <tr><th scope="row">Mem0</th><td>Sein MCP-Server: dein Mem0-Konto, „not on your computer“ (nicht auf deinem Computer). Entwickler können Mem0 auch selbst betreiben</td><td>Kostenloser Tarif mit Limits, danach Preise nach Nutzung oder individuell</td><td>Entwickler, die KI-Apps bauen</td></tr>
       </tbody>
     </table>
     <p class="learn-note">Preise und Details mit Stand {CHECKED}, von der Website des jeweiligen
@@ -80,7 +81,7 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
     <p>MemoryPlugin funktioniert mit einer langen Liste von KI-Apps, nach eigenen Worten „21+ AI tools“ (21 oder mehr KI-Tools),
        darunter ChatGPT, Claude, Gemini, Perplexity, Cursor und Claude Code. Deine Erinnerungen
        liegen bei seinem Dienst; die Website sagt, dass sie bei der Übertragung und im Ruhezustand
-       verschlüsselt sind, aber nicht, wo sie gespeichert werden. Core kostet 89 USD pro Jahr nach
+       verschlüsselt sind und auf Infrastruktur in den USA liegen. Core kostet 120 USD pro Jahr nach
        einer 7-tägigen Testphase (<a href={MEMORYPLUGIN}>Website von MemoryPlugin</a>). Es erreicht
        mehr KI-Websites als wir.</p>
 
@@ -95,8 +96,8 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
     <h3>Basic Memory</h3>
     <p>Basic Memory schreibt, was deine KI-Apps lernen, als einfache Markdown-Notizen, die du selbst
        öffnen und bearbeiten kannst, zum Beispiel in Obsidian. Die lokale Version ist kostenlos und
-       Open Source, und die Website sagt „Your files never leave your computer“ (deine Dateien verlassen nie deinen Computer); du installierst
-       sie anhand ihrer Schnellstartanleitung. Eine Cloud-Version kostet ab 15 USD pro Monat nach einer
+       Open Source, und die Dokumentation sagt „Local mode keeps notes on your machine“ (der lokale Modus behält die Notizen auf deinem Gerät); du installierst
+       sie anhand ihrer Schnellstartanleitung. Eine Cloud-Version kostet ab 19 USD pro Monat nach einer
        7-tägigen Testphase und braucht keine Installation (<a href={BASIC}>Website von Basic Memory</a>,
        <a href={BASIC_DOCS}>Dokumentation</a>). Wenn du dein Gedächtnis als Notizen lesen willst, ist
        es genau dafür gebaut.</p>
@@ -106,14 +107,15 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
        Server, mcp.supermemory.ai, in deiner App hinzu und meldest dich an, ohne einen Schlüssel zu
        kopieren (<a href={SUPERMEMORY_MCP}>Einrichtungsseite</a>). Der kostenlose Tarif enthält 5 USD
        Guthaben pro Monat, und Pro kostet 19 USD pro Monat (<a href={SUPERMEMORY}>Preise von Supermemory</a>).
-       Es ist Open Source, und eine kostenlose lokale Version, gestartet mit einem Terminal-Befehl,
-       bewahrt dein Gedächtnis in einem Ordner auf deinem Computer auf
-       (<a href={SUPERMEMORY_GITHUB}>GitHub-Seite</a>). Die meisten Tarife richten sich an Entwickler,
+       Ein großer Teil des Codes ist Open Source, und eine lokale Version, kostenlos für bis zu 10.000
+       gespeicherte Dokumente und gestartet mit einem Terminal-Befehl, bewahrt dein Gedächtnis in einem
+       Ordner auf deinem Computer auf (<a href={SUPERMEMORY_GITHUB}>GitHub-Seite</a>,
+       <a href={SUPERMEMORY_LOCAL}>Dokumentation zum Selbsthosten</a>). Die meisten Tarife richten sich an Entwickler,
        die mit KI-Gedächtnis bauen.</p>
 
     <h3>Mem0</h3>
     <p>Mem0 ist ein Gedächtnis, das Entwickler in ihre eigenen KI-Apps einbauen, mit einem kostenlosen
-       Hobby-Tarif und Starter für 19 USD pro Monat (<a href={MEM0}>Preise von Mem0</a>). Sein MCP-Server
+       Tarif, danach Preisen nach Nutzung oder individuell (<a href={MEM0}>Preise von Mem0</a>). Sein MCP-Server
        verbindet auch Claude, Cursor und Codex direkt, und die Dokumentation sagt klar, dass die
        Erinnerungen „live in your Mem0 account, not on your computer“ (in deinem Mem0-Konto liegen, nicht auf deinem Computer)
        (<a href={MEM0_MCP}>Dokumentation von Mem0</a>). Für Entwickler, die eine App bauen, ist es
@@ -146,9 +148,9 @@ const yearly = `${PRICES.yearly} USD pro Jahr`;
       measure="US-Dollar pro Jahr"
       bars={[
         { label: 'Zaaheen', value: PRICES.yearly, note: 'Jahrestarif' },
-        { label: 'MemoryPlugin Core', value: 89, note: 'Jahrestarif' },
+        { label: 'MemoryPlugin Core', value: 120, note: 'Jahrestarif' },
         { label: 'Hjarni Pro', value: 120, note: 'jährlich' },
-        { label: 'Basic Memory Cloud', value: 180, note: '12 Monate' },
+        { label: 'Basic Memory Cloud', value: 228, note: '12 Monate' },
       ]}
       source={{ text: `Website des jeweiligen Unternehmens, Preise mit Stand ${CHECKED}, Änderungen möglich. Supermemory und Mem0 fehlen, weil ihre Tarife für Entwickler kalkuliert sind. Hjarni und Basic Memory haben auch kostenlose Optionen, oben beschrieben.` }}
     />

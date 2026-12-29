@@ -7,7 +7,7 @@ import { COMPANY, PRICES, TRIAL } from '../../../data/site';
 // Learn comparison page 5 in Spanish (ADR-113), translated from the English
 // page; its sources, read on the date below, are in the English page's header
 // comment. Quotes from MemoryPlugin's site are translated, in quotation marks.
-const CHECKED = '13 de octubre de 2026';
+const CHECKED = '29 de diciembre de 2026';
 const monthly = `${PRICES.monthly} USD al mes`;
 const yearly = `${PRICES.yearly} USD al año`;
 const OUTLINE = [
@@ -21,18 +21,18 @@ const MP = 'https://www.memoryplugin.com/';
 ---
 <Learn
   path="/es/learn/memoryplugin-alternative/"
-  lede={`MemoryPlugin da a más de 20 herramientas de IA una sola memoria, guardada por su propio servicio, desde 89 USD al año. Zaaheen hace un trabajo parecido para las apps de IA de tu computadora, con tus recuerdos cifrados en esa misma computadora, por ${yearly}. MemoryPlugin llega más lejos, incluido ChatGPT en la web y en tu teléfono; Zaaheen guarda tus recuerdos más cerca de ti.`}
+  lede={`MemoryPlugin da a más de 20 herramientas de IA una sola memoria, guardada por su propio servicio, desde 120 USD al año. Zaaheen hace un trabajo parecido para las apps de IA de tu computadora, con tus recuerdos cifrados en esa misma computadora, por ${yearly}. MemoryPlugin llega más lejos, incluido ChatGPT en la web y en tu teléfono; Zaaheen guarda tus recuerdos más cerca de ti.`}
   outline={OUTLINE}
 >
   <section id="what">
     <h2>Qué es MemoryPlugin</h2>
     <p>MemoryPlugin conecta una larga lista de herramientas de IA a una sola memoria, "21+ AI tools" (21 o más herramientas de IA) en sus propias palabras, entre ellas ChatGPT, Claude, Gemini, Grok,
        Perplexity, Cursor, Claude Code y Codex (<a href={MP}>sitio de MemoryPlugin</a>). Lo consigue
-       de varias formas: una extensión de navegador para los sitios web de IA, un GPT personalizado
+       de varias formas: una extensión de navegador para los sitios web de IA, un plugin para ChatGPT
        que también funciona en las apps de ChatGPT para teléfono y un servidor MCP para Claude
        Desktop y Claude Code.</p>
-    <p>Su servicio guarda tus recuerdos, y el sitio dice que están "Encrypted in transit and at rest" (cifrados en tránsito y en reposo) y que nunca se venden ni se usan para entrenar modelos. No dice dónde se almacenan.
-       Core cuesta 89 USD al año y guarda tus últimas 500 conversaciones de historial de chat; Pro
+    <p>Su servicio guarda tus recuerdos, y el sitio dice que están "Encrypted in transit and at rest" (cifrados en tránsito y en reposo) y que nunca se venden ni se usan para entrenar modelos. Dice que se almacenan en infraestructura de Estados Unidos.
+       Core cuesta 120 USD al año y guarda tus últimas 500 conversaciones de historial de chat; Pro
        cuesta 180 USD al año y añade funciones como un grafo de conocimiento y espacios compartidos
        (shared buckets). Los dos vienen con una prueba de 7 días.</p>
   </section>
@@ -68,7 +68,7 @@ const MP = 'https://www.memoryplugin.com/';
       measure="Dólares estadounidenses al año"
       bars={[
         { label: 'Zaaheen', value: PRICES.yearly, note: 'plan anual' },
-        { label: 'MemoryPlugin Core', value: 89, note: 'plan anual' },
+        { label: 'MemoryPlugin Core', value: 120, note: 'plan anual' },
         { label: 'MemoryPlugin Pro', value: 180, note: 'plan anual' },
       ]}
       source={{ text: `El sitio web de MemoryPlugin y el nuestro; precios a fecha del ${CHECKED}, que pueden cambiar. MemoryPlugin los muestra como precios rebajados junto a otros más altos tachados.` }}
@@ -81,7 +81,7 @@ const MP = 'https://www.memoryplugin.com/';
         <tr><th scope="row">Dónde se guardan los recuerdos</th><td>Su servicio, "Encrypted in transit and at rest" (cifrado en tránsito y en reposo)</td><td>Tu computadora, cifrados</td></tr>
         <tr><th scope="row">Herramientas de IA</th><td>"21+", incluidos sitios web de IA y ChatGPT en teléfonos</td><td>Apps de tu computadora compatibles con MCP</td></tr>
         <tr><th scope="row">Prueba</th><td>7 días</td><td>{TRIAL.days} días, sin tarjeta</td></tr>
-        <tr><th scope="row">Dónde funciona</th><td>Donde funcionen sus extensiones de navegador, su GPT personalizado o su servidor MCP</td><td>Windows, y Mac con chips de Apple</td></tr>
+        <tr><th scope="row">Dónde funciona</th><td>Donde funcionen sus extensiones de navegador, su plugin para ChatGPT o su servidor MCP</td><td>Windows, y Mac con chips de Apple</td></tr>
       </tbody>
     </table>
     <p class="learn-note">A fecha del {CHECKED}, según el sitio web de MemoryPlugin, y puede cambiar.
